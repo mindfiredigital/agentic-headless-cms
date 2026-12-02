@@ -90,10 +90,10 @@ export function DataTable<T extends { id: string }>({
 
   return (
     <div
-      className={`w-full overflow-x-auto rounded-lg border border-border bg-card shadow-sm ${className}`}
+      className={`w-full overflow-x-auto custom-scrollbar rounded-lg border border-border bg-card shadow-sm ${className}`}
     >
       <table
-        className="w-full text-left border-collapse"
+        className="w-full min-w-[640px] text-left border-collapse"
         aria-label={ariaLabel}
       >
         <thead>
