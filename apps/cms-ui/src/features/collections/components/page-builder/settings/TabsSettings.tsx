@@ -88,7 +88,7 @@ export const TabsSettings: React.FC<{ targetComponentId: string }> = ({
               <div>
                 <label
                   htmlFor={`${item.id}-title`}
-                  className="text-[10px] text-muted-foreground uppercase tracking-wider"
+                  className="text-xs text-muted-foreground uppercase tracking-wider"
                 >
                   Tab Title
                 </label>
@@ -106,7 +106,7 @@ export const TabsSettings: React.FC<{ targetComponentId: string }> = ({
               <div>
                 <label
                   htmlFor={`${item.id}-content`}
-                  className="text-[10px] text-muted-foreground uppercase tracking-wider"
+                  className="text-xs text-muted-foreground uppercase tracking-wider"
                 >
                   Tab Content (Text)
                 </label>

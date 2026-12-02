@@ -73,7 +73,7 @@ export const CountdownSettings: React.FC<{ targetComponentId: string }> = ({
           <div className="space-y-1">
             <label
               htmlFor={`${targetComponentId}-label-days`}
-              className="text-[10px] text-muted-foreground uppercase"
+              className="text-xs text-muted-foreground uppercase"
             >
               Days Label
             </label>
@@ -88,7 +88,7 @@ export const CountdownSettings: React.FC<{ targetComponentId: string }> = ({
           <div className="space-y-1">
             <label
               htmlFor={`${targetComponentId}-label-hours`}
-              className="text-[10px] text-muted-foreground uppercase"
+              className="text-xs text-muted-foreground uppercase"
             >
               Hours Label
             </label>
@@ -103,7 +103,7 @@ export const CountdownSettings: React.FC<{ targetComponentId: string }> = ({
           <div className="space-y-1">
             <label
               htmlFor={`${targetComponentId}-label-minutes`}
-              className="text-[10px] text-muted-foreground uppercase"
+              className="text-xs text-muted-foreground uppercase"
             >
               Minutes Label
             </label>
@@ -118,7 +118,7 @@ export const CountdownSettings: React.FC<{ targetComponentId: string }> = ({
           <div className="space-y-1">
             <label
               htmlFor={`${targetComponentId}-label-seconds`}
-              className="text-[10px] text-muted-foreground uppercase"
+              className="text-xs text-muted-foreground uppercase"
             >
               Seconds Label
             </label>

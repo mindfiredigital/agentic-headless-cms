@@ -102,7 +102,7 @@ export const ButtonGroupSettings: React.FC<{ targetComponentId: string }> = ({
                 <div>
                   <label
                     htmlFor={`${item.id}-text`}
-                    className="text-[10px] text-muted-foreground uppercase tracking-wider"
+                    className="text-xs text-muted-foreground uppercase tracking-wider"
                   >
                     Text
                   </label>
@@ -120,7 +120,7 @@ export const ButtonGroupSettings: React.FC<{ targetComponentId: string }> = ({
                 <div>
                   <label
                     htmlFor={`${item.id}-url`}
-                    className="text-[10px] text-muted-foreground uppercase tracking-wider"
+                    className="text-xs text-muted-foreground uppercase tracking-wider"
                   >
                     URL
                   </label>
@@ -140,7 +140,7 @@ export const ButtonGroupSettings: React.FC<{ targetComponentId: string }> = ({
                 <div>
                   <label
                     htmlFor={`${item.id}-style`}
-                    className="text-[10px] text-muted-foreground uppercase tracking-wider"
+                    className="text-xs text-muted-foreground uppercase tracking-wider"
                   >
                     Style
                   </label>
@@ -160,7 +160,7 @@ export const ButtonGroupSettings: React.FC<{ targetComponentId: string }> = ({
                 <div>
                   <label
                     htmlFor={`${item.id}-color`}
-                    className="text-[10px] text-muted-foreground uppercase tracking-wider"
+                    className="text-xs text-muted-foreground uppercase tracking-wider"
                   >
                     Color
                   </label>
