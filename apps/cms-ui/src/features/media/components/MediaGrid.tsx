@@ -59,7 +59,7 @@ export const MediaGrid: React.FC<MediaGridProps> = ({
       <div className="flex-1 flex flex-col items-center justify-center p-12 text-muted-foreground min-h-[300px]">
         <Loader2 className="size-8 animate-spin text-primary mb-3" />
         <p className="text-xs font-medium text-muted-foreground">
-          Loading visual assets...
+          Loading media...
         </p>
       </div>
     );
@@ -70,9 +70,9 @@ export const MediaGrid: React.FC<MediaGridProps> = ({
       <div className="flex-1 flex items-center justify-center p-6 min-h-[360px]">
         <EmptyStateCard
           icon={ImageIcon}
-          title="No visual assets in this section"
-          description="Upload images, graphics, and visual media to store and manage them centrally for your sites, pages, and components."
-          actionLabel={onOpenUpload ? 'Upload Visual Asset' : undefined}
+          title="No media in this section"
+          description="Upload images, graphics, and media to store and manage them centrally for websites, pages, and components."
+          actionLabel={onOpenUpload ? 'Upload media' : undefined}
           onAction={onOpenUpload}
           actionIcon={Upload}
           tip="Supports SVG, PNG, JPG, WebP, GIF, or Video up to 10MB"
@@ -151,7 +151,7 @@ export const MediaGrid: React.FC<MediaGridProps> = ({
                   <p className="text-xs font-semibold text-foreground truncate">
                     {asset.filename}
                   </p>
-                  <p className="text-[11px] text-muted-foreground font-mono">
+                  <p className="text-xs text-muted-foreground font-mono">
                     {getFileExtension(asset.filename)} &bull;{' '}
                     {formatBytes(asset.sizeBytes)}
                     {asset.width &&
@@ -165,21 +165,21 @@ export const MediaGrid: React.FC<MediaGridProps> = ({
                   const sites = getAssetSites ? getAssetSites(asset) : [];
                   return sites.length > 0 ? (
                     <span
-                      className="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 max-w-[150px] truncate"
+                      className="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 max-w-[150px] truncate"
                       title={`Used on: ${sites.join(', ')}`}
                     >
                       <Tag className="size-2.5 shrink-0" />
                       <span className="truncate">{sites.join(', ')}</span>
                     </span>
                   ) : (
-                    <span className="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium text-muted-foreground bg-muted/60 border border-border/60">
+                    <span className="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium text-muted-foreground bg-muted/60 border border-border/60">
                       <Tag className="size-2.5 shrink-0" />
                       <span>Unused</span>
                     </span>
                   );
                 })()}
 
-                <div className="text-[11px] text-muted-foreground hidden sm:block font-medium">
+                <div className="text-xs text-muted-foreground hidden sm:block font-medium">
                   {formatDate(asset.createdAt)}
                 </div>
 
