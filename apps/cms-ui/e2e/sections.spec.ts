@@ -4,7 +4,11 @@ import { mockAuthenticatedApi } from './helpers';
 
 const SECTIONS: Array<{ name: string; path: string; heading: RegExp }> = [
   { name: 'Websites', path: '/sites', heading: /All Websites/ },
-  { name: 'Roles & access', path: '/users/roles', heading: /Roles & Access/ },
+  {
+    name: 'Roles & access',
+    path: '/users/roles',
+    heading: /Roles & Permissions/,
+  },
   {
     name: 'MFA requests',
     path: '/users/mfa-requests',
@@ -12,7 +16,7 @@ const SECTIONS: Array<{ name: string; path: string; heading: RegExp }> = [
   },
   { name: 'Security', path: '/security', heading: /Security/ },
   { name: 'Audit log', path: '/audit-logs', heading: /Audit Logs/ },
-  { name: 'Central media', path: '/media', heading: /Central Media Bank/ },
+  { name: 'Central media', path: '/media', heading: /Media library/ },
   {
     name: 'Site posts',
     path: '/sites/acme/posts',
@@ -26,7 +30,7 @@ const SECTIONS: Array<{ name: string; path: string; heading: RegExp }> = [
   {
     name: 'Site media',
     path: '/sites/acme/media',
-    heading: /Central Media Bank/,
+    heading: /Media library/,
   },
   {
     name: 'Site menus',
