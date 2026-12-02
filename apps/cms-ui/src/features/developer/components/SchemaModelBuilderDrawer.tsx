@@ -21,6 +21,7 @@ import type {
   SchemaModelBuilderDrawerProps,
 } from '../types/developer.types';
 import { FIELD_TYPE_OPTIONS } from '../constants/developer.constants';
+import { useEscapeKey } from '@/hooks/useEscapeKey';
 
 export type { SchemaModelData, SchemaModelBuilderDrawerProps };
 
@@ -28,6 +29,8 @@ export const SchemaModelBuilderDrawer: React.FC<
   SchemaModelBuilderDrawerProps
 > = ({ isOpen, onClose, schema, onSave, isSaving }) => {
   const isEditing = Boolean(schema?.id);
+
+  useEscapeKey(isOpen, onClose);
 
   const [name, setName] = useState('');
   const [slug, setSlug] = useState('');
@@ -153,7 +156,7 @@ export const SchemaModelBuilderDrawer: React.FC<
     const found = FIELD_TYPE_OPTIONS.find((t) => t.type === dataType);
     const Icon = found?.icon || Type;
     return (
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-muted text-muted-foreground border border-border">
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold bg-muted text-muted-foreground border border-border">
         <Icon className="size-3 text-primary" />
         <span>{found?.label || dataType}</span>
       </span>
@@ -174,7 +177,7 @@ export const SchemaModelBuilderDrawer: React.FC<
                   : 'Create New Content Schema'}
               </h2>
             </div>
-            <p className="text-[11px] text-muted-foreground mt-0.5">
+            <p className="text-xs text-muted-foreground mt-0.5">
               Define Single-Entry or Multi-Entry schemas for your page sections.
             </p>
           </div>
@@ -182,6 +185,8 @@ export const SchemaModelBuilderDrawer: React.FC<
           <button
             type="button"
             onClick={onClose}
+            aria-label="Close schema builder"
+            title="Close"
             className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
           >
             <X className="size-4" />
@@ -283,7 +288,7 @@ export const SchemaModelBuilderDrawer: React.FC<
                   <span className="block text-xs font-semibold text-foreground">
                     Single-Entry Section
                   </span>
-                  <span className="text-[11px] text-muted-foreground leading-tight block mt-0.5">
+                  <span className="text-xs text-muted-foreground leading-tight block mt-0.5">
                     One fixed block per page (Hero, CEO Quote, Mission
                     statement).
                   </span>
@@ -314,7 +319,7 @@ export const SchemaModelBuilderDrawer: React.FC<
                   <span className="block text-xs font-semibold text-foreground">
                     Multi-Entry (Repeatable)
                   </span>
-                  <span className="text-[11px] text-muted-foreground leading-tight block mt-0.5">
+                  <span className="text-xs text-muted-foreground leading-tight block mt-0.5">
                     Multiple repeatable items (Feature cards, FAQs, Team
                     members).
                   </span>
@@ -330,7 +335,7 @@ export const SchemaModelBuilderDrawer: React.FC<
                 <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">
                   3. Fields in this Schema
                 </h3>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   Content fields presented to authors in the Post Publishing
                   Studio.
                 </p>
@@ -376,7 +381,7 @@ export const SchemaModelBuilderDrawer: React.FC<
                         <span className="text-xs font-semibold text-foreground truncate block">
                           &ldquo;{field.displayName || field.apiId}&rdquo;
                         </span>
-                        <span className="text-[10px] font-mono text-muted-foreground">
+                        <span className="text-xs font-mono text-muted-foreground">
                           ID: {field.apiId} {field.isRequired && '• (Required)'}
                         </span>
                       </div>
@@ -444,6 +449,8 @@ export const SchemaModelBuilderDrawer: React.FC<
                 <button
                   type="button"
                   onClick={() => setIsFieldModalOpen(false)}
+                  aria-label="Close field editor"
+                  title="Close"
                   className="p-1 text-muted-foreground hover:text-foreground"
                 >
                   <X className="size-3.5" />
