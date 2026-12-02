@@ -1,4 +1,5 @@
 import type { EditCollectionModalProps } from '../../types/collections.types';
+import { useEscapeKey } from '@/hooks/useEscapeKey';
 
 export type { EditCollectionModalProps };
 
@@ -10,6 +11,7 @@ export function EditCollectionModal({
   isPending,
   isError,
 }: EditCollectionModalProps) {
+  useEscapeKey(Boolean(collection), onClose);
   if (!collection) return null;
 
   return (

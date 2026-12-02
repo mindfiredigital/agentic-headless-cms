@@ -14,7 +14,10 @@ import {
   FilePlus2,
   Newspaper,
   FileText,
+  Eye,
 } from 'lucide-react';
+import { TemplatePreviewModal } from './TemplatePreviewModal';
+import type { CrossSiteSharedTemplate } from '@/features/posts/types/posts.types';
 import { collectionsApi } from '../../api/collections.api';
 import { postsApi, extractArrayPayload } from '@/features/posts/api/posts.api';
 import { useCmsToast } from '@/hooks/useCmsToast';
@@ -119,7 +122,11 @@ export const CreateSiteWizardModal: React.FC<CreateSiteWizardModalProps> = ({
     services: false,
   });
 
+  const [touchedFields, setTouchedFields] = useState<Record<string, boolean>>({});
+  const [attemptedContinue, setAttemptedContinue] = useState(false);
   const [stepIndex, setStepIndex] = useState(0);
+  const [previewTemplate, setPreviewTemplate] =
+    useState<CrossSiteSharedTemplate | null>(null);
 
   const { data: rawCollections } = useQuery({
     queryKey: ['post-collections'],
@@ -139,17 +146,33 @@ export const CreateSiteWizardModal: React.FC<CreateSiteWizardModalProps> = ({
   const templateCategories = useMemo(
     () => [
       { key: 'all', label: 'All' },
-      { key: 'retail', label: 'Retail & Fashion' },
-      { key: 'ecommerce', label: 'E-Commerce / Amazon' },
-      { key: 'saas', label: 'SaaS & Tech' },
-      { key: 'portfolio', label: 'Agency & Studio' },
-      { key: 'blog', label: 'Editorial & Magazine' },
+      { key: 'retail', label: 'Retail' },
+      { key: 'ecommerce', label: 'E-Commerce' },
+      { key: 'saas', label: 'SaaS' },
+      { key: 'portfolio', label: 'Agency' },
+      { key: 'blog', label: 'Editorial' },
       { key: 'real-estate', label: 'Real Estate' },
       { key: 'restaurant', label: 'Hospitality' },
-      { key: 'course', label: 'Academy & Courses' },
+      { key: 'course', label: 'Education' },
     ],
     [],
   );
+
+  const getTemplateCategoryLabel = (rawCategory: string | undefined) => {
+    const cat = (rawCategory || '').toLowerCase();
+    if (cat === 'retail' || cat.includes('boutique') || cat.includes('fashion'))
+      return 'Retail';
+    if (cat === 'ecommerce' || cat.includes('amazon') || cat.includes('shop'))
+      return 'E-Commerce';
+    if (cat === 'saas' || cat.includes('software')) return 'SaaS';
+    if (cat === 'portfolio' || cat.includes('agency')) return 'Agency';
+    if (cat === 'blog' || cat === 'editorial' || cat.includes('news'))
+      return 'Editorial';
+    if (cat === 'real-estate' || cat === 'realestate') return 'Real Estate';
+    if (cat === 'restaurant' || cat.includes('culinary')) return 'Hospitality';
+    if (cat === 'course' || cat === 'education') return 'Education';
+    return rawCategory || 'General';
+  };
 
   const filteredTemplates = useMemo(() => {
     if (templateFilter === 'all') return templates;
@@ -229,20 +252,20 @@ export const CreateSiteWizardModal: React.FC<CreateSiteWizardModalProps> = ({
   const stepError = (): string | null => {
     switch (step) {
       case 'basics':
-        if (!siteName.trim()) return 'Give your website a name to continue.';
+        if (!siteName.trim()) return 'Website name is required.';
         if (!finalSlug) return 'The name needs at least one letter or number.';
         if (slugTaken)
           return 'A website with this address already exists. Try a different name.';
         return null;
       case 'start':
         if (startMode === 'existing' && !sourceSiteId)
-          return 'Pick the website to copy from.';
+          return 'Select an existing website to copy.';
         if (startMode === 'template' && !templateId)
-          return 'Pick a template to continue.';
+          return 'Select a site template to continue.';
         return null;
       case 'blog':
         if (blogTypeIds.length === 0)
-          return 'Pick at least one kind of blog post, or go back and choose pages only.';
+          return 'Select at least one blog post type, or go back and choose pages only.';
         return null;
       default:
         return null;
@@ -250,23 +273,69 @@ export const CreateSiteWizardModal: React.FC<CreateSiteWizardModalProps> = ({
   };
   const error = stepError();
 
+  const shouldShowError = () => {
+    if (!error) return false;
+    if (step === 'basics') {
+      return Boolean(touchedFields.siteName || attemptedContinue);
+    }
+    if (step === 'start') {
+      return (
+        attemptedContinue ||
+        (startMode === 'existing' && touchedFields.sourceSiteId) ||
+        (startMode === 'template' && touchedFields.templateId)
+      );
+    }
+    if (step === 'blog') {
+      return attemptedContinue || Boolean(touchedFields.blogTypeIds);
+    }
+    return attemptedContinue;
+  };
+
   const handleNameChange = (name: string) => {
     setSiteName(name);
     const generated = slugify(name);
     setSiteSlug(generated);
-    if (!domain || domain.endsWith('.acme.com')) {
-      setDomain(generated ? `${generated}.acme.com` : '');
-    }
   };
 
   const resetAndClose = () => {
+    setSiteName('');
+    setSiteSlug('');
+    setDomain('');
+    setEnvironment('live');
+    setStartMode('blank');
+    setSourceSiteId('');
+    setTemplateId('');
+    setTemplateFilter('all');
+    setHasArticles(true);
+    setBlogTypeIds(['engineering']);
+    setUrlPrefix(DEFAULT_ARTICLE_SETTINGS.urlPrefix);
+    setStarterPages({
+      home: true,
+      about: true,
+      contact: true,
+      services: false,
+    });
+    setTouchedFields({});
+    setAttemptedContinue(false);
     setStepIndex(0);
+    setPreviewTemplate(null);
     onClose();
   };
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        resetAndClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen]);
+
   const createSiteMutation = useMutation({
     mutationFn: async () => {
-      const finalDomain = domain || `${finalSlug}.acme.com`;
+      const finalDomain = domain.trim();
 
       // 1. Create the website, optionally starting from another site or template
       let created: { id: string; metadata?: Record<string, unknown> };
@@ -284,7 +353,7 @@ export const CreateSiteWizardModal: React.FC<CreateSiteWizardModalProps> = ({
         created = await collectionsApi.createSchema({
           name: siteName.trim(),
           slug: finalSlug,
-          description: `Digital property for ${siteName.trim()} (${finalDomain})`,
+          description: `Digital property for ${siteName.trim()}${finalDomain ? ` (${finalDomain})` : ''}`,
         });
       }
 
@@ -295,7 +364,7 @@ export const CreateSiteWizardModal: React.FC<CreateSiteWizardModalProps> = ({
       await collectionsApi.updateSchema(created.id, {
         metadata: {
           ...(created.metadata ?? {}),
-          domain: finalDomain,
+          domain: finalDomain || '',
           status: environment,
           hasArticles,
           starterPages: pickedPages.map((p) => p.key),
@@ -354,13 +423,13 @@ export const CreateSiteWizardModal: React.FC<CreateSiteWizardModalProps> = ({
       if (failedPages.length > 0) {
         toast.show({
           title: 'Website created',
-          message: `"${siteName}" is ready, but these could not be created: ${failedPages.join(', ')}. You can add them later from Pages & Sitemap or Site Settings.`,
+          message: `"${siteName}" is ready, but these could not be created: ${failedPages.join(', ')}. Add them later from Pages or Site Settings.`,
           type: 'warning',
         });
       } else {
         toast.show({
           title: 'Website created',
-          message: `"${siteName}" is ready with your starter pages.`,
+          message: `"${siteName}" is ready with the selected starter pages.`,
           type: 'success',
         });
       }
@@ -393,20 +462,25 @@ export const CreateSiteWizardModal: React.FC<CreateSiteWizardModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label="Create a New Website"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) {
+          resetAndClose();
+        }
+      }}
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs animate-in fade-in duration-200"
     >
-      <div className="relative w-full max-w-2xl bg-card border border-border rounded-2xl shadow-2xl overflow-hidden flex flex-col">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-muted/30">
+      <div className="relative w-full max-w-2xl bg-card border border-border rounded-2xl shadow-2xl overflow-hidden flex flex-col h-[90vh] sm:h-[650px] max-h-[95vh]">
+        <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4 border-b border-border bg-muted/30">
           <div className="flex items-center gap-2.5">
             <div className="p-1.5 rounded-lg bg-primary/10 text-primary">
               <Globe size={18} />
             </div>
             <div>
               <h2 className="text-sm font-bold text-foreground">
-                CREATE A NEW WEBSITE
+                Create a new website
               </h2>
-              <p className="text-[11px] text-muted-foreground">
-                Question {stepIndex + 1} of {steps.length}
+              <p className="text-xs text-muted-foreground">
+                Step {stepIndex + 1} of {steps.length}
               </p>
             </div>
           </div>
@@ -427,11 +501,11 @@ export const CreateSiteWizardModal: React.FC<CreateSiteWizardModalProps> = ({
           />
         </div>
 
-        <div className="p-6 overflow-y-auto max-h-[65vh] space-y-4">
+        <div className="p-4 sm:p-6 overflow-y-auto flex-1 space-y-4">
           {step === 'basics' && (
             <>
               <h3 className="text-base font-semibold text-foreground">
-                What should we call your website?
+                Website name
               </h3>
               <div>
                 <label
@@ -445,8 +519,14 @@ export const CreateSiteWizardModal: React.FC<CreateSiteWizardModalProps> = ({
                   autoFocus
                   type="text"
                   value={siteName}
-                  onChange={(e) => handleNameChange(e.target.value)}
-                  placeholder="e.g. Acme EU Hub, Marketing Portal"
+                  onChange={(e) => {
+                    setTouchedFields((prev) => ({ ...prev, siteName: true }));
+                    handleNameChange(e.target.value);
+                  }}
+                  onBlur={() =>
+                    setTouchedFields((prev) => ({ ...prev, siteName: true }))
+                  }
+                  placeholder="e.g. Corporate Website, Marketing Portal"
                   className={inputClass}
                 />
               </div>
@@ -462,17 +542,17 @@ export const CreateSiteWizardModal: React.FC<CreateSiteWizardModalProps> = ({
                   type="text"
                   value={domain}
                   onChange={(e) => setDomain(e.target.value)}
-                  placeholder="acme-eu.acme.com"
+                  placeholder="example.com"
                   className={`${inputClass} font-mono`}
                 />
-                <p className="text-[11px] text-muted-foreground mt-1">
-                  You can change this later in Site Settings.
+                <p className="text-xs text-muted-foreground mt-1">
+                  Leave empty if not connected yet. Configurable later in Site Settings.
                 </p>
               </div>
               <div
                 role="radiogroup"
                 aria-label="Environment"
-                className="grid grid-cols-2 gap-3"
+                className="grid grid-cols-1 sm:grid-cols-2 gap-3"
               >
                 <OptionCard
                   selected={environment === 'live'}
@@ -493,7 +573,7 @@ export const CreateSiteWizardModal: React.FC<CreateSiteWizardModalProps> = ({
           {step === 'start' && (
             <>
               <h3 className="text-base font-semibold text-foreground">
-                How would you like to start?
+                Starting point
               </h3>
               <div
                 role="radiogroup"
@@ -511,8 +591,8 @@ export const CreateSiteWizardModal: React.FC<CreateSiteWizardModalProps> = ({
                   selected={startMode === 'existing'}
                   onClick={() => setStartMode('existing')}
                   icon={<Copy size={16} />}
-                  title="Copy one of my websites"
-                  description="Reuse the sections and fields of a website you already have. Its content is not copied."
+                  title="Copy an existing website"
+                  description="Reuse the sections and fields of an existing website. Its content is not copied."
                 >
                   <select
                     aria-label="Website to copy"
@@ -532,33 +612,10 @@ export const CreateSiteWizardModal: React.FC<CreateSiteWizardModalProps> = ({
                   selected={startMode === 'template'}
                   onClick={() => setStartMode('template')}
                   icon={<LayoutTemplate size={16} />}
-                  title="Use a ready-made template"
-                  description="Pick a prepared structure such as retail fashion, Amazon marketplace, SaaS platform, editorial magazine, or portfolio."
+                  title="Use a site template"
+                  description="Start from a pre-built website structure."
                 >
                   <div className="space-y-3 pt-1">
-                    <div>
-                      <label
-                        htmlFor="wiz-template-select"
-                        className="block text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-1.5"
-                      >
-                        Template Selection
-                      </label>
-                      <select
-                        id="wiz-template-select"
-                        aria-label="Template"
-                        value={templateId}
-                        onChange={(e) => setTemplateId(e.target.value)}
-                        className={inputClass}
-                      >
-                        <option value="">Choose a template…</option>
-                        {templates.map((t) => (
-                          <option key={t.id} value={t.id}>
-                            {t.title} ({t.category})
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
                     {/* Category Filter Pills */}
                     <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
                       {templateCategories.map((c) => (
@@ -566,7 +623,7 @@ export const CreateSiteWizardModal: React.FC<CreateSiteWizardModalProps> = ({
                           key={c.key}
                           type="button"
                           onClick={() => setTemplateFilter(c.key)}
-                          className={`text-[11px] px-2.5 py-1 rounded-full font-medium transition-colors ${
+                          className={`text-xs px-2.5 py-1 rounded-full font-medium transition-colors ${
                             templateFilter === c.key
                               ? 'bg-primary text-primary-foreground font-semibold shadow-xs'
                               : 'bg-muted/70 text-muted-foreground hover:text-foreground hover:bg-muted'
@@ -577,10 +634,13 @@ export const CreateSiteWizardModal: React.FC<CreateSiteWizardModalProps> = ({
                       ))}
                     </div>
 
-                    {/* Template Card Showcase Grid */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-56 overflow-y-auto pr-1">
+                    {/* Single-scroll Template Card Gallery */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       {filteredTemplates.map((t) => {
                         const isPicked = t.id === templateId;
+                        const categoryLabel = getTemplateCategoryLabel(
+                          t.category,
+                        );
                         const pageSample = getStarterPagesForCategory(
                           t.category,
                         ).slice(0, 3);
@@ -604,37 +664,50 @@ export const CreateSiteWizardModal: React.FC<CreateSiteWizardModalProps> = ({
                           >
                             <div>
                               <div className="flex items-center justify-between gap-1 mb-1">
-                                <span className="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-primary/15 text-primary">
-                                  {t.category}
+                                <span className="text-xs font-semibold px-1.5 py-0.5 rounded bg-primary/15 text-primary">
+                                  {categoryLabel}
                                 </span>
                                 {isPicked && (
-                                  <span className="flex items-center gap-0.5 text-[10px] font-bold text-primary">
-                                    <Check size={11} /> Selected
+                                  <span className="flex items-center gap-0.5 text-xs font-bold text-primary">
+                                    <Check size={12} /> Selected
                                   </span>
                                 )}
                               </div>
-                              <h4 className="text-xs font-bold text-foreground leading-snug">
+                              <h4 className="text-sm font-bold text-foreground leading-snug">
                                 {t.title}
                               </h4>
-                              <p className="text-[11px] text-muted-foreground mt-1 line-clamp-2 leading-relaxed">
+                              <p className="text-xs text-muted-foreground mt-1 line-clamp-2 leading-relaxed">
                                 {t.description}
                               </p>
                             </div>
-                            <div className="mt-2.5 pt-2 border-t border-border/50 flex flex-col gap-1">
-                              <span className="text-[10px] text-muted-foreground">
-                                By{' '}
-                                <span className="font-medium text-foreground">
-                                  {t.authorSite}
+                            <div className="mt-2.5 pt-2 border-t border-border/50 flex flex-col gap-1.5">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-xs text-muted-foreground truncate">
+                                  By{' '}
+                                  <span className="font-medium text-foreground">
+                                    {t.authorSite}
+                                  </span>
                                 </span>
-                              </span>
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setPreviewTemplate(t);
+                                  }}
+                                  className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline shrink-0"
+                                >
+                                  <Eye size={12} />
+                                  Preview
+                                </button>
+                              </div>
                               <div className="flex items-center gap-1 flex-wrap">
-                                <span className="text-[9px] text-muted-foreground font-mono">
+                                <span className="text-xs text-muted-foreground font-mono">
                                   Pages:
                                 </span>
                                 {pageSample.map((p) => (
                                   <span
                                     key={p.key}
-                                    className="text-[9px] bg-muted px-1 rounded text-foreground font-mono"
+                                    className="text-xs bg-muted px-1.5 py-0.5 rounded text-foreground font-mono"
                                   >
                                     {p.slug}
                                   </span>
@@ -654,7 +727,7 @@ export const CreateSiteWizardModal: React.FC<CreateSiteWizardModalProps> = ({
           {step === 'articles' && (
             <>
               <h3 className="text-base font-semibold text-foreground">
-                Does this website need a blog?
+                Blog setup
               </h3>
               <div
                 role="radiogroup"
@@ -673,7 +746,7 @@ export const CreateSiteWizardModal: React.FC<CreateSiteWizardModalProps> = ({
                   onClick={() => setHasArticles(false)}
                   icon={<FileText size={16} />}
                   title="No, pages only"
-                  description="Focus on updating page content such as the hero, features and FAQs. You can add a blog later in Site Settings."
+                  description="Focus on updating page content such as the hero, features and FAQs. A blog can be added later in Site Settings."
                 />
               </div>
             </>
@@ -682,12 +755,11 @@ export const CreateSiteWizardModal: React.FC<CreateSiteWizardModalProps> = ({
           {step === 'blog' && (
             <>
               <h3 className="text-base font-semibold text-foreground">
-                What kind of blog posts will you publish?
+                Blog post types
               </h3>
               <p className="text-xs text-muted-foreground -mt-2">
-                Each kind comes with ready-made fields and a blog page that is
-                already connected, so you can just write and publish. Pick as
-                many as you need.
+                Each type comes with ready-made fields and a connected blog page.
+                Select one or more.
               </p>
               <BlogTypePicker
                 selected={blogTypeIds}
@@ -707,14 +779,13 @@ export const CreateSiteWizardModal: React.FC<CreateSiteWizardModalProps> = ({
                   onChange={(e) => setUrlPrefix(e.target.value)}
                   className={`${inputClass} font-mono max-w-xs`}
                 />
-                <p className="text-[11px] text-muted-foreground mt-1">
+                <p className="text-xs text-muted-foreground mt-1">
                   e.g. {normalizeUrlPrefix(urlPrefix)}/
                   {blogTypeIds[0] ?? 'engineering'}
                 </p>
               </div>
-              <p className="text-[11px] text-muted-foreground">
-                Need something different? A developer can create a custom blog
-                type later in Site Settings.
+              <p className="text-xs text-muted-foreground">
+                Custom blog types can also be created later in Site Settings.
               </p>
             </>
           )}
@@ -723,55 +794,68 @@ export const CreateSiteWizardModal: React.FC<CreateSiteWizardModalProps> = ({
             <>
               <div>
                 <h3 className="text-base font-semibold text-foreground">
-                  Which starter pages should we set up for you?
+                  Starter pages
                 </h3>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  Each page includes ready visual designs and connected schemas
-                  configured for the page builder.
+                  Each page comes with a ready-made layout.
                 </p>
               </div>
-              <div className="space-y-2">
-                {availableStarterPages.map((p) => (
-                  <div
-                    key={p.key}
-                    className="flex items-start gap-3 p-3.5 rounded-xl border border-border bg-card cursor-pointer hover:border-primary/40 transition-colors"
-                  >
-                    <input
-                      id={`starter-page-${p.key}`}
-                      type="checkbox"
-                      checked={!!starterPages[p.key]}
-                      onChange={(e) =>
+              <div
+                role="group"
+                aria-label="Starter pages"
+                className="space-y-2"
+              >
+                {availableStarterPages.map((p) => {
+                  const isChecked = !!starterPages[p.key];
+                  return (
+                    <button
+                      key={p.key}
+                      type="button"
+                      role="checkbox"
+                      aria-checked={isChecked}
+                      aria-label={p.title}
+                      onClick={() =>
                         setStarterPages((prev) => ({
                           ...prev,
-                          [p.key]: e.target.checked,
+                          [p.key]: !prev[p.key],
                         }))
                       }
-                      className="mt-1 rounded border-border text-primary focus:ring-primary/20"
-                    />
-                    <label
-                      htmlFor={`starter-page-${p.key}`}
-                      aria-label={p.title}
-                      className="flex-1 min-w-0 cursor-pointer"
+                      className={`w-full text-left flex items-start gap-3 p-3.5 rounded-xl border transition-colors ${
+                        isChecked
+                          ? 'border-primary bg-primary/5 ring-1 ring-primary/30'
+                          : 'border-border bg-card hover:border-primary/40'
+                      }`}
                     >
-                      <span className="flex items-center gap-2 flex-wrap">
-                        <span className="text-sm font-semibold text-foreground">
-                          {p.title}
-                        </span>
-                        <span className="text-[10px] font-mono bg-muted text-muted-foreground px-1.5 py-0.5 rounded">
-                          {p.slug}
-                        </span>
-                        {p.badge && (
-                          <span className="text-[10px] font-semibold bg-primary/10 text-primary px-2 py-0.5 rounded-full">
-                            {p.badge}
+                      <span
+                        className={`mt-0.5 h-4 w-4 shrink-0 rounded border flex items-center justify-center ${
+                          isChecked
+                            ? 'border-primary bg-primary text-primary-foreground'
+                            : 'border-border'
+                        }`}
+                      >
+                        {isChecked && <Check size={11} />}
+                      </span>
+                      <span className="flex-1 min-w-0">
+                        <span className="flex items-center gap-2 flex-wrap">
+                          <span className="text-sm font-semibold text-foreground">
+                            {p.title}
                           </span>
-                        )}
+                          <span className="text-xs font-mono bg-muted text-muted-foreground px-1.5 py-0.5 rounded">
+                            {p.slug}
+                          </span>
+                          {p.badge && (
+                            <span className="text-xs font-semibold bg-primary/10 text-primary px-2 py-0.5 rounded-full">
+                              {p.badge}
+                            </span>
+                          )}
+                        </span>
+                        <span className="block text-xs text-muted-foreground mt-0.5">
+                          {p.description}
+                        </span>
                       </span>
-                      <span className="block text-xs text-muted-foreground mt-0.5">
-                        {p.description}
-                      </span>
-                    </label>
-                  </div>
-                ))}
+                    </button>
+                  );
+                })}
               </div>
             </>
           )}
@@ -779,24 +863,34 @@ export const CreateSiteWizardModal: React.FC<CreateSiteWizardModalProps> = ({
           {step === 'review' && (
             <>
               <h3 className="text-base font-semibold text-foreground">
-                Ready to launch?
+                Review
               </h3>
               <dl className="rounded-xl border border-border divide-y divide-border text-sm">
                 {[
-                  ['Name', siteName],
-                  ['Address', domain || `${finalSlug}.acme.com`],
-                  ['Environment', environment === 'live' ? 'Live' : 'Staging'],
-                  [
-                    'Starting point',
-                    startMode === 'blank'
-                      ? 'Start fresh'
-                      : startMode === 'existing'
-                        ? `Copy of ${sourceSite?.name ?? 'a website'}`
-                        : (selectedTemplate?.title ?? 'Template'),
-                  ],
-                  [
-                    'Blog',
-                    hasArticles
+                  { label: 'Name', value: siteName, targetStep: 'basics' as StepId },
+                  {
+                    label: 'Address',
+                    value: domain.trim() || 'Not connected yet',
+                    targetStep: 'basics' as StepId,
+                  },
+                  {
+                    label: 'Environment',
+                    value: environment === 'live' ? 'Live' : 'Staging',
+                    targetStep: 'basics' as StepId,
+                  },
+                  {
+                    label: 'Starting point',
+                    value:
+                      startMode === 'blank'
+                        ? 'Start fresh'
+                        : startMode === 'existing'
+                          ? `Copy of ${sourceSite?.name ?? 'a website'}`
+                          : (selectedTemplate?.title ?? 'Template'),
+                    targetStep: 'start' as StepId,
+                  },
+                  {
+                    label: 'Blog',
+                    value: hasArticles
                       ? `${blogTypeIds
                           .map(
                             (id) => BLOG_TYPES.find((t) => t.id === id)?.name,
@@ -804,40 +898,55 @@ export const CreateSiteWizardModal: React.FC<CreateSiteWizardModalProps> = ({
                           .filter(Boolean)
                           .join(', ')} at ${normalizeUrlPrefix(urlPrefix)}`
                       : 'Off (pages only)',
-                  ],
-                  [
-                    'Starter pages',
-                    availableStarterPages
-                      .filter((p) => starterPages[p.key])
-                      .map((p) => p.title)
-                      .join(', ') || 'None',
-                  ],
-                ].map(([label, value]) => (
-                  <div
-                    key={label}
-                    className="flex items-start justify-between gap-4 px-4 py-2.5"
-                  >
-                    <dt className="text-muted-foreground">{label}</dt>
-                    <dd className="font-medium text-foreground text-right">
-                      {value}
-                    </dd>
-                  </div>
-                ))}
+                    targetStep: (hasArticles ? 'blog' : 'articles') as StepId,
+                  },
+                  {
+                    label: 'Starter pages',
+                    value:
+                      availableStarterPages
+                        .filter((p) => starterPages[p.key])
+                        .map((p) => p.title)
+                        .join(', ') || 'None',
+                    targetStep: 'pages' as StepId,
+                  },
+                ].map((row) => {
+                  const targetIdx = steps.indexOf(row.targetStep);
+                  return (
+                    <div
+                      key={row.label}
+                      className="flex items-start justify-between gap-4 px-4 py-2.5"
+                    >
+                      <dt className="text-muted-foreground">{row.label}</dt>
+                      <dd className="flex items-center gap-3 font-medium text-foreground text-right">
+                        <span>{row.value}</span>
+                        {targetIdx >= 0 && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setAttemptedContinue(false);
+                              setStepIndex(targetIdx);
+                            }}
+                            className="text-xs font-medium text-primary hover:underline shrink-0"
+                          >
+                            Edit
+                          </button>
+                        )}
+                      </dd>
+                    </div>
+                  );
+                })}
               </dl>
             </>
           )}
-
-          {error && (
-            <p role="alert" className="text-xs text-destructive">
-              {error}
-            </p>
-          )}
         </div>
 
-        <div className="flex items-center justify-between px-6 py-4 border-t border-border bg-muted/30">
+        <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 sm:py-4 border-t border-border bg-muted/30 shrink-0">
           <button
             type="button"
-            onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
+            onClick={() => {
+              setAttemptedContinue(false);
+              setStepIndex((i) => Math.max(0, i - 1));
+            }}
             disabled={stepIndex === 0 || createSiteMutation.isPending}
             className="flex items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-40"
           >
@@ -845,35 +954,63 @@ export const CreateSiteWizardModal: React.FC<CreateSiteWizardModalProps> = ({
             Back
           </button>
 
-          {isLast ? (
-            <button
-              type="button"
-              disabled={createSiteMutation.isPending}
-              onClick={() => createSiteMutation.mutate()}
-              className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
-            >
-              {createSiteMutation.isPending ? (
-                <Loader2 size={14} className="animate-spin" />
+          <div className="flex items-center gap-3 min-w-0">
+            {error ? (
+              shouldShowError() ? (
+                <p role="alert" className="text-xs text-destructive truncate">
+                  {error}
+                </p>
               ) : (
-                <Rocket size={14} />
-              )}
-              {createSiteMutation.isPending ? 'Creating…' : 'Create website'}
-            </button>
-          ) : (
-            <button
-              type="button"
-              disabled={Boolean(error)}
-              onClick={() =>
-                setStepIndex((i) => Math.min(steps.length - 1, i + 1))
-              }
-              className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-40"
-            >
-              Continue
-              <ArrowRight size={14} />
-            </button>
-          )}
+                <p className="text-xs text-muted-foreground">Required</p>
+              )
+            ) : null}
+
+            {isLast ? (
+              <button
+                type="button"
+                disabled={createSiteMutation.isPending}
+                onClick={() => createSiteMutation.mutate()}
+                className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-60 shrink-0"
+              >
+                {createSiteMutation.isPending ? (
+                  <Loader2 size={14} className="animate-spin" />
+                ) : (
+                  <Rocket size={14} />
+                )}
+                {createSiteMutation.isPending ? 'Creating…' : 'Create website'}
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  if (error) {
+                    setAttemptedContinue(true);
+                    return;
+                  }
+                  setAttemptedContinue(false);
+                  setStepIndex((i) => Math.min(steps.length - 1, i + 1));
+                }}
+                className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-40 shrink-0"
+              >
+                Continue
+                <ArrowRight size={14} />
+              </button>
+            )}
+          </div>
         </div>
       </div>
+
+      <TemplatePreviewModal
+        template={previewTemplate}
+        categoryLabel={
+          previewTemplate
+            ? getTemplateCategoryLabel(previewTemplate.category)
+            : undefined
+        }
+        isOpen={Boolean(previewTemplate)}
+        onClose={() => setPreviewTemplate(null)}
+        onSelectTemplate={(id) => setTemplateId(id)}
+      />
     </div>
   );
 };

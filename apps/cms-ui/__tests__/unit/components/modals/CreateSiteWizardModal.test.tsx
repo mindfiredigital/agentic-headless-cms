@@ -49,7 +49,7 @@ describe('CreateSiteWizardModal', () => {
     vi.mocked(postsApi.getSharedTemplates).mockReturnValue([
       {
         id: 'tpl-amazon-product-showcase',
-        title: 'Amazon-Style Product Detail & Gallery',
+        title: 'Product Detail & Gallery',
         category: 'ecommerce',
         description: 'High-converting product showcase layout',
         isPublic: true,
@@ -130,21 +130,21 @@ describe('CreateSiteWizardModal', () => {
     renderModal();
 
     // Step 1: Basics
-    const nameInput = screen.getByPlaceholderText(/Acme EU Hub/i);
+    const nameInput = screen.getByLabelText(/Website name/i);
     fireEvent.change(nameInput, { target: { value: 'Acme Corporation' } });
     fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
 
     // Step 2: Start mode (blank / start fresh)
-    await screen.findByText('How would you like to start?');
+    await screen.findByText('Starting point');
     fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
 
     // Step 3: Articles (pages only to skip blog step)
-    await screen.findByText('Does this website need a blog?');
+    await screen.findByText('Blog setup');
     fireEvent.click(screen.getByText('No, pages only'));
     fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
 
     // Step 4: Pages step
-    await screen.findByText('Which starter pages should we set up for you?');
+    await screen.findByText('Each page comes with a ready-made layout.');
 
     // Should display general starter pages
     expect(screen.getByText('Homepage')).toBeInTheDocument();
@@ -160,7 +160,7 @@ describe('CreateSiteWizardModal', () => {
     fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
 
     // Step 5: Review
-    await screen.findByText('Ready to launch?');
+    await screen.findByText('Review');
     expect(screen.getByText('Acme Corporation')).toBeInTheDocument();
 
     // Click Create website
@@ -200,27 +200,23 @@ describe('CreateSiteWizardModal', () => {
     renderModal();
 
     // Step 1: Basics
-    const nameInput = screen.getByPlaceholderText(/Acme EU Hub/i);
+    const nameInput = screen.getByLabelText(/Website name/i);
     fireEvent.change(nameInput, { target: { value: 'Amazon Tech Store' } });
     fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
 
-    // Step 2: Pick ready-made template
-    await screen.findByText('How would you like to start?');
-    fireEvent.click(screen.getByText('Use a ready-made template'));
-
-    const templateSelect = screen.getByLabelText('Template');
-    fireEvent.change(templateSelect, {
-      target: { value: 'tpl-amazon-product-showcase' },
-    });
+    // Step 2: Pick site template
+    await screen.findByText('Starting point');
+    fireEvent.click(screen.getByText('Use a site template'));
+    fireEvent.click(screen.getByText('Product Detail & Gallery'));
     fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
 
     // Step 3: Articles (pages only)
-    await screen.findByText('Does this website need a blog?');
+    await screen.findByText('Blog setup');
     fireEvent.click(screen.getByText('No, pages only'));
     fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
 
     // Step 4: Pages step
-    await screen.findByText('Which starter pages should we set up for you?');
+    await screen.findByText('Each page comes with a ready-made layout.');
 
     // Dynamic ecommerce pages should now be shown
     expect(screen.getByText('Storefront Homepage')).toBeInTheDocument();
@@ -238,27 +234,23 @@ describe('CreateSiteWizardModal', () => {
     renderModal();
 
     // Step 1: Basics
-    const nameInput = screen.getByPlaceholderText(/Acme EU Hub/i);
+    const nameInput = screen.getByLabelText(/Website name/i);
     fireEvent.change(nameInput, { target: { value: 'Atelier Maison' } });
     fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
 
-    // Step 2: Pick ready-made template
-    await screen.findByText('How would you like to start?');
-    fireEvent.click(screen.getByText('Use a ready-made template'));
-
-    const templateSelect = screen.getByLabelText('Template');
-    fireEvent.change(templateSelect, {
-      target: { value: 'tpl-retail-boutique-store' },
-    });
+    // Step 2: Pick site template
+    await screen.findByText('Starting point');
+    fireEvent.click(screen.getByText('Use a site template'));
+    fireEvent.click(screen.getByText('Modern Retail & Fashion Boutique'));
     fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
 
     // Step 3: Articles (pages only)
-    await screen.findByText('Does this website need a blog?');
+    await screen.findByText('Blog setup');
     fireEvent.click(screen.getByText('No, pages only'));
     fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
 
     // Step 4: Pages step
-    await screen.findByText('Which starter pages should we set up for you?');
+    await screen.findByText('Each page comes with a ready-made layout.');
 
     // Distinct retail pages should now be shown
     expect(screen.getByText('Boutique Showcase Homepage')).toBeInTheDocument();
@@ -278,27 +270,23 @@ describe('CreateSiteWizardModal', () => {
     renderModal();
 
     // Step 1: Basics
-    const nameInput = screen.getByPlaceholderText(/Acme EU Hub/i);
+    const nameInput = screen.getByLabelText(/Website name/i);
     fireEvent.change(nameInput, { target: { value: 'Cloud Scale App' } });
     fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
 
-    // Step 2: Pick ready-made template
-    await screen.findByText('How would you like to start?');
-    fireEvent.click(screen.getByText('Use a ready-made template'));
-
-    const templateSelect = screen.getByLabelText('Template');
-    fireEvent.change(templateSelect, {
-      target: { value: 'tpl-saas-software-platform' },
-    });
+    // Step 2: Pick site template
+    await screen.findByText('Starting point');
+    fireEvent.click(screen.getByText('Use a site template'));
+    fireEvent.click(screen.getByText('SaaS & Cloud Software Platform'));
     fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
 
     // Step 3: Articles (pages only)
-    await screen.findByText('Does this website need a blog?');
+    await screen.findByText('Blog setup');
     fireEvent.click(screen.getByText('No, pages only'));
     fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
 
     // Step 4: Pages step
-    await screen.findByText('Which starter pages should we set up for you?');
+    await screen.findByText('Each page comes with a ready-made layout.');
 
     // Distinct SaaS pages should now be shown
     expect(screen.getByText('Platform Landing')).toBeInTheDocument();
@@ -320,17 +308,17 @@ describe('CreateSiteWizardModal', () => {
     renderModal();
 
     // Step 1: Basics
-    const nameInput = screen.getByPlaceholderText(/Acme EU Hub/i);
+    const nameInput = screen.getByLabelText(/Website name/i);
     fireEvent.change(nameInput, { target: { value: 'Fashion Atelier' } });
     fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
 
-    // Step 2: Pick ready-made template
-    await screen.findByText('How would you like to start?');
-    fireEvent.click(screen.getByText('Use a ready-made template'));
+    // Step 2: Pick site template
+    await screen.findByText('Starting point');
+    fireEvent.click(screen.getByText('Use a site template'));
 
-    // Filter by Retail & Fashion
+    // Filter by Retail
     const retailFilterBtn = screen.getByRole('button', {
-      name: 'Retail & Fashion',
+      name: 'Retail',
     });
     fireEvent.click(retailFilterBtn);
 
@@ -338,15 +326,52 @@ describe('CreateSiteWizardModal', () => {
     expect(
       screen.getByText('Modern Retail & Fashion Boutique'),
     ).toBeInTheDocument();
-    // And Amazon template should be filtered out from the cards list
+    // And E-Commerce template should be filtered out from the cards list
     expect(
-      screen.queryByText('Amazon-Style Product Detail & Gallery'),
+      screen.queryByText('Product Detail & Gallery'),
     ).not.toBeInTheDocument();
 
     // Click All filter button
     fireEvent.click(screen.getByRole('button', { name: 'All' }));
     expect(
-      screen.getByText('Amazon-Style Product Detail & Gallery'),
+      screen.getByText('Product Detail & Gallery'),
     ).toBeInTheDocument();
+  });
+
+  it('does not show validation error before typing and shows neutral Required hint', () => {
+    renderModal();
+
+    // Should not show red destructive error on initial render
+    expect(
+      screen.queryByText('Website name is required.'),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText('Required')).toBeInTheDocument();
+
+    // After typing and deleting, error should show
+    const nameInput = screen.getByLabelText(/Website name/i);
+    fireEvent.change(nameInput, { target: { value: 'A' } });
+    fireEvent.change(nameInput, { target: { value: '' } });
+
+    expect(
+      screen.getByText('Website name is required.'),
+    ).toBeInTheDocument();
+  });
+
+  it('does not auto-fill dummy acme.com domain when typing a name', () => {
+    renderModal();
+
+    const nameInput = screen.getByLabelText(/Website name/i);
+    const domainInput = screen.getByLabelText(/Website address/i) as HTMLInputElement;
+
+    fireEvent.change(nameInput, { target: { value: 'My Portfolio' } });
+    expect(domainInput.value).toBe('');
+  });
+
+  it('closes on Escape key and triggers onClose', () => {
+    const onClose = vi.fn();
+    renderModal({ onClose });
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalled();
   });
 });

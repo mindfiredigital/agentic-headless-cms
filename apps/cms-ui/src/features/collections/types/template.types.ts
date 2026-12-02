@@ -1,3 +1,5 @@
+import type { CrossSiteSharedTemplate } from '@/features/posts/types/posts.types';
+
 export interface DynamicComponentNode {
   tagName?: string;
   type?: string;
@@ -134,4 +136,15 @@ export interface SnapshotDetailDeckProps {
   isCurrentVersion: boolean;
   onRevert: (versionNo: number) => void;
   isReverting: boolean;
+}
+
+export type TemplatePreviewScreenType = 'home' | 'listing' | 'detail' | 'contact';
+export type TemplatePreviewDeviceType = 'desktop' | 'tablet' | 'mobile';
+
+export interface TemplatePreviewModalProps {
+  template: CrossSiteSharedTemplate | null;
+  categoryLabel?: string;
+  isOpen: boolean;
+  onClose: () => void;
+  onSelectTemplate: (templateId: string) => void;
 }

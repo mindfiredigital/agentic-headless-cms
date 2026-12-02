@@ -1,4 +1,5 @@
 import type { CreateCollectionModalProps } from '../../types/collections.types';
+import { useEscapeKey } from '@/hooks/useEscapeKey';
 
 export type { CreateCollectionModalProps };
 
@@ -15,6 +16,7 @@ export function CreateCollectionModal({
   isPending,
   isError,
 }: CreateCollectionModalProps) {
+  useEscapeKey(isOpen, onClose);
   if (!isOpen) return null;
 
   const handleNameChange = (val: string) => {
