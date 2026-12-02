@@ -41,7 +41,7 @@ export const FeatureBlogDialog: React.FC<FeatureBlogDialogProps> = ({
             <h2 className="text-sm font-bold text-foreground">
               Show {blogName} on a page
             </h2>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Adds a &ldquo;latest posts&rdquo; section to the page you choose.
             </p>
           </div>
@@ -83,7 +83,7 @@ export const FeatureBlogDialog: React.FC<FeatureBlogDialogProps> = ({
                   ))}
                 </select>
                 {target && !hasLayout(target) && (
-                  <p className="text-[11px] text-muted-foreground mt-1">
+                  <p className="text-xs text-muted-foreground mt-1">
                     This page has no layout yet, so it will start with just this
                     section.
                   </p>
@@ -123,7 +123,7 @@ export const FeatureBlogDialog: React.FC<FeatureBlogDialogProps> = ({
                   ))}
                 </select>
               </div>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 It is saved to the page as a draft. Publish the page when you
                 are happy with it.
               </p>

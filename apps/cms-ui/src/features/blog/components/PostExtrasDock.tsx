@@ -12,7 +12,7 @@ import type { PostExtrasDockProps } from '../types/blog.types';
 const input =
   'w-full text-xs px-3 py-2 rounded-lg border border-stone-300/80 bg-[#FAF8F3] text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-indigo-300';
 const label =
-  'block text-[11px] font-semibold text-stone-700 uppercase tracking-wider mb-1.5';
+  'block text-xs font-semibold text-stone-700 uppercase tracking-wider mb-1.5';
 
 /** Tags, publish date, search settings and checks for a post. */
 export const PostExtrasDock: React.FC<PostExtrasDockProps> = ({
@@ -88,7 +88,7 @@ export const PostExtrasDock: React.FC<PostExtrasDockProps> = ({
       {warnings.length > 0 && (
         <div className="rounded-xl border border-amber-300/70 bg-amber-50 p-3 space-y-1.5">
           {warnings.map((w) => (
-            <p key={w} className="flex gap-1.5 text-[11px] text-amber-900">
+            <p key={w} className="flex gap-1.5 text-xs text-amber-900">
               <AlertTriangle size={12} className="mt-0.5 shrink-0" />
               {w}
             </p>
@@ -104,7 +104,7 @@ export const PostExtrasDock: React.FC<PostExtrasDockProps> = ({
               key={t}
               type="button"
               onClick={() => toggle(t)}
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[11px] font-semibold"
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-xs font-semibold"
               title="Remove tag"
             >
               {allTags.find((x) => x.slug === t)?.name ?? t}
@@ -171,7 +171,7 @@ export const PostExtrasDock: React.FC<PostExtrasDockProps> = ({
               )
             }
           />
-          <p className="text-[11px] text-stone-500 mt-1">
+          <p className="text-xs text-stone-500 mt-1">
             {isFuture
               ? 'Visitors will see this post from that time, once it is published.'
               : 'Leave empty to show it as soon as it is published.'}
@@ -197,11 +197,11 @@ export const PostExtrasDock: React.FC<PostExtrasDockProps> = ({
           onChange={(e) => setValue('seo_description', e.target.value)}
         />
         <p
-          className={`text-[11px] ${description.length > 160 ? 'text-rose-600' : 'text-stone-500'}`}
+          className={`text-xs ${description.length > 160 ? 'text-rose-600' : 'text-stone-500'}`}
         >
           {description.length}/160
         </p>
-        <label className="flex items-center gap-2 text-[11px] text-stone-700">
+        <label className="flex items-center gap-2 text-xs text-stone-700">
           <input
             type="checkbox"
             checked={values.noindex === true}

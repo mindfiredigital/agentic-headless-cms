@@ -62,7 +62,7 @@ export const BlogSetupPanel: React.FC<BlogSetupPanelProps> = ({
       toast.show({
         title: 'Blog type added',
         message:
-          'Its blog page is ready and you can start writing from Posts. To show it elsewhere on your site, use “Show on a page”.',
+          'The blog page is ready for writing in Posts. To feature it elsewhere, use “Show on a page”.',
         type: 'success',
       });
     },
@@ -147,7 +147,7 @@ export const BlogSetupPanel: React.FC<BlogSetupPanelProps> = ({
     <div className="rounded-xl border border-border bg-card p-4 space-y-4">
       <div>
         <h3 className="text-xs font-semibold text-foreground">Blog types</h3>
-        <p className="text-[11px] text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           Each type has its own fields and a ready-made blog page. Write posts
           from Posts / Studio.
         </p>
@@ -194,7 +194,7 @@ export const BlogSetupPanel: React.FC<BlogSetupPanelProps> = ({
                   >
                     {featured.length > 0
                       ? `Also shown on: ${featured.map((p) => p.title || (p.data?.title as string) || 'page').join(', ')}`
-                      : 'Only on its own page. Nothing else on your site shows it yet.'}
+                      : 'Only on its own page. Not featured on other pages yet.'}
                   </span>
                   <span className="flex items-center gap-3">
                     <a
@@ -216,7 +216,7 @@ export const BlogSetupPanel: React.FC<BlogSetupPanelProps> = ({
                 </div>
                 <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-border/50">
                   <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="text-[11px] text-muted-foreground flex items-center gap-1">
+                    <span className="text-xs text-muted-foreground flex items-center gap-1">
                       <LayoutTemplate
                         size={12}
                         className="text-muted-foreground"
@@ -244,7 +244,7 @@ export const BlogSetupPanel: React.FC<BlogSetupPanelProps> = ({
                               });
                             }
                           }}
-                          className={`px-2 py-0.5 rounded text-[11px] font-medium transition-colors ${
+                          className={`px-2 py-0.5 rounded text-xs font-medium transition-colors ${
                             isCurrent
                               ? 'bg-primary text-primary-foreground font-semibold shadow-xs'
                               : 'bg-muted/70 text-muted-foreground hover:bg-muted hover:text-foreground'
@@ -309,7 +309,7 @@ export const BlogSetupPanel: React.FC<BlogSetupPanelProps> = ({
           )}
         </div>
         {!canCreateCustom && (
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             Need a type that is not listed? Ask a developer to create a custom
             blog type.
           </p>

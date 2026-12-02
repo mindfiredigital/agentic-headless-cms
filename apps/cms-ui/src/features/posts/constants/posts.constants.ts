@@ -623,7 +623,7 @@ export const STARTER_SCHEMAS: Record<
 export const FORKABLE_SHARED_TEMPLATES: CrossSiteSharedTemplate[] = [
   {
     id: 'tpl-amazon-product-showcase',
-    title: 'Amazon-Style Product Detail & Gallery',
+    title: 'Product Detail & Gallery',
     category: 'ecommerce',
     description:
       'High-converting product showcase with title, dynamic price badge, SKU tag, stock indicator, and rich HTML specs.',

@@ -298,7 +298,7 @@ export const PostStudioPage: React.FC = () => {
       <div key={f.apiId} className="space-y-1.5">
         <label
           htmlFor={`f-${f.apiId}`}
-          className="block text-[11px] font-semibold text-stone-700 uppercase tracking-wider"
+          className="block text-xs font-semibold text-stone-700 uppercase tracking-wider"
         >
           {f.displayName}
           {f.isRequired ? (
@@ -313,11 +313,11 @@ export const PostStudioPage: React.FC = () => {
         </label>
         {control}
         {invalid ? (
-          <p className="text-[11px] text-rose-600 flex items-center gap-1">
+          <p className="text-xs text-rose-600 flex items-center gap-1">
             <AlertCircle size={11} /> {f.displayName} is required to publish.
           </p>
         ) : (
-          help && <p className="text-[11px] text-stone-500">{help}</p>
+          help && <p className="text-xs text-stone-500">{help}</p>
         )}
       </div>
     );
@@ -420,7 +420,7 @@ export const PostStudioPage: React.FC = () => {
           </button>
           {!canPublish && (
             <span
-              className="text-[11px] text-muted-foreground"
+              className="text-xs text-muted-foreground"
               title="Your role can save drafts. An editor with publishing rights puts them live."
             >
               Drafts only. An editor publishes.
@@ -511,7 +511,7 @@ export const PostStudioPage: React.FC = () => {
           <div className="space-y-1.5">
             <label
               htmlFor="post-slug"
-              className="block text-[11px] font-semibold text-stone-700 uppercase tracking-wider"
+              className="block text-xs font-semibold text-stone-700 uppercase tracking-wider"
             >
               Post address
             </label>
