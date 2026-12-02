@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { formatDateShort } from '@/utils/dateFormat.util';
 import { Link } from 'react-router-dom';
 import {
   useQuery,
@@ -391,7 +392,7 @@ export function CollectionsListPage() {
           >
             {collection.name}
           </Link>
-          <span className="font-mono text-[11px] text-muted-foreground truncate">
+          <span className="font-mono text-xs text-muted-foreground truncate">
             /{collection.slug}
           </span>
         </div>
@@ -408,7 +409,7 @@ export function CollectionsListPage() {
       </span>
     ),
     status: (
-      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#fbf3d0] text-[#8e6c1d] border border-[#f3e3a8] flex-shrink-0 uppercase tracking-wide">
+      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-bold bg-[#fbf3d0] text-[#8e6c1d] border border-[#f3e3a8] flex-shrink-0 uppercase tracking-wide">
         <span className="w-1.5 h-1.5 rounded-full bg-[#d4a83b]" />
         {collection.status === 'published' ? 'Published' : 'Draft'}
       </span>
@@ -417,9 +418,7 @@ export function CollectionsListPage() {
     entries: <span className="text-sm">{collection.entryCount || 0}</span>,
     updatedAt: (
       <span className="text-xs text-muted-foreground">
-        {collection.updatedAt
-          ? new Date(collection.updatedAt).toLocaleDateString()
-          : 'N/A'}
+        {formatDateShort(collection.updatedAt)}
       </span>
     ),
     updatedBy: (

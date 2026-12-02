@@ -1,4 +1,6 @@
 import React, { useState, useMemo } from 'react';
+import { formatDateTimeTooltip } from '@/utils/dateFormat.util';
+import { useEscapeKey } from '@/hooks/useEscapeKey';
 import {
   X,
   RotateCcw,
@@ -32,6 +34,8 @@ export const SnapshotDetailDeck: React.FC<SnapshotDetailDeckProps> = ({
     'current',
   );
   const [copied, setCopied] = useState(false);
+
+  useEscapeKey(true, onClose);
 
   // Compute structured diff entries
   const diffEntries = useMemo((): SnapshotDiffEntry[] => {
@@ -319,16 +323,8 @@ export const SnapshotDetailDeck: React.FC<SnapshotDetailDeckProps> = ({
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const formatDate = (dateStr: string) => {
-    try {
-      return new Intl.DateTimeFormat('en-US', {
-        dateStyle: 'medium',
-        timeStyle: 'short',
-      }).format(new Date(dateStr));
-    } catch {
-      return dateStr;
-    }
-  };
+  const formatDate = (dateStr: string) =>
+    formatDateTimeTooltip(dateStr) ?? dateStr;
 
   return (
     <div className="fixed inset-0 z-[60] overflow-hidden bg-black/60 backdrop-blur-sm animate-fade-in">
@@ -346,7 +342,7 @@ export const SnapshotDetailDeck: React.FC<SnapshotDetailDeckProps> = ({
                     Snapshot Details & Diff
                   </h3>
                   {isCurrentVersion && (
-                    <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
                       <CheckCircle2 className="size-2.5" />
                       Live Canvas
                     </span>
@@ -368,7 +364,10 @@ export const SnapshotDetailDeck: React.FC<SnapshotDetailDeckProps> = ({
               </div>
             </div>
             <button
+              type="button"
               onClick={onClose}
+              aria-label="Close snapshot details"
+              title="Close"
               className="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200 transition-colors"
             >
               <X className="size-4" />
@@ -390,7 +389,7 @@ export const SnapshotDetailDeck: React.FC<SnapshotDetailDeckProps> = ({
                 <FileDiff className="size-3.5" />
                 <span>Changes Diff</span>
                 {diffEntries.length > 0 && (
-                  <span className="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-zinc-800 text-zinc-300">
+                  <span className="ml-1 px-1.5 py-0.2 rounded-full text-xs bg-zinc-800 text-zinc-300">
                     {diffEntries.length}
                   </span>
                 )}
@@ -411,7 +410,7 @@ export const SnapshotDetailDeck: React.FC<SnapshotDetailDeckProps> = ({
 
             {activeTab === 'diff' && (
               <div className="flex items-center gap-1.5 text-xs text-zinc-400">
-                <span className="text-[11px]">Compare with:</span>
+                <span className="text-xs">Compare with:</span>
                 <select
                   value={compareTarget}
                   onChange={(e) =>
@@ -467,7 +466,7 @@ export const SnapshotDetailDeck: React.FC<SnapshotDetailDeckProps> = ({
                             {entry.field}
                           </span>
                           <span
-                            className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded border ${badgeStyles}`}
+                            className={`text-xs font-semibold uppercase tracking-wider px-2 py-0.5 rounded border ${badgeStyles}`}
                           >
                             {entry.changeType}
                           </span>
@@ -475,7 +474,7 @@ export const SnapshotDetailDeck: React.FC<SnapshotDetailDeckProps> = ({
 
                         <div className="grid grid-cols-2 gap-3 text-xs pt-1">
                           <div className="rounded-lg bg-zinc-950/60 p-2.5 border border-zinc-800/80">
-                            <span className="block text-[10px] font-semibold text-zinc-500 uppercase tracking-wider mb-1">
+                            <span className="block text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1">
                               {compareTarget === 'current'
                                 ? 'Live Current Value'
                                 : `Snapshot v${previousSnapshot?.versionNo}`}
@@ -485,7 +484,7 @@ export const SnapshotDetailDeck: React.FC<SnapshotDetailDeckProps> = ({
                             </span>
                           </div>
                           <div className="rounded-lg bg-zinc-950/60 p-2.5 border border-indigo-950/40">
-                            <span className="block text-[10px] font-semibold text-indigo-400 uppercase tracking-wider mb-1">
+                            <span className="block text-xs font-semibold text-indigo-400 uppercase tracking-wider mb-1">
                               Snapshot v{snapshot.versionNo} Value
                             </span>
                             <span className="font-mono text-zinc-200 break-words">

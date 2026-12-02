@@ -16,6 +16,7 @@ import {
 } from '../../types/template.types';
 import { SAMPLE_DYNAMIC_TEMPLATE } from '../../constants/template.constants';
 import { validateAndParseDynamicTemplate } from '../../utils/template-parser.util';
+import { useEscapeKey } from '@/hooks/useEscapeKey';
 
 export const TemplateImportModal: React.FC<TemplateImportModalProps> = ({
   isOpen,
@@ -31,6 +32,8 @@ export const TemplateImportModal: React.FC<TemplateImportModalProps> = ({
   const [validationResult, setValidationResult] =
     useState<TemplateValidationResult | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEscapeKey(isOpen, onClose);
 
   if (!isOpen) return null;
 
@@ -156,7 +159,10 @@ export const TemplateImportModal: React.FC<TemplateImportModalProps> = ({
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Close template import modal"
+            title="Close"
             className="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200 transition-colors"
           >
             <X className="size-4" />
@@ -280,7 +286,7 @@ export const TemplateImportModal: React.FC<TemplateImportModalProps> = ({
                     <ul className="list-disc list-inside space-y-1 text-red-300/80 mt-2">
                       {validationResult.errors.map((e, idx) => (
                         <li key={idx}>
-                          <span className="font-mono text-[11px] text-red-300">
+                          <span className="font-mono text-xs text-red-300">
                             {e.path}:
                           </span>{' '}
                           {e.message}
@@ -331,13 +337,13 @@ export const TemplateImportModal: React.FC<TemplateImportModalProps> = ({
                         (selectedPage.data?.title as string) ||
                         'Untitled'}
                     </span>
-                    <span className="font-mono text-zinc-400 text-[11px]">
+                    <span className="font-mono text-zinc-400 text-xs">
                       {selectedPage.slug ||
                         (selectedPage.data?.slug as string) ||
                         selectedPage.id}
                     </span>
                   </div>
-                  <p className="text-zinc-400 text-[11px] leading-relaxed">
+                  <p className="text-zinc-400 text-xs leading-relaxed">
                     Importing this page will copy all of its canvas components,
                     layout sections, and styles onto your current workspace.
                   </p>

@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
+import { formatDateShort } from '@/utils/dateFormat.util';
 import {
   Link,
   useSearchParams,
@@ -408,7 +409,7 @@ export function CollectionEntriesPage() {
             >
               {title}
             </button>
-            <span className="font-mono text-[11px] text-muted-foreground truncate">
+            <span className="font-mono text-xs text-muted-foreground truncate">
               /{cleanSlug}
             </span>
           </div>
@@ -430,7 +431,7 @@ export function CollectionEntriesPage() {
             .join(', ');
           return (
             <span
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-indigo-500/10 border border-indigo-500/25 text-[11px] text-indigo-300 font-mono"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-indigo-500/10 border border-indigo-500/25 text-xs text-indigo-300 font-mono"
               title={names}
             >
               <Boxes className="w-3 h-3 text-indigo-400 shrink-0" />
@@ -445,14 +446,14 @@ export function CollectionEntriesPage() {
           );
         }
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] text-zinc-500 bg-zinc-900 border border-zinc-800">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs text-zinc-500 bg-zinc-900 border border-zinc-800">
             No Schemas
           </span>
         );
       })(),
       status: (
         <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border flex-shrink-0 tracking-wide ${
+          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border flex-shrink-0 tracking-wide ${
             page.status === 'published'
               ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
               : 'bg-amber-500/10 text-amber-400 border-amber-500/20'
@@ -468,14 +469,12 @@ export function CollectionEntriesPage() {
       ),
       updatedAt: (
         <span className="text-xs text-muted-foreground">
-          {page.updatedAt
-            ? new Date(page.updatedAt).toLocaleDateString()
-            : 'N/A'}
+          {formatDateShort(page.updatedAt)}
         </span>
       ),
       updatedBy: (
         <div className="flex items-center gap-1.5">
-          <div className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center text-[10px] font-bold text-primary border border-primary/20">
+          <div className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center text-xs font-bold text-primary border border-primary/20">
             {authorDisplayName.charAt(0).toUpperCase()}
           </div>
           <span
@@ -488,9 +487,7 @@ export function CollectionEntriesPage() {
       ),
       createdAt: (
         <span className="text-xs text-muted-foreground">
-          {page.createdAt
-            ? new Date(page.createdAt).toLocaleDateString()
-            : 'N/A'}
+          {formatDateShort(page.createdAt)}
         </span>
       ),
       actions: (

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { formatDateShort } from '@/utils/dateFormat.util';
 import { Edit2, Trash2 } from 'lucide-react';
 import type { CollectionsGridViewProps } from '../types/collections.types';
 import { normalizeCollaborator } from '../utils/collaborator.util';
@@ -30,7 +31,7 @@ export function CollectionsGridView({
                 <h3 className="text-lg font-bold text-foreground truncate tracking-tight">
                   {collection.name}
                 </h3>
-                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#fbf3d0] text-[#8e6c1d] border border-[#f3e3a8] flex-shrink-0 uppercase tracking-wide">
+                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-bold bg-[#fbf3d0] text-[#8e6c1d] border border-[#f3e3a8] flex-shrink-0 uppercase tracking-wide">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#d4a83b]" />
                   {collection.status === 'published' ? 'Published' : 'Draft'}
                 </span>
@@ -49,18 +50,14 @@ export function CollectionsGridView({
             {collection.createdAt && (
               <div className="flex justify-between items-center text-[12px] text-muted-foreground">
                 <span className="font-medium">Created:</span>
-                <span>
-                  {new Date(collection.createdAt).toLocaleDateString()}
-                </span>
+                <span>{formatDateShort(collection.createdAt)}</span>
               </div>
             )}
             <div className="flex justify-between items-center text-[12px] text-muted-foreground">
               <span className="font-medium">Last Updated:</span>
               <div className="flex items-center gap-1">
                 {collection.updatedAt && (
-                  <span>
-                    {new Date(collection.updatedAt).toLocaleDateString()}
-                  </span>
+                  <span>{formatDateShort(collection.updatedAt)}</span>
                 )}
                 {collection.lastUpdatedBy && (
                   <>
