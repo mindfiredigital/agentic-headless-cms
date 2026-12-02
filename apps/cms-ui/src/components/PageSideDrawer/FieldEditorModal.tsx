@@ -19,7 +19,7 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
             Update Field Definition
           </span>
         </div>
-        <span className="text-[11px] font-mono text-zinc-500">
+        <span className="text-xs font-mono text-zinc-500">
           Current API: {editingFieldData.originalApiId}
         </span>
       </div>
@@ -29,7 +29,7 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
         <div>
           <label
             htmlFor="field-display-name-input"
-            className="block text-[11px] text-zinc-400 mb-1 font-medium"
+            className="block text-xs text-zinc-400 mb-1 font-medium"
           >
             Field Name <span className="text-rose-400">*</span>
           </label>
@@ -53,7 +53,7 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
         <div>
           <label
             htmlFor="field-api-id-input"
-            className="block text-[11px] text-zinc-400 mb-1 font-medium"
+            className="block text-xs text-zinc-400 mb-1 font-medium"
           >
             API Key (snake_case) <span className="text-rose-400">*</span>
           </label>
@@ -79,7 +79,7 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
         <div>
           <label
             htmlFor="field-data-type-select"
-            className="block text-[11px] text-zinc-400 mb-1 font-medium"
+            className="block text-xs text-zinc-400 mb-1 font-medium"
           >
             Data Type
           </label>
@@ -110,7 +110,7 @@ export const FieldEditorModal: React.FC<FieldEditorModalProps> = ({
         <div>
           <label
             htmlFor="field-initial-value-input"
-            className="block text-[11px] text-zinc-400 mb-1 font-medium"
+            className="block text-xs text-zinc-400 mb-1 font-medium"
           >
             Default / Initial Value
           </label>

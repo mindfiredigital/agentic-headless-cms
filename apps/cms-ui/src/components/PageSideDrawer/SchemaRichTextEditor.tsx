@@ -603,7 +603,7 @@ export const SchemaRichTextEditor: React.FC<SchemaRichTextEditorProps> = ({
 
         {/* Status bar */}
         <div
-          className={`flex items-center justify-between gap-2 flex-wrap text-[11px] text-stone-500 ${
+          className={`flex items-center justify-between gap-2 flex-wrap text-xs text-stone-500 ${
             isArticle
               ? 'px-0 py-4'
               : 'px-4 py-2 border-t border-stone-200 bg-[#F5F2EA]'
@@ -664,7 +664,7 @@ export const SchemaRichTextEditor: React.FC<SchemaRichTextEditorProps> = ({
                 <span className="text-sm font-medium text-stone-900">
                   {item.label}
                 </span>
-                <span className="text-[11px] text-stone-500">{item.hint}</span>
+                <span className="text-xs text-stone-500">{item.hint}</span>
               </button>
             ))}
           </div>
@@ -1062,7 +1062,7 @@ export const SchemaRichTextEditor: React.FC<SchemaRichTextEditorProps> = ({
       </div>
 
       {/* Footer Status Bar: Word Count & Direct Dropzone Hint */}
-      <div className="flex items-center justify-between px-3.5 py-2 bg-zinc-900/90 border-t border-zinc-800/80 text-[11px] text-zinc-400 flex-wrap gap-2">
+      <div className="flex items-center justify-between px-3.5 py-2 bg-zinc-900/90 border-t border-zinc-800/80 text-xs text-zinc-400 flex-wrap gap-2">
         <div className="flex items-center gap-3">
           <span>
             <strong className="text-zinc-200">{wordCount}</strong> words
