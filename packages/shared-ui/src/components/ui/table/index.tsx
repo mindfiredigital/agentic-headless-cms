@@ -329,7 +329,7 @@ const TableHeaderCell: React.FC<TableHeaderCellProps> = memo(
               ? 'text-center'
               : 'text-left',
           isSortableColumn &&
-            'cursor-pointer hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1',
+            'group cursor-pointer hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1',
         )}
       >
         <div
@@ -347,8 +347,10 @@ const TableHeaderCell: React.FC<TableHeaderCellProps> = memo(
             <span
               aria-hidden="true"
               className={cn(
-                'text-xs transition-transform',
-                isActive ? 'text-primary' : 'text-muted-foreground',
+                'text-xs transition-opacity',
+                isActive
+                  ? 'text-primary opacity-100'
+                  : 'text-muted-foreground opacity-0 group-hover:opacity-60',
               )}
             >
               {direction === 'asc' ? '↑' : '↓'}
@@ -976,7 +978,7 @@ export const AdvancedTable: React.FC<AdvancedTableProps> = ({
           )}
 
           {/* Pagination Controls */}
-          {enablePagination && (
+          {enablePagination && totalFilteredCount > 0 && (
             <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-border">
               <div className="flex items-center gap-2">
                 <span className="text-sm font-medium text-foreground">
@@ -1002,14 +1004,16 @@ export const AdvancedTable: React.FC<AdvancedTableProps> = ({
 
       {/* Summary and responsive table container */}
       <div className="flex flex-col">
-        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs text-muted-foreground bg-muted/5 border-b border-border">
-          <span>{paginationSummaryText}</span>
-          {enablePagination && (
-            <span>
-              Page {activePage} of {totalPages}
-            </span>
-          )}
-        </div>
+        {totalFilteredCount > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs text-muted-foreground bg-muted/5 border-b border-border">
+            <span>{paginationSummaryText}</span>
+            {enablePagination && (
+              <span>
+                Page {activePage} of {totalPages}
+              </span>
+            )}
+          </div>
+        )}
 
         <div className="w-full max-w-full overflow-x-auto">
           <table
