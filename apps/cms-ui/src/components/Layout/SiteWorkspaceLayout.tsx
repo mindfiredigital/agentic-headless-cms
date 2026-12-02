@@ -10,7 +10,7 @@ export const SiteWorkspaceLayout = () => {
       <main
         id={MAIN_CONTENT_ID}
         tabIndex={-1}
-        className="flex-1 overflow-y-auto bg-background flex flex-col focus:outline-none"
+        className="flex-1 min-w-0 w-full overflow-y-auto bg-background flex flex-col focus:outline-none"
       >
         <Outlet />
       </main>

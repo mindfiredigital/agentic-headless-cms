@@ -103,7 +103,7 @@ export function DeleteSiteModal({
               >
                 Delete Website Property
               </h2>
-              <span className="text-[10px] text-destructive font-semibold uppercase tracking-wider">
+              <span className="text-xs text-destructive font-semibold uppercase tracking-wider">
                 Destructive & Irreversible Action
               </span>
             </div>

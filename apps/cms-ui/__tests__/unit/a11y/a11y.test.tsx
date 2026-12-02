@@ -361,7 +361,7 @@ describe('Automated Accessibility (WCAG 2.1 AA) & ARIA Verification', () => {
         />,
       );
 
-      expect(badge).toHaveTextContent(/saved to cloud/i);
+      expect(badge).toHaveTextContent(/all changes saved/i);
     });
   });
 
