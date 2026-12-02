@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { browserLogger } from '@repo/logger/browser';
 import { accessApi } from '../api/access.api';
@@ -16,41 +16,54 @@ import {
 } from '../constants/access.constants';
 import { postsApi, extractArrayPayload } from '@/features/posts/api/posts.api';
 import type { ContentCollectionMeta } from '@/types/content.types';
-import { Plus } from 'lucide-react';
+import { Plus, ArrowLeft, Shield } from 'lucide-react';
 import { useCmsToast } from '@/hooks/useCmsToast';
+import { EmptyStateCard } from '@/components/ui/EmptyStateCard';
 export const RolesTab = () => {
   const { data: rolesResponse, isLoading: rolesLoading } = useQuery({
     queryKey: ['roles'],
     queryFn: () => accessApi.getRoles(),
   });
+  const { data: usersResponse } = useQuery({
+    queryKey: ['users', 'role-counts'],
+    queryFn: () => accessApi.getUsers({ pageSize: 100 }),
+  });
   const roles = rolesResponse?.data?.data || [];
+  const memberCountByRole = useMemo(() => {
+    const counts = new Map<string, number>();
+    const users = usersResponse?.data?.data || [];
+    for (const u of users) {
+      for (const r of u.roles || []) {
+        counts.set(r.id, (counts.get(r.id) ?? 0) + 1);
+      }
+    }
+    return counts;
+  }, [usersResponse]);
   const [selectedRole, setSelectedRole] = useState<Role | 'new' | null>(null);
   return (
-    <div className="flex h-full border-t border-border/40">
+    <div className="flex h-full border-t border-border/40 min-w-0">
       {/* Left Master List */}
-      <div className="w-64 border-r border-border/40 flex flex-col bg-card/30">
+      <div
+        className={`${
+          selectedRole ? 'hidden md:flex' : 'flex'
+        } w-full md:w-64 shrink-0 border-r border-border/40 flex-col bg-card/30`}
+      >
         <div className="p-4 flex items-center justify-between border-b border-border/40">
           <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-            Roles
+            Roles ({roles.length})
           </span>
-          <button
-            type="button"
-            aria-label="Add role"
-            className="text-muted-foreground hover:text-foreground"
-          >
-            <Plus size={16} />
-          </button>
         </div>
         <div className="p-3">
           <button
+            type="button"
             onClick={() => setSelectedRole('new')}
-            className={`w-full py-2 px-3 text-sm font-medium rounded-md transition-colors flex items-center gap-2 ${
+            className={`w-full py-2 px-3 text-sm font-medium rounded-md transition-colors flex items-center justify-center gap-2 ${
               selectedRole === 'new'
                 ? 'bg-primary text-primary-foreground'
                 : 'bg-muted hover:bg-muted/80 text-foreground border border-border/40'
             }`}
           >
-            <Plus size={14} /> Create New Role
+            <Plus size={14} /> Create role
           </button>
         </div>
         <div className="flex-1 overflow-y-auto py-2">
@@ -59,27 +72,55 @@ export const RolesTab = () => {
               Loading...
             </div>
           ) : (
-            <ul className="space-y-1 px-2">
-              {roles.map((role) => (
-                <li key={role.id}>
-                  <button
-                    onClick={() => setSelectedRole(role)}
-                    className={`w-full text-left px-3 py-2 text-sm rounded-md transition-colors ${
-                      selectedRole !== 'new' && selectedRole?.id === role.id
-                        ? 'bg-muted text-foreground font-medium'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
-                    }`}
-                  >
-                    {role.name}
-                  </button>
-                </li>
-              ))}
+            <ul className="space-y-1.5 px-3">
+              {roles.map((role) => {
+                const isSelected =
+                  selectedRole !== 'new' && selectedRole?.id === role.id;
+                return (
+                  <li key={role.id}>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedRole(role)}
+                      className={`w-full text-left px-3 py-2.5 text-sm rounded-lg border transition-colors flex items-center justify-between gap-2 ${
+                        isSelected
+                          ? 'bg-primary/10 border-primary/40 text-foreground font-semibold'
+                          : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/60 hover:border-border/50'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2 min-w-0 truncate">
+                        <Shield
+                          size={14}
+                          className={
+                            isSelected ? 'text-primary shrink-0' : 'text-muted-foreground shrink-0'
+                          }
+                        />
+                        <span className="truncate">{role.name}</span>
+                      </span>
+                      {(() => {
+                        const count = memberCountByRole.get(role.id) ?? 0;
+                        return (
+                          <span
+                            className="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground font-mono shrink-0"
+                            title={`${count} ${count === 1 ? 'member' : 'members'}`}
+                          >
+                            {count}
+                          </span>
+                        );
+                      })()}
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </div>
       </div>
       {/* Right Detail Panel */}
-      <div className="flex-1 flex flex-col overflow-hidden bg-background">
+      <div
+        className={`${
+          selectedRole ? 'flex' : 'hidden md:flex'
+        } flex-1 min-w-0 flex-col overflow-hidden bg-background`}
+      >
         {selectedRole ? (
           <RoleDetailPanel
             key={selectedRole === 'new' ? 'new' : selectedRole.id}
@@ -87,8 +128,15 @@ export const RolesTab = () => {
             onClose={() => setSelectedRole(null)}
           />
         ) : (
-          <div className="flex-1 flex items-center justify-center text-muted-foreground">
-            Select a role to view details or create a new one.
+          <div className="flex-1 flex items-center justify-center p-6">
+            <EmptyStateCard
+              icon={Shield}
+              title="No role selected"
+              description="Select a role from the list to view or edit its permissions, or create a new role."
+              actionLabel="Create role"
+              onAction={() => setSelectedRole('new')}
+              className="max-w-md w-full"
+            />
           </div>
         )}
       </div>
@@ -205,20 +253,30 @@ const RoleDetailPanel = ({ role, onClose }: RoleDetailPanelProps) => {
   return (
     <div className="flex flex-col h-full overflow-hidden animate-in fade-in slide-in-from-right-4 duration-300">
       {/* Header */}
-      <div className="flex items-center justify-between p-6 border-b border-border/40">
-        <h2 className="text-xl font-semibold">
-          {isNew ? 'New Role' : formData.name}
-        </h2>
+      <div className="flex items-center justify-between gap-3 p-4 sm:p-6 border-b border-border/40 shrink-0">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Back to roles list"
+            className="md:hidden p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors shrink-0"
+          >
+            <ArrowLeft size={16} />
+          </button>
+          <h2 className="text-lg sm:text-xl font-semibold truncate">
+            {isNew ? 'New Role' : formData.name}
+          </h2>
+        </div>
         <button
           onClick={() => mutation.mutate(formData)}
           disabled={mutation.isPending}
-          className="px-4 py-2 bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-medium rounded-md transition-colors disabled:opacity-50"
+          className="px-4 py-2 bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-medium rounded-md transition-colors disabled:opacity-50 shrink-0"
         >
           {mutation.isPending ? 'Saving...' : 'Save Role'}
         </button>
       </div>
       {/* Content */}
-      <div className="flex-1 overflow-y-auto p-6 space-y-8">
+      <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6 sm:space-y-8">
         {/* Basic Info */}
         <div className="space-y-4 max-w-2xl">
           <div className="space-y-2">
