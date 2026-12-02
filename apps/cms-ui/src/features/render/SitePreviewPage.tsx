@@ -365,7 +365,7 @@ export const SitePreviewPage: React.FC = () => {
             <p className="text-xs font-semibold truncate">
               {page?.title ?? 'Preview'}
             </p>
-            <p className="text-[11px] font-mono text-muted-foreground truncate">
+            <p className="text-xs font-mono text-muted-foreground truncate">
               {page
                 ? `${pageBase(page) || '/'}${item && resolved?.post ? `/${String(item.slug)}` : ''}`
                 : path}
@@ -459,7 +459,7 @@ export const SitePreviewPage: React.FC = () => {
           >
             Template health
             {diagnostics.length > 0 && (
-              <span className="rounded-full bg-foreground/10 px-1.5 text-[10px]">
+              <span className="rounded-full bg-foreground/10 px-1.5 text-xs">
                 {diagnostics.length}
               </span>
             )}
@@ -495,7 +495,7 @@ export const SitePreviewPage: React.FC = () => {
         </div>
       </div>
 
-      <div className="px-4 py-1 text-[11px] text-muted-foreground border-b border-border bg-card/60 shrink-0">
+      <div className="px-4 py-1 text-xs text-muted-foreground border-b border-border bg-card/60 shrink-0">
         {mode === 'live'
           ? 'Showing what visitors see: published pages and posts only.'
           : 'Showing your latest changes, including drafts that are not live yet.'}
@@ -517,16 +517,16 @@ export const SitePreviewPage: React.FC = () => {
         </div>
       )}
 
-      <div className="flex-1 min-h-0 flex">
+      <div className="flex-1 min-h-0 flex relative">
         <div
-          className={`flex-1 min-w-0 flex justify-center overflow-auto ${device === 'desktop' ? 'p-0' : 'p-4'}`}
+          className={`flex-1 min-w-0 flex justify-center overflow-auto ${device === 'desktop' ? 'p-0' : 'p-2 sm:p-4'}`}
         >
           <div
             className={`h-full bg-white flex flex-col ${device === 'desktop' ? 'w-full' : 'rounded-xl border border-border shadow-lg overflow-hidden'}`}
             style={{ width: DEVICE_WIDTH[device], maxWidth: '100%' }}
           >
             {borrowedFrom && (
-              <p className="px-3 py-1.5 text-[11px] bg-muted text-muted-foreground border-b border-border shrink-0">
+              <p className="px-3 py-1.5 text-xs bg-muted text-muted-foreground border-b border-border shrink-0">
                 This page has no design of its own, so it is shown with the
                 layout of &ldquo;{borrowedFrom.title}&rdquo;.
               </p>
@@ -537,11 +537,11 @@ export const SitePreviewPage: React.FC = () => {
 
         {showHealth && (
           <aside
-            className="w-80 shrink-0 border-l border-border bg-card overflow-y-auto p-4"
+            className="absolute inset-y-0 right-0 z-30 lg:static w-80 max-w-[85vw] shrink-0 border-l border-border bg-card overflow-y-auto p-4 shadow-xl lg:shadow-none"
             aria-label="Template health"
           >
             <h2 className="text-sm font-semibold">Template health</h2>
-            <p className="text-[11px] text-muted-foreground mt-0.5 mb-3">
+            <p className="text-xs text-muted-foreground mt-0.5 mb-3">
               Shows anything in this page&apos;s layout that could not be
               connected to your content.
             </p>

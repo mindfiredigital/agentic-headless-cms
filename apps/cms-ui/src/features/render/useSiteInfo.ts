@@ -36,6 +36,9 @@ export function useSiteInfo(siteSlug: string): SiteInfo {
     const site = extractArrayPayload<ContentCollectionMeta>(data).find(
       (c) => c.slug === siteSlug || c.id === siteSlug,
     );
-    return siteInfoFrom(site, siteSlug);
+    return siteInfoFrom(
+      site,
+      siteSlug.replace(/[-_]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
+    );
   }, [data, siteSlug]);
 }

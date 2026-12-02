@@ -10,6 +10,7 @@ import {
   Eye,
 } from 'lucide-react';
 import { CMS_THEME_CLASSES } from '@/tokens/colorTokens';
+import { useEscapeKey } from '@/hooks/useEscapeKey';
 import {
   THEME_PRESETS,
   DEFAULT_THEME_CONFIG,
@@ -43,6 +44,8 @@ export const CustomThemeTemplateModal: React.FC<
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState<ThemeCategory>('custom');
+
+  useEscapeKey(isOpen, onClose);
   const [tokens, setTokens] = useState<ThemeTokens>(
     baseTokens || DEFAULT_THEME_CONFIG.tokens,
   );
@@ -125,7 +128,7 @@ export const CustomThemeTemplateModal: React.FC<
   };
 
   const handleSubmit = (applyLive: boolean) => {
-    const templateName = name.trim() || 'My Custom Template';
+    const templateName = name.trim() || 'Custom Theme';
     const now = new Date().toISOString();
     const finalTemplate: CustomThemeTemplate = {
       id:
@@ -159,14 +162,15 @@ export const CustomThemeTemplateModal: React.FC<
                   : 'Create Custom Theme Template'}
               </h2>
               <p className="text-xs text-muted-foreground">
-                Design your personalized theme template, customize colors,
-                fonts, and spacing.
+                Design a custom theme by adjusting colors, fonts, and spacing.
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
+            aria-label="Close custom theme modal"
+            title="Close"
             className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
           >
             <X size={18} />
@@ -176,7 +180,7 @@ export const CustomThemeTemplateModal: React.FC<
         {/* Swatch Mini Preview Bar */}
         <div className="px-6 py-2.5 bg-muted/20 border-b border-border flex items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-2">
-            <span className="text-muted-foreground text-[11px] font-medium">
+            <span className="text-muted-foreground text-xs font-medium">
               Palette Preview:
             </span>
             <div className="flex items-center gap-1.5">
@@ -209,7 +213,7 @@ export const CustomThemeTemplateModal: React.FC<
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-muted-foreground text-[11px]">
+            <span className="text-muted-foreground text-xs">
               Clone from:
             </span>
             <select
@@ -380,7 +384,7 @@ export const CustomThemeTemplateModal: React.FC<
                     <span className="text-xs font-semibold text-foreground block">
                       {label}
                     </span>
-                    <span className="text-[10px] text-muted-foreground block">
+                    <span className="text-xs text-muted-foreground block">
                       {desc}
                     </span>
                   </div>
@@ -395,7 +399,7 @@ export const CustomThemeTemplateModal: React.FC<
                       type="text"
                       value={tokens.colors[key]}
                       onChange={(e) => updateColor(key, e.target.value)}
-                      className="w-20 text-[11px] font-mono px-2 py-1 rounded border border-border bg-background text-foreground uppercase"
+                      className="w-20 text-xs font-mono px-2 py-1 rounded border border-border bg-background text-foreground uppercase"
                     />
                   </div>
                 </div>
@@ -510,7 +514,7 @@ export const CustomThemeTemplateModal: React.FC<
                           val as ThemeTokens['layout']['borderRadius'],
                         )
                       }
-                      className={`py-2 rounded-xl border text-[11px] font-medium transition-all ${
+                      className={`py-2 rounded-xl border text-xs font-medium transition-all ${
                         tokens.layout.borderRadius === val
                           ? 'border-indigo-500 bg-indigo-500/10 text-indigo-400 font-bold'
                           : 'border-border text-muted-foreground hover:text-foreground'
@@ -561,8 +565,8 @@ export const CustomThemeTemplateModal: React.FC<
               <label className="text-xs font-semibold text-foreground block">
                 Additional CSS Rules
               </label>
-              <p className="text-[11px] text-muted-foreground">
-                Injected globally. You can reference variables like{' '}
+              <p className="text-xs text-muted-foreground">
+                Injected globally. Reference variables like{' '}
                 <code>var(--theme-color-primary)</code> or{' '}
                 <code>var(--theme-radius)</code>.
               </p>

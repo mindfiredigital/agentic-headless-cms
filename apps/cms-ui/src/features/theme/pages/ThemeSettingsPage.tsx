@@ -35,6 +35,7 @@ import {
   Sliders,
 } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { collectionsApi } from '@/features/collections/api/collections.api';
 import { CMS_THEME_CLASSES } from '@/tokens/colorTokens';
 import { useCmsToast } from '@/hooks/useCmsToast';
 import { useCan } from '@/hooks/useCan';
@@ -59,6 +60,7 @@ import {
   type SitePage,
 } from '@/features/render/siteModel';
 import { useSiteInfo } from '@/features/render/useSiteInfo';
+import { SCREEN_NAMES } from '@/constants/screenNames.constants';
 import { renderView } from '@/features/render/renderView';
 import { buildPreviewDocument } from '@/features/render/previewDocument';
 import { PREVIEW_DEVICE_WIDTH } from '@/features/render/constants';
@@ -76,6 +78,7 @@ const pageBase = (page: SitePage | null | undefined) =>
 
 export const ThemeSettingsPage: React.FC = () => {
   const { siteId = '' } = useParams<{ siteId: string }>();
+  const siteInfo = useSiteInfo(siteId);
   const queryClient = useQueryClient();
   const toast = useCmsToast();
   const canManage = useCan(siteId)('manage_settings');
@@ -258,8 +261,56 @@ export const ThemeSettingsPage: React.FC = () => {
     return renderView(reactiveModel, resolved, {
       site,
       url: (p) => p,
+      ignorePageThemeOverride: true,
     });
   }, [reactiveModel, resolved, site]);
+
+  const overriddenPages = useMemo(
+    () =>
+      reactiveModel.pages.filter((p) => {
+        const t = p.raw?.data?.theme as { mode?: string } | undefined;
+        return Boolean(t?.mode && t.mode !== 'inherit');
+      }),
+    [reactiveModel.pages],
+  );
+
+  const clearPageThemeOverrides = useCallback(async () => {
+    for (const p of overriddenPages) {
+      if (!p.raw) continue;
+      const nextData = {
+        ...(p.raw.data || {}),
+        title: (p.raw.data?.title as string) || p.title || p.slug,
+        slug: (p.raw.data?.slug as string) || p.slug,
+        theme: { mode: 'inherit' },
+      };
+      await collectionsApi.updatePage(siteId, p.id, nextData);
+      if (p.raw.status === 'published') {
+        await collectionsApi.publishPage(siteId, p.id);
+      }
+    }
+  }, [overriddenPages, siteId]);
+
+  const resetOverridesMutation = useMutation({
+    mutationFn: clearPageThemeOverrides,
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ['site-preview-entries', siteId],
+      });
+      queryClient.invalidateQueries({ queryKey: ['collection-pages', siteId] });
+      toast.show({
+        title: 'Page overrides cleared',
+        message: 'All pages now inherit the global site theme.',
+        type: 'success',
+      });
+    },
+    onError: () => {
+      toast.show({
+        title: 'Could not reset overrides',
+        message: 'Please try again.',
+        type: 'error',
+      });
+    },
+  });
 
   // 9. Generate sandboxed preview document HTML for the iframe
   const srcDoc = useMemo(() => {
@@ -269,8 +320,18 @@ export const ThemeSettingsPage: React.FC = () => {
 
   // Save mutation
   const saveMutation = useMutation({
-    mutationFn: () =>
-      themeApi.save(siteId, existingThemeEntry, theme, customTemplates),
+    mutationFn: async () => {
+      const saved = await themeApi.save(
+        siteId,
+        existingThemeEntry,
+        theme,
+        customTemplates,
+      );
+      if (overriddenPages.length > 0) {
+        await clearPageThemeOverrides();
+      }
+      return saved;
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: ['site-preview-entries', siteId],
@@ -280,7 +341,7 @@ export const ThemeSettingsPage: React.FC = () => {
       toast.show({
         title: 'Theme Published Live!',
         message:
-          'Your website theme changes are now published across all pages.',
+          'Website theme changes are now published across all pages.',
         type: 'success',
       });
     },
@@ -403,7 +464,7 @@ export const ThemeSettingsPage: React.FC = () => {
         title: applyLive
           ? 'Template Saved & Applied!'
           : 'Template Saved to Library',
-        message: `"${template.name}" is now available in your custom templates.`,
+        message: `"${template.name}" is now available in custom themes.`,
         type: 'success',
       });
     } catch {
@@ -422,7 +483,7 @@ export const ThemeSettingsPage: React.FC = () => {
   ) => {
     if (
       !window.confirm(
-        `Are you sure you want to delete template "${templateName}"?`,
+        `Delete custom theme "${templateName}"?`,
       )
     ) {
       return;
@@ -453,7 +514,7 @@ export const ThemeSettingsPage: React.FC = () => {
 
       toast.show({
         title: 'Template Deleted',
-        message: `Removed "${templateName}" from your template library.`,
+        message: `Removed "${templateName}" from the theme library.`,
         type: 'info',
       });
     } catch {
@@ -611,32 +672,32 @@ export const ThemeSettingsPage: React.FC = () => {
       />
 
       {/* Top Header */}
-      <header className="px-8 py-3.5 border-b border-border bg-card/60 flex items-center justify-between shrink-0">
+      <header className="px-4 sm:px-6 lg:px-8 py-3.5 border-b border-border bg-card/60 flex flex-col lg:flex-row lg:items-center justify-between gap-3 shrink-0">
         <div>
           <div className="flex items-center gap-2 text-xs text-muted-foreground mb-0.5">
             <Link to="/" className="hover:text-foreground transition-colors">
               Websites
             </Link>
             <span>/</span>
-            <span className="capitalize">{siteId}</span>
+            <span>{siteInfo.name}</span>
             <span>/</span>
-            <span className="text-foreground font-medium">Theme & Styling</span>
+            <span className="text-foreground font-medium">{SCREEN_NAMES.THEMES}</span>
           </div>
-          <h1 className="text-lg font-bold tracking-tight flex items-center gap-2">
-            <Palette className="h-5 w-5 text-indigo-400" />
-            Theme & Appearance Customizer
+          <h1 className="text-base sm:text-lg font-bold tracking-tight flex items-center gap-2">
+            <Palette className="h-5 w-5 text-indigo-400 shrink-0" />
+            <span>{SCREEN_NAMES.THEMES}</span>
           </h1>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap">
           <button
             type="button"
             onClick={handleCreateNewTemplate}
             className="px-3 py-1.5 rounded-xl border border-indigo-500/40 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-400 text-xs font-semibold flex items-center gap-1.5 transition-all shadow-xs"
-            title="Create your own custom theme template"
+            title="Create a custom theme"
           >
             <Plus size={13} />
-            <span>Create Template</span>
+            <span>Create Theme</span>
           </button>
 
           <button
@@ -660,17 +721,17 @@ export const ThemeSettingsPage: React.FC = () => {
             ) : (
               <Save size={14} />
             )}
-            <span>Save & Publish Theme</span>
+            <span>Save &amp; Publish Theme</span>
           </button>
         </div>
       </header>
 
       {/* Main Split Screen */}
-      <div className="flex-1 flex overflow-hidden">
-        {/* Left Control Column (420px for comfortable template cards) */}
-        <div className="w-[420px] shrink-0 border-r border-border bg-card/30 flex flex-col h-full overflow-hidden">
+      <div className="flex-1 flex flex-col lg:flex-row overflow-y-auto lg:overflow-hidden min-w-0">
+        {/* Left Control Column (420px on xl for comfortable template cards) */}
+        <div className="w-full lg:w-[380px] xl:w-[420px] shrink-0 border-b lg:border-b-0 lg:border-r border-border bg-card/30 flex flex-col lg:h-full overflow-hidden">
           {/* Section Navigation Tabs */}
-          <div className="flex items-center border-b border-border bg-card/50 px-3 py-2 gap-1 overflow-x-auto text-xs shrink-0">
+          <div className="flex flex-wrap items-center border-b border-border bg-card/50 px-3 py-2 gap-1 text-xs shrink-0">
             <button
               type="button"
               onClick={() => setActiveTab('presets')}
@@ -682,7 +743,7 @@ export const ThemeSettingsPage: React.FC = () => {
             >
               <Sparkles size={13} />
               <span>
-                Templates (
+                Themes (
                 {Object.keys(THEME_PRESETS).length - 1 + customTemplates.length}
                 )
               </span>
@@ -784,12 +845,12 @@ export const ThemeSettingsPage: React.FC = () => {
                   </div>
 
                   {/* Filter Chips */}
-                  <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-[11px] custom-scrollbar">
+                  <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs custom-scrollbar">
                     {[
                       { id: 'all', label: 'All Styles' },
                       {
                         id: 'my-templates',
-                        label: `My Custom (${customTemplates.length})`,
+                        label: `Custom (${customTemplates.length})`,
                       },
                       { id: 'curated', label: 'Curated' },
                       { id: 'minimal', label: 'Minimal' },
@@ -824,14 +885,14 @@ export const ThemeSettingsPage: React.FC = () => {
                       <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
                         <Bookmark size={13} className="text-amber-400" />
                         <span>
-                          My Custom Templates ({filteredCustom.length})
+                          Custom Themes ({filteredCustom.length})
                         </span>
                       </h3>
                       {filteredCustom.length > 0 && (
                         <button
                           type="button"
                           onClick={handleCreateNewTemplate}
-                          className="text-[11px] text-indigo-400 hover:underline flex items-center gap-1"
+                          className="text-xs text-indigo-400 hover:underline flex items-center gap-1"
                         >
                           <Plus size={11} /> Create More
                         </button>
@@ -849,8 +910,8 @@ export const ThemeSettingsPage: React.FC = () => {
                             <p className="text-xs font-medium text-foreground">
                               No custom templates yet
                             </p>
-                            <p className="text-[11px] text-muted-foreground mt-0.5">
-                              Build your own template with customized colors,
+                            <p className="text-xs text-muted-foreground mt-0.5">
+                              Build a custom theme with tailored colors,
                               fonts, and container widths.
                             </p>
                           </div>
@@ -860,7 +921,7 @@ export const ThemeSettingsPage: React.FC = () => {
                             className={`${CMS_THEME_CLASSES.buttons.primary} text-xs mx-auto`}
                           >
                             <Plus size={13} />
-                            <span>Create Your First Template</span>
+                            <span>Create First Theme</span>
                           </button>
                         </div>
                       ) : null
@@ -883,17 +944,17 @@ export const ThemeSettingsPage: React.FC = () => {
                                     <span className="text-xs font-bold text-foreground truncate">
                                       {template.name}
                                     </span>
-                                    <span className="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                                    <span className="px-1.5 py-0.5 rounded text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20">
                                       Custom
                                     </span>
                                   </div>
-                                  <p className="text-[11px] text-muted-foreground line-clamp-1 mt-0.5">
+                                  <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">
                                     {template.description || 'Custom template'}
                                   </p>
                                 </div>
 
                                 {isSelected && (
-                                  <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-500 text-white text-[10px] font-semibold shrink-0">
+                                  <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-500 text-white text-xs font-semibold shrink-0">
                                     <Check size={10} /> Active
                                   </span>
                                 )}
@@ -938,20 +999,16 @@ export const ThemeSettingsPage: React.FC = () => {
 
                                 {/* Action Buttons */}
                                 <div className="flex items-center gap-1">
-                                  {!isSelected ? (
+                                  {!isSelected && (
                                     <button
                                       type="button"
                                       onClick={() =>
                                         selectCustomTemplate(template)
                                       }
-                                      className="px-2 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-semibold transition-all"
+                                      className="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-all"
                                     >
                                       Apply
                                     </button>
-                                  ) : (
-                                    <span className="text-[10px] font-medium text-indigo-400 px-1.5">
-                                      Current
-                                    </span>
                                   )}
 
                                   <button
@@ -1025,7 +1082,7 @@ export const ThemeSettingsPage: React.FC = () => {
                           setBaseTokensForModal(theme.tokens);
                           setIsModalOpen(true);
                         }}
-                        className="text-[11px] text-muted-foreground hover:text-foreground flex items-center gap-1"
+                        className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1"
                       >
                         <Sliders size={11} /> Save Current as New
                       </button>
@@ -1050,18 +1107,18 @@ export const ThemeSettingsPage: React.FC = () => {
                                     {preset.name}
                                   </span>
                                   {preset.category && (
-                                    <span className="px-1.5 py-0.2 rounded text-[9px] font-semibold bg-zinc-800 text-zinc-300 capitalize">
+                                    <span className="px-1.5 py-0.2 rounded text-xs font-semibold bg-zinc-800 text-zinc-300 capitalize">
                                       {preset.category}
                                     </span>
                                   )}
                                 </div>
-                                <p className="text-[11px] text-muted-foreground leading-relaxed mt-0.5">
+                                <p className="text-xs text-muted-foreground leading-relaxed mt-0.5">
                                   {preset.description}
                                 </p>
                               </div>
 
                               {isSelected && (
-                                <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-500 text-white text-[10px] font-semibold shrink-0">
+                                <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-500 text-white text-xs font-semibold shrink-0">
                                   <Check size={10} /> Active
                                 </span>
                               )}
@@ -1105,20 +1162,16 @@ export const ThemeSettingsPage: React.FC = () => {
                               </div>
 
                               <div className="flex items-center gap-1">
-                                {!isSelected ? (
+                                {!isSelected && (
                                   <button
                                     type="button"
                                     onClick={() =>
                                       selectPreset(preset.presetId)
                                     }
-                                    className="px-2 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-semibold transition-all"
+                                    className="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-all"
                                   >
                                     Apply
                                   </button>
-                                ) : (
-                                  <span className="text-[10px] font-medium text-indigo-400 px-1.5">
-                                    Current
-                                  </span>
                                 )}
 
                                 <button
@@ -1159,7 +1212,7 @@ export const ThemeSettingsPage: React.FC = () => {
                     <span className="text-xs font-semibold text-foreground block">
                       Active: {theme.name}
                     </span>
-                    <span className="text-[10px] text-muted-foreground block">
+                    <span className="text-xs text-muted-foreground block">
                       Changes apply immediately to preview.
                     </span>
                   </div>
@@ -1170,7 +1223,7 @@ export const ThemeSettingsPage: React.FC = () => {
                       setBaseTokensForModal(theme.tokens);
                       setIsModalOpen(true);
                     }}
-                    className="text-[11px] text-indigo-400 font-semibold hover:underline flex items-center gap-1"
+                    className="text-xs text-indigo-400 font-semibold hover:underline flex items-center gap-1"
                   >
                     <Bookmark size={11} /> Save as Template
                   </button>
@@ -1217,7 +1270,7 @@ export const ThemeSettingsPage: React.FC = () => {
                         <span className="text-xs font-medium text-foreground block">
                           {label}
                         </span>
-                        <span className="text-[10px] text-muted-foreground block">
+                        <span className="text-xs text-muted-foreground block">
                           {desc}
                         </span>
                       </div>
@@ -1228,7 +1281,7 @@ export const ThemeSettingsPage: React.FC = () => {
                           onChange={(e) => updateColor(key, e.target.value)}
                           className="h-7 w-9 rounded border border-border cursor-pointer bg-transparent"
                         />
-                        <span className="text-[11px] font-mono text-foreground uppercase">
+                        <span className="text-xs font-mono text-foreground uppercase">
                           {theme.tokens.colors[key]}
                         </span>
                       </div>
@@ -1246,7 +1299,7 @@ export const ThemeSettingsPage: React.FC = () => {
                     <span className="text-xs font-semibold text-foreground block">
                       Active: {theme.name}
                     </span>
-                    <span className="text-[10px] text-muted-foreground block">
+                    <span className="text-xs text-muted-foreground block">
                       Custom font pairings & sizing.
                     </span>
                   </div>
@@ -1257,7 +1310,7 @@ export const ThemeSettingsPage: React.FC = () => {
                       setBaseTokensForModal(theme.tokens);
                       setIsModalOpen(true);
                     }}
-                    className="text-[11px] text-indigo-400 font-semibold hover:underline flex items-center gap-1"
+                    className="text-xs text-indigo-400 font-semibold hover:underline flex items-center gap-1"
                   >
                     <Bookmark size={11} /> Save as Template
                   </button>
@@ -1373,7 +1426,7 @@ export const ThemeSettingsPage: React.FC = () => {
                               val as ThemeTokens['layout']['borderRadius'],
                             )
                           }
-                          className={`py-2 rounded-lg border text-[11px] font-medium transition-all ${
+                          className={`py-2 rounded-lg border text-xs font-medium transition-all ${
                             theme.tokens.layout.borderRadius === val
                               ? 'border-indigo-500 bg-indigo-500/10 text-indigo-400 font-bold'
                               : 'border-border text-muted-foreground hover:text-foreground'
@@ -1449,9 +1502,9 @@ export const ThemeSettingsPage: React.FC = () => {
         </div>
 
         {/* Right Preview Column (Flex-1) */}
-        <div className="flex-1 bg-zinc-950 p-4 flex flex-col overflow-hidden">
+        <div className="flex-1 min-w-0 min-h-[450px] lg:min-h-0 bg-zinc-950 p-3 sm:p-4 flex flex-col overflow-hidden">
           {/* Preview Navigation & Device Switcher Bar */}
-          <div className="flex items-center justify-between mb-3 text-xs text-zinc-400 shrink-0 gap-3">
+          <div className="flex items-center justify-between flex-wrap mb-3 text-xs text-zinc-400 shrink-0 gap-2 sm:gap-3">
             {/* Real Page Selector & History Controls */}
             <div className="flex items-center gap-1.5 min-w-0">
               {/* Back / Forward / Home Browser Controls */}
@@ -1504,12 +1557,12 @@ export const ThemeSettingsPage: React.FC = () => {
               </div>
 
               {/* Active Route Badge */}
-              <span className="font-mono text-[10px] bg-zinc-900/80 border border-zinc-800 px-2 py-0.5 rounded text-zinc-400 shrink-0 hidden sm:inline">
+              <span className="font-mono text-xs bg-zinc-900/80 border border-zinc-800 px-2 py-0.5 rounded text-zinc-400 shrink-0 hidden sm:inline">
                 {previewPath}
               </span>
 
               {/* Current Active Theme Badge */}
-              <span className="text-[10px] bg-indigo-500/10 border border-indigo-500/30 px-2 py-0.5 rounded-full text-indigo-400 font-medium shrink-0 hidden md:inline flex items-center gap-1">
+              <span className="text-xs bg-indigo-500/10 border border-indigo-500/30 px-2 py-0.5 rounded-full text-indigo-400 font-medium shrink-0 hidden md:inline flex items-center gap-1">
                 <Sparkles size={10} /> {theme.name}
               </span>
             </div>
@@ -1554,6 +1607,29 @@ export const ThemeSettingsPage: React.FC = () => {
               </button>
             </div>
           </div>
+
+          {/* Per-page override warning */}
+          {overriddenPages.length > 0 && (
+            <div className="mb-3 px-3 py-2 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-200 text-xs flex items-center justify-between gap-3 shrink-0">
+              <span>
+                {overriddenPages.map((p) => p.title).join(', ')}{' '}
+                {overriddenPages.length === 1 ? 'has' : 'have'} a per-page
+                theme override. Publishing will reset{' '}
+                {overriddenPages.length === 1 ? 'it' : 'them'} to inherit this
+                theme.
+              </span>
+              <button
+                type="button"
+                onClick={() => resetOverridesMutation.mutate()}
+                disabled={resetOverridesMutation.isPending}
+                className="px-2.5 py-1 rounded-md bg-amber-500/20 hover:bg-amber-500/30 text-amber-100 font-semibold shrink-0 transition-colors disabled:opacity-50"
+              >
+                {resetOverridesMutation.isPending
+                  ? 'Resetting...'
+                  : 'Reset now'}
+              </button>
+            </div>
+          )}
 
           {/* Real Preview Canvas */}
           <div className="flex-1 min-h-0 flex justify-center items-center overflow-auto">

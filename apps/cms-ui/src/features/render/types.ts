@@ -172,6 +172,8 @@ export interface ViewContext {
   /** Address used for the canonical link; omit it to leave the link out. */
   canonical?: (path: string) => string;
   comments?: Rec[];
+  /** When true, ignores per-page theme overrides (used by global Theme & Styling preview). */
+  ignorePageThemeOverride?: boolean;
 }
 
 export interface RenderedView {
