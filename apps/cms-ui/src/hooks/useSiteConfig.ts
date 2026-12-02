@@ -38,7 +38,7 @@ export const useSiteConfig = (siteId: string | undefined): SiteConfig => {
       domain:
         typeof meta.domain === 'string' && meta.domain
           ? meta.domain
-          : `${siteId ?? 'site'}.acme.com`,
+          : '',
       environment: meta.status === 'staging' ? 'staging' : 'live',
       articlesEnabled: meta.hasArticles !== false,
       maintenanceMode: meta.maintenanceMode === true,
