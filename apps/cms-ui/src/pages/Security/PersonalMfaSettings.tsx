@@ -252,7 +252,7 @@ function EnabledView({
           <div className="space-y-1">
             <h4 className="font-semibold text-foreground">MFA is Enabled</h4>
             <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
-              Your account is protected with two-factor authentication. You will
+              Your account is protected with MFA. You will
               be asked for a verification code from your authenticator app each
               time you sign in.
             </p>
@@ -344,7 +344,7 @@ function DisabledView({
         <div className="space-y-2">
           <h4 className="font-semibold text-foreground">MFA is Not Set Up</h4>
           <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            Two-factor authentication is currently disabled for your account. We
+            MFA is currently disabled for your account. We
             strongly recommend enabling it to safeguard your data.
           </p>
         </div>

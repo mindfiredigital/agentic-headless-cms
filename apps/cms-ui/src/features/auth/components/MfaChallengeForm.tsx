@@ -26,7 +26,7 @@ export function MfaChallengeForm() {
     <div className="grid gap-4">
       <div className="space-y-1 text-center">
         <h2 className="text-xl font-semibold tracking-tight">
-          Two-Factor Authentication
+          MFA Verification
         </h2>
         <p className="text-sm text-muted-foreground">
           Enter the 6-digit code from your authenticator app to complete your
