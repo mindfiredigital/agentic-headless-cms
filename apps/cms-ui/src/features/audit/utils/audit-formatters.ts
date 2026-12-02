@@ -1,3 +1,7 @@
+import {
+  formatDateTimeTooltip,
+  formatRelativeOrShortDate,
+} from '@/utils/dateFormat.util';
 import type {
   AuditLogRecord,
   HumanReadableSummary,
@@ -131,39 +135,11 @@ export function getActionMeta(action: string): {
 }
 
 export function formatRelativeTime(dateInput: string | Date): string {
-  const date = new Date(dateInput);
-  if (isNaN(date.getTime())) return 'Recently';
-
-  const now = new Date();
-  const diffSec = Math.floor((now.getTime() - date.getTime()) / 1000);
-
-  if (diffSec < 60) return 'Just now';
-  const diffMin = Math.floor(diffSec / 60);
-  if (diffMin < 60) return `${diffMin}m ago`;
-  const diffHours = Math.floor(diffMin / 60);
-  if (diffHours < 24) return `${diffHours}h ago`;
-  const diffDays = Math.floor(diffHours / 24);
-  if (diffDays === 1) return 'Yesterday';
-  if (diffDays < 7) return `${diffDays}d ago`;
-
-  return date.toLocaleDateString(undefined, {
-    month: 'short',
-    day: 'numeric',
-    year: date.getFullYear() !== now.getFullYear() ? 'numeric' : undefined,
-  });
+  return formatRelativeOrShortDate(dateInput, 'Recently');
 }
 
 export function formatFullDate(dateInput: string | Date): string {
-  const date = new Date(dateInput);
-  if (isNaN(date.getTime())) return String(dateInput);
-  return date.toLocaleString(undefined, {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-  });
+  return formatDateTimeTooltip(dateInput) ?? String(dateInput);
 }
 
 export function extractKeyChanges(

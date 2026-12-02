@@ -127,20 +127,20 @@ export const AuditLogPage: React.FC<{ hideHeader?: boolean }> = ({
     <div className="flex flex-col min-h-full bg-background animate-in fade-in duration-300">
       {/* Top Header */}
       {!hideHeader && (
-        <div className="p-6 border-b border-border/40 bg-card/40">
+        <div className="px-4 sm:px-6 lg:px-8 py-4 sm:py-5 border-b border-border/40 bg-card/40">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-bold tracking-tight text-foreground">
+              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
                 Audit Logs
               </h1>
-              <p className="text-sm text-muted-foreground mt-1">
+              <p className="text-xs sm:text-sm text-muted-foreground mt-0.5 sm:mt-1">
                 Historical record of all administrative actions, content
                 mutations, and system events.
               </p>
             </div>
 
             {/* Action Tools */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               {/* Refresh Button */}
               <button
                 type="button"
@@ -171,7 +171,7 @@ export const AuditLogPage: React.FC<{ hideHeader?: boolean }> = ({
         </div>
       )}
 
-      <div className="flex-1 p-6 space-y-6 max-w-9xl w-full mx-auto">
+      <div className="flex-1 p-4 sm:p-6 lg:p-8 space-y-6 max-w-9xl w-full mx-auto">
         {/* KPI / Metric Summary Cards */}
         <AuditSummaryCards logs={rawLogs} totalCount={totalRecords} />
 
@@ -195,6 +195,8 @@ export const AuditLogPage: React.FC<{ hideHeader?: boolean }> = ({
                 <button
                   type="button"
                   onClick={() => setSearch('')}
+                  aria-label="Clear search"
+                  title="Clear search"
                   className="absolute right-3 top-2.5 text-muted-foreground hover:text-foreground"
                 >
                   <X className="size-4" />
