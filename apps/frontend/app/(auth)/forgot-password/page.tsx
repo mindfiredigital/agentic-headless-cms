@@ -1,12 +1,6 @@
 import type { Metadata } from 'next';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@repo/shared-ui';
 import { ForgotPasswordForm } from '@/components/auth/forgot-password-form';
+import { AuthSplitLayout } from '@/components/auth/auth-split-layout';
 
 export const metadata: Metadata = {
   title: 'Forgot Password — Headless CMS',
@@ -14,16 +8,18 @@ export const metadata: Metadata = {
 
 export default function ForgotPasswordPage() {
   return (
-    <div className="w-full max-w-sm p-4">
-      <Card>
-        <CardHeader className="text-center">
-          <CardTitle className="text-xl">Reset Password</CardTitle>
-          <CardDescription>Get back access to your account</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <ForgotPasswordForm />
-        </CardContent>
-      </Card>
-    </div>
+    <AuthSplitLayout>
+      <div className="w-full">
+        <div className="text-center mb-6 space-y-1">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">
+            Reset Password
+          </h1>
+          <p className="text-xs text-muted-foreground">
+            Request a password reset link
+          </p>
+        </div>
+        <ForgotPasswordForm />
+      </div>
+    </AuthSplitLayout>
   );
 }

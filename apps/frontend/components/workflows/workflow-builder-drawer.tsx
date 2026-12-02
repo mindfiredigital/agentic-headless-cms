@@ -546,7 +546,7 @@ export function WorkflowBuilderDrawer({
                   Workflow Name <span className="text-destructive">*</span>
                 </label>
                 <Input
-                  placeholder="e.g. Editorial Review Pipeline"
+                  placeholder="e.g. Editorial Review Workflow"
                   value={name}
                   onChange={(e: unknown) => {
                     const val =
@@ -561,7 +561,7 @@ export function WorkflowBuilderDrawer({
 
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-foreground">
-                  Default Pipeline
+                  Default Workflow
                 </label>
                 <div className="flex items-center gap-3 pt-2">
                   <Switch
@@ -650,7 +650,7 @@ export function WorkflowBuilderDrawer({
                   <p className="text-xs font-medium text-foreground">
                     No stages configured yet
                   </p>
-                  <p className="text-[11px] text-muted-foreground mt-1 mb-3">
+                  <p className="text-xs text-muted-foreground mt-1 mb-3">
                     Add stages to define the lifecycle steps content moves
                     through.
                   </p>
@@ -689,7 +689,7 @@ export function WorkflowBuilderDrawer({
                       >
                         <div className="flex items-center justify-between gap-3">
                           <div className="flex items-center gap-2 flex-1 min-w-0">
-                            <span className="size-5 rounded-full bg-muted text-muted-foreground flex items-center justify-center text-[10px] font-bold shrink-0">
+                            <span className="size-5 rounded-full bg-muted text-muted-foreground flex items-center justify-center text-xs font-bold shrink-0">
                               {idx + 1}
                             </span>
                             <input
@@ -704,14 +704,14 @@ export function WorkflowBuilderDrawer({
                               className="h-8 w-full max-w-[220px] rounded-md border border-border/80 bg-background px-2.5 py-1 text-xs font-semibold text-foreground shadow-2xs focus:outline-none focus:ring-1 focus:ring-primary"
                               placeholder="Stage name"
                             />
-                            <span className="text-[11px] font-mono text-muted-foreground truncate hidden sm:inline">
+                            <span className="text-xs font-mono text-muted-foreground truncate hidden sm:inline">
                               ({stage.slug})
                             </span>
                             {isFirst && (
                               <Badge
                                 variant="outline"
                                 size="sm"
-                                className="text-[10px] text-slate-700 bg-slate-100 dark:bg-slate-800 dark:text-slate-300 border-slate-300 dark:border-slate-700"
+                                className="text-xs text-slate-700 bg-slate-100 dark:bg-slate-800 dark:text-slate-300 border-slate-300 dark:border-slate-700"
                               >
                                 Initial
                               </Badge>
@@ -720,7 +720,7 @@ export function WorkflowBuilderDrawer({
                               <Badge
                                 variant="outline"
                                 size="sm"
-                                className="text-[10px] text-emerald-700 bg-emerald-500/10 border-emerald-500/30 flex items-center gap-1"
+                                className="text-xs text-emerald-700 bg-emerald-500/10 border-emerald-500/30 flex items-center gap-1"
                               >
                                 <CheckCircle2 className="size-2.5" />
                                 <span>Publish</span>
@@ -742,7 +742,7 @@ export function WorkflowBuilderDrawer({
 
                         {/* Stage Behavior Selector */}
                         <div className="flex items-center gap-2 pt-2 border-t border-border/40 flex-wrap">
-                          <span className="text-[11px] font-medium text-muted-foreground mr-1">
+                          <span className="text-xs font-medium text-muted-foreground mr-1">
                             Behavior:
                           </span>
                           <div className="inline-flex rounded-lg border border-border/60 p-0.5 bg-muted/20 gap-0.5">
@@ -845,7 +845,7 @@ export function WorkflowBuilderDrawer({
                   <p className="text-xs font-medium text-foreground">
                     No transitions configured yet
                   </p>
-                  <p className="text-[11px] text-muted-foreground mt-1 mb-3">
+                  <p className="text-xs text-muted-foreground mt-1 mb-3">
                     Connect stages together to establish allowed editorial
                     movements.
                   </p>
@@ -887,7 +887,7 @@ export function WorkflowBuilderDrawer({
 
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div className="space-y-1 w-full min-w-0">
-                          <label className="text-[11px] font-medium text-muted-foreground block">
+                          <label className="text-xs font-medium text-muted-foreground block">
                             Button Action Label
                           </label>
                           <input
@@ -903,7 +903,7 @@ export function WorkflowBuilderDrawer({
 
                         {/* Official ignix-ui Dropdown for From Stage */}
                         <div className="space-y-1 w-full min-w-0">
-                          <label className="text-[11px] font-medium text-muted-foreground block">
+                          <label className="text-xs font-medium text-muted-foreground block">
                             From Stage
                           </label>
                           <Dropdown
@@ -941,7 +941,7 @@ export function WorkflowBuilderDrawer({
 
                         {/* Official ignix-ui Dropdown for To Stage */}
                         <div className="space-y-1 w-full min-w-0">
-                          <label className="text-[11px] font-medium text-muted-foreground block">
+                          <label className="text-xs font-medium text-muted-foreground block">
                             To Stage
                           </label>
                           <Dropdown
@@ -981,11 +981,11 @@ export function WorkflowBuilderDrawer({
                       {/* Scalable Authorized Roles Selector */}
                       <div className="space-y-1.5 pt-1 border-t border-border/40">
                         <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
+                          <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
                             <Shield className="size-3 text-primary" />
                             <span>Authorized Roles</span>
                           </div>
-                          <span className="text-[10px] text-muted-foreground">
+                          <span className="text-xs text-muted-foreground">
                             {(transition.requiredRoleIds?.length ?? 0) === 0
                               ? 'All editors allowed'
                               : `${transition.requiredRoleIds?.length} role${(transition.requiredRoleIds?.length ?? 0) > 1 ? 's' : ''} assigned`}
@@ -1069,7 +1069,7 @@ export function WorkflowBuilderDrawer({
                   </h4>
                   <p className="text-xs text-muted-foreground">
                     Content types assigned here will strictly adhere to this
-                    editorial pipeline.
+                    editorial workflow.
                   </p>
                 </div>
                 <div className="text-xs text-muted-foreground font-medium shrink-0">
@@ -1148,7 +1148,7 @@ export function WorkflowBuilderDrawer({
                             <Badge
                               variant="outline"
                               size="sm"
-                              className="text-[10px] text-amber-600 bg-amber-500/10 border-amber-500/20"
+                              className="text-xs text-amber-600 bg-amber-500/10 border-amber-500/20"
                             >
                               Governed by {owner.workflowName}
                             </Badge>
@@ -1172,7 +1172,7 @@ export function WorkflowBuilderDrawer({
                           <div className="text-xs font-semibold text-foreground">
                             {schema.name}
                           </div>
-                          <div className="text-[11px] font-mono text-muted-foreground">
+                          <div className="text-xs font-mono text-muted-foreground">
                             {schema.slug}
                           </div>
                         </div>
@@ -1198,8 +1198,8 @@ export function WorkflowBuilderDrawer({
       <ConfirmDialog
         open={isDefaultConfirmOpen}
         onOpenChange={setIsDefaultConfirmOpen}
-        title="Replace Default Pipeline?"
-        description={`"${existingDefaultWorkflow?.name}" is currently the default pipeline. Making this workflow default will replace it as the fallback for all unassigned content types.`}
+        title="Replace Default Workflow?"
+        description={`"${existingDefaultWorkflow?.name}" is currently the default workflow. Making this workflow default will replace it as the fallback for all unassigned content types.`}
         confirmLabel="Replace Default"
         cancelLabel="Keep Current"
         overlayClassName="z-[1100]"

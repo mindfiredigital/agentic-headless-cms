@@ -125,7 +125,7 @@ describe('AuditLogTable', () => {
     fireEvent.change(searchInput, { target: { value: 'non-matching-term' } });
     expect(
       await screen.findByText(
-        'No audit logs match your search or filter criteria.',
+        'No audit logs match the active search or filter criteria.',
       ),
     ).toBeInTheDocument();
 

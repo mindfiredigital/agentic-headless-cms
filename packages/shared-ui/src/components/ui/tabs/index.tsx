@@ -121,7 +121,7 @@ export const Tabs: React.FC<TabsProps> = ({
   return (
     <div
       className={cn(
-        'relative flex space-x-4 overflow-x-auto max-w-full scrollbar-none pb-0.5',
+        'relative flex items-center space-x-2 sm:space-x-4 overflow-x-auto max-w-full scrollbar-none pb-0.5',
         variant !== 'ghost' ? tabsVariants({ variant, size, theme }) : '',
         className,
       )}
@@ -137,7 +137,7 @@ export const Tabs: React.FC<TabsProps> = ({
             whileTap={{ scale: 0.95 }}
             onClick={() => handleSelect(index)}
             className={cn(
-              'relative px-4 py-2 transition-all',
+              'relative px-3.5 py-2 transition-all whitespace-nowrap shrink-0 text-sm font-medium',
               isActive
                 ? tabsVariants({ variant, size })
                 : 'text-gray-500 hover:text-primary',

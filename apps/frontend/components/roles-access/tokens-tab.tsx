@@ -24,6 +24,7 @@ import {
   listTokens,
   revokeToken,
 } from '@/lib/api/access';
+import { FormattedDate } from '@/components/common/formatted-date';
 
 export function TokensTab() {
   const queryClient = useQueryClient();
@@ -241,7 +242,7 @@ export function TokensTab() {
           <div className="space-y-4 py-2">
             <p className="text-sm text-muted-foreground">
               Are you sure you want to revoke this token? This action cannot be
-              undone. Please provide your MFA code to confirm.
+              undone. Please provide the MFA code to confirm.
             </p>
             <div className="space-y-1.5">
               <Typography
@@ -303,7 +304,7 @@ export function TokensTab() {
                 {roles.find((r) => r.id === token.roleId)?.name || 'Unknown'}
               </Badge>
             ),
-            createdAt: new Date(token.createdAt).toLocaleDateString(),
+            createdAt: <FormattedDate date={token.createdAt} />,
             status: token.revokedAt ? (
               <Badge variant="destructive" size="sm">
                 Revoked
@@ -356,10 +357,19 @@ export function TokensTab() {
           manualPagination={true}
           page={page}
           pageCount={tokensData?.meta?.pagination?.pageCount ?? 1}
+          totalCount={tokensData?.meta?.pagination?.total ?? tokens.length}
           pageSize={pageSize}
-          onPageSizeChange={(newSize: number) => setPageSize(newSize)}
+          rowsPerPageOptions={[5, 10, 20, 25, 50]}
+          onPageSizeChange={(newSize: number) => {
+            setPageSize(newSize);
+            setPage(1);
+          }}
           onPageChange={(newPage: number) => setPage(newPage)}
-          emptyMessage="No tokens match your search criteria."
+          emptyMessage={
+            search
+              ? 'No tokens match the search filter.'
+              : 'No API tokens configured yet.'
+          }
         />
       </div>
     </div>

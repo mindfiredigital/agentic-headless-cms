@@ -81,7 +81,7 @@ export function ContentEntriesView() {
             <FileText className="size-4" />
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-            Content Entries
+            Content Manager
           </h1>
         </div>
         <Card>
@@ -97,12 +97,18 @@ export function ContentEntriesView() {
                 Create a Content Type first before managing content entries.
               </p>
             </div>
-            <Button asChild>
-              <Link href="/content-types/new">
-                <PlusIcon className="size-4 mr-2" />
-                Create Type
-              </Link>
-            </Button>
+            {isAdmin ? (
+              <Button asChild>
+                <Link href="/content-types/new">
+                  <PlusIcon className="size-4 mr-2" />
+                  New Content Type
+                </Link>
+              </Button>
+            ) : (
+              <p className="text-xs text-muted-foreground italic">
+                Please contact an administrator to define content types.
+              </p>
+            )}
           </CardContent>
         </Card>
       </div>

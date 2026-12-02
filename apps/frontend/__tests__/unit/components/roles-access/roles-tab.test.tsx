@@ -65,10 +65,9 @@ describe('RolesTab', () => {
       meta: { total: 1 },
     });
   });
-  it('defaults to the "New Role" form', async () => {
+  it('defaults to the first existing role when roles exist', async () => {
     renderTab();
-    expect(await screen.findByText('New Role')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+    expect(await screen.findByText('Role: Editor')).toBeInTheDocument();
   });
   it('shows an existing role when selected from the list', async () => {
     const user = userEvent.setup();
@@ -80,7 +79,10 @@ describe('RolesTab', () => {
     mockCreateRole.mockResolvedValue({ ...editorRole, id: 'role-2' });
     const user = userEvent.setup();
     renderTab();
-    await screen.findByText('New Role');
+    await user.click(
+      await screen.findByRole('button', { name: /\+ create new role/i }),
+    );
+    expect(await screen.findByText('New Role')).toBeInTheDocument();
     await user.type(
       screen.getByPlaceholderText('e.g. Content Editor'),
       'Reviewer',
@@ -120,7 +122,10 @@ describe('RolesTab', () => {
     const user = userEvent.setup();
     renderTab();
 
-    await screen.findByText('New Role');
+    await user.click(
+      await screen.findByRole('button', { name: /\+ create new role/i }),
+    );
+    expect(await screen.findByText('New Role')).toBeInTheDocument();
     await user.type(
       screen.getByPlaceholderText('e.g. Content Editor'),
       'Author Only',
@@ -161,7 +166,10 @@ describe('RolesTab', () => {
     const user = userEvent.setup();
     renderTab();
 
-    await screen.findByText('New Role');
+    await user.click(
+      await screen.findByRole('button', { name: /\+ create new role/i }),
+    );
+    expect(await screen.findByText('New Role')).toBeInTheDocument();
     await user.type(
       screen.getByPlaceholderText('e.g. Content Editor'),
       'Test Role',
@@ -248,7 +256,9 @@ describe('RolesTab', () => {
     renderTab();
 
     await user.click(await screen.findByRole('button', { name: /admin/i }));
-    expect(screen.getByText(/Full Wildcard Access \(\*\)/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Full access to all content types/),
+    ).toBeInTheDocument();
 
     const row = screen.getByRole('row', { name: /Blog Post/ });
     const checkboxes = within(row).getAllByRole('checkbox');

@@ -88,13 +88,6 @@ export function SchemaBuilderForm({ schema }: SchemaBuilderFormProps = {}) {
     user?.roles?.some((role) =>
       ['admin', 'super_admin'].includes(role.toLowerCase()),
     ) || false;
-  const canCreate =
-    isAdmin ||
-    user?.permissions?.some(
-      (p) =>
-        (p.schemaId === null || p.schemaId === '*') &&
-        ['create', '*'].includes(p.action),
-    );
 
   const form = useForm<SchemaBuilderFieldValues, unknown, CreateSchemaInput>({
     resolver: zodResolver(createSchemaSchema),
@@ -234,6 +227,24 @@ export function SchemaBuilderForm({ schema }: SchemaBuilderFormProps = {}) {
   }
 
   /**
+   * Closes the settings drawer and discards the row if it was left unnamed/untouched.
+   */
+  function handleCloseDrawer() {
+    if (
+      selectedIndex !== null &&
+      selectedIndex >= 0 &&
+      selectedIndex < fieldArray.fields.length
+    ) {
+      const current = form.getValues(`fields.${selectedIndex}`);
+      if (!current?.displayName?.trim() && !current?.apiId?.trim()) {
+        fieldArray.remove(selectedIndex);
+        setSelectedIndex(null);
+      }
+    }
+    setIsDrawerOpen(false);
+  }
+
+  /**
    * Removes a field at the given index and updates the selected field index.
    */
   function handleRemoveField(index: number) {
@@ -330,7 +341,7 @@ export function SchemaBuilderForm({ schema }: SchemaBuilderFormProps = {}) {
     toast.error('Please fix all validation errors before submitting.');
   }
 
-  if (!isEditing && !canCreate && status === 'authenticated') {
+  if (!isAdmin && status === 'authenticated') {
     return (
       <div className="flex flex-1 items-center justify-center p-6 bg-muted/10">
         <Card className="max-w-md text-center border-dashed p-4">
@@ -342,8 +353,9 @@ export function SchemaBuilderForm({ schema }: SchemaBuilderFormProps = {}) {
           </CardHeader>
           <CardContent className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              You do not have permission to define or create content types. Only
-              administrators can build new schemas.
+              {isEditing
+                ? 'You do not have permission to edit content types. Only administrators can modify schemas.'
+                : 'You do not have permission to define or create content types. Only administrators can build new schemas.'}
             </p>
             <Button asChild variant="outline">
               <Link href="/content-types">Back to Content Types</Link>
@@ -368,7 +380,7 @@ export function SchemaBuilderForm({ schema }: SchemaBuilderFormProps = {}) {
               General Configuration
             </CardTitle>
           </CardHeader>
-          <CardContent className="grid gap-4 sm:grid-cols-3 min-w-0">
+          <CardContent className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 min-w-0">
             {/* Name */}
             <Controller
               control={form.control}
@@ -429,7 +441,7 @@ export function SchemaBuilderForm({ schema }: SchemaBuilderFormProps = {}) {
               control={form.control}
               name="type"
               render={({ field, fieldState }) => (
-                <div className="grid gap-2">
+                <div className="grid gap-2 sm:col-span-2 lg:col-span-1">
                   <Typography as="span" variant="label">
                     Type
                   </Typography>
@@ -514,7 +526,7 @@ export function SchemaBuilderForm({ schema }: SchemaBuilderFormProps = {}) {
                   No fields added yet
                 </p>
                 <p className="text-xs text-muted-foreground mt-1 mb-4 max-w-xs">
-                  Define the data structure of your content type by adding your
+                  Define the data structure of this content type by adding the
                   first field.
                 </p>
                 <Button
@@ -597,39 +609,39 @@ export function SchemaBuilderForm({ schema }: SchemaBuilderFormProps = {}) {
                 : 'Create'}
           </Button>
         </div>
-
-        {/* Slide-over Drawer for Field Configuration */}
-        <Drawer
-          isOpen={
-            isDrawerOpen &&
-            selectedIndex !== null &&
-            selectedIndex >= 0 &&
-            selectedIndex < fieldArray.fields.length
-          }
-          onClose={() => setIsDrawerOpen(false)}
-          position="right"
-          size="min(480px, 100vw)"
-          className="w-full max-w-[100vw] sm:max-w-[480px]"
-          title={
-            selectedIndex !== null && selectedIndex < fieldArray.fields.length
-              ? form.watch(`fields.${selectedIndex}.displayName`)
-                ? `Edit Field: ${form.watch(`fields.${selectedIndex}.displayName`)}`
-                : `Field ${selectedIndex + 1} Settings`
-              : 'Field Settings'
-          }
-        >
-          {selectedIndex !== null &&
-            selectedIndex >= 0 &&
-            selectedIndex < fieldArray.fields.length && (
-              <FieldSettingsPanel
-                index={selectedIndex}
-                control={form.control}
-                onRemove={handleRemoveField}
-                onClose={() => setIsDrawerOpen(false)}
-              />
-            )}
-        </Drawer>
       </form>
+
+      {/* Slide-over Drawer for Field Configuration (kept outside <form> so portal events never trigger form submission) */}
+      <Drawer
+        isOpen={
+          isDrawerOpen &&
+          selectedIndex !== null &&
+          selectedIndex >= 0 &&
+          selectedIndex < fieldArray.fields.length
+        }
+        onClose={handleCloseDrawer}
+        position="right"
+        size="min(480px, 100vw)"
+        className="w-full max-w-[100vw] sm:max-w-[480px]"
+        title={
+          selectedIndex !== null && selectedIndex < fieldArray.fields.length
+            ? form.watch(`fields.${selectedIndex}.displayName`)
+              ? `Edit Field: ${form.watch(`fields.${selectedIndex}.displayName`)}`
+              : `Field ${selectedIndex + 1} Settings`
+            : 'Field Settings'
+        }
+      >
+        {selectedIndex !== null &&
+          selectedIndex >= 0 &&
+          selectedIndex < fieldArray.fields.length && (
+            <FieldSettingsPanel
+              index={selectedIndex}
+              control={form.control}
+              onRemove={handleRemoveField}
+              onClose={handleCloseDrawer}
+            />
+          )}
+      </Drawer>
     </FormProvider>
   );
 }

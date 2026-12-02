@@ -57,7 +57,7 @@ describe('UsersTab', () => {
 
   it('hides the invite button entirely for non-admins', async () => {
     renderTab(false);
-    await screen.findByText('No users match your search criteria.');
+    await screen.findByText('No users configured yet.');
     expect(
       screen.queryByRole('button', { name: '+ Invite' }),
     ).not.toBeInTheDocument();
@@ -73,7 +73,7 @@ describe('UsersTab', () => {
   it('shows an empty state when there are no users', async () => {
     renderTab(true);
     expect(
-      await screen.findByText('No users match your search criteria.'),
+      await screen.findByText('No users configured yet.'),
     ).toBeInTheDocument();
   });
 

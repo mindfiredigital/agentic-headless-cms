@@ -57,7 +57,7 @@ export function Topbar() {
           <button
             type="button"
             onClick={() => setMobileNavOpen(false)}
-            className="p-1.5 rounded-md text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/60 transition-colors focus:outline-none focus:ring-2 focus:ring-zinc-600 shrink-0"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center p-1.5 rounded-md text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/60 transition-colors focus:outline-none focus:ring-2 focus:ring-zinc-600 shrink-0"
             aria-label="Close navigation"
           >
             <X className="size-5" />
@@ -75,11 +75,11 @@ export function Topbar() {
           <Button
             variant="ghost"
             size="icon"
-            className="size-8 text-muted-foreground hover:text-foreground"
+            className="size-11 sm:size-8 text-muted-foreground hover:text-foreground"
             onClick={() => setMobileNavOpen(true)}
             aria-label="Open navigation"
           >
-            <Menu className="size-4" />
+            <Menu className="size-5 sm:size-4" />
           </Button>
         )}
 

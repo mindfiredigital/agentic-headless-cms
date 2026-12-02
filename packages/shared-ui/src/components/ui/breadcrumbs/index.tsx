@@ -34,7 +34,7 @@ const breadcrumbsVariants = cva('w-full', {
       default: 'rounded-xl',
     },
     variant: {
-      text: 'flex items-center flex-wrap bg-background/50 backdrop-blur-sm p-2 rounded-xl',
+      text: 'flex items-center flex-nowrap overflow-x-auto scrollbar-none max-w-full bg-background/50 backdrop-blur-sm p-2 rounded-xl',
       step: 'flex flex-col space-y-6',
       progress:
         'space-y-6 bg-gradient-to-br from-background/80 to-muted/20 backdrop-blur-sm p-6 rounded-2xl shadow-lg',
@@ -122,7 +122,7 @@ const AnimatedSeparator: React.FC<{
   return (
     <motion.div
       className={cn(
-        'flex items-center justify-center',
+        'flex items-center justify-center shrink-0',
         variantClasses[variant],
       )}
       initial={{ scale: 0.8, opacity: 0.5 }}
@@ -164,6 +164,7 @@ const BreadcrumbItem: React.FC<{
 }> = ({ item, isLast, isActive = false, size = 'md', variant = 'text' }) => {
   const ItemContent = (
     <motion.span
+      title={item.label}
       className={cn(
         itemVariants({ variant, size, isActive: isLast || isActive }),
         // Special styling for different variants
@@ -195,7 +196,7 @@ const BreadcrumbItem: React.FC<{
         </motion.div>
       )}
 
-      <span className="truncate max-w-[120px] sm:max-w-[200px] lg:max-w-none">
+      <span title={item.label} className="whitespace-nowrap shrink-0">
         {item.label}
       </span>
 
@@ -218,14 +219,17 @@ const BreadcrumbItem: React.FC<{
 
   return (
     <motion.div
+      title={item.label}
       initial={{ opacity: 0, y: -10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: 'easeOut' }}
       layout
+      className="shrink-0"
     >
       {item.href && !isLast ? (
         <a
           href={item.href}
+          title={item.label}
           className="group relative inline-block focus:outline-none cursor-pointer"
         >
           {ItemContent}
@@ -359,8 +363,9 @@ const StepIndicator: React.FC<{
       </motion.div>
 
       <motion.span
+        title={step}
         className={cn(
-          'font-medium transition-colors duration-300 truncate max-w-[100px] sm:max-w-[150px] lg:max-w-none',
+          'font-medium transition-colors duration-300 whitespace-nowrap shrink-0',
           sizeClasses[size].text,
           isCompleted && 'text-success-foreground',
           isActive && 'text-primary font-semibold',

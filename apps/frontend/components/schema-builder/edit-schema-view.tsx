@@ -44,7 +44,7 @@ export function EditSchemaView({ slug }: { slug: string }) {
         <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground truncate">
           Edit {schema.name}
         </h1>
-        <span className="text-[11px] font-mono font-medium px-2 py-0.5 rounded-md bg-muted text-muted-foreground border border-border/60 shrink-0">
+        <span className="text-xs font-mono font-medium px-2 py-0.5 rounded-md bg-muted text-muted-foreground border border-border/60 shrink-0">
           {schema.slug}
         </span>
       </div>

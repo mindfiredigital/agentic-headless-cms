@@ -108,7 +108,7 @@ export function WorkflowTransitionModal({
             className="w-full rounded-md border border-border/80 bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary shadow-2xs resize-none"
           />
           {error && (
-            <p className="text-[11px] text-destructive font-medium">{error}</p>
+            <p className="text-xs text-destructive font-medium">{error}</p>
           )}
         </div>
 

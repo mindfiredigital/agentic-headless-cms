@@ -36,8 +36,8 @@ export function ContentTypeList() {
     return (
       <Card>
         <CardContent className="text-muted-foreground py-8 text-center text-sm">
-          No content types found. Create one in the Content Type Builder to get
-          started.
+          No content types defined. Create one in the Content Type Builder to
+          get started.
         </CardContent>
       </Card>
     );

@@ -5,27 +5,13 @@ import { Drawer, Button, Skeleton } from '@repo/shared-ui';
 import { getWorkflowHistory } from '@/lib/api/workflows';
 import type { WorkflowHistoryRecord } from '@repo/types';
 import { History, Clock, User, Bot, MessageSquare } from 'lucide-react';
+import { FormattedDate } from '@/components/common/formatted-date';
 
 interface WorkflowHistoryDrawerProps {
   schemaSlug: string;
   entryId: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-}
-
-function formatDate(dateVal: string | Date): string {
-  try {
-    const d = new Date(dateVal);
-    return d.toLocaleString(undefined, {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  } catch {
-    return String(dateVal);
-  }
 }
 
 function formatStageName(slug?: string): string {
@@ -93,7 +79,7 @@ export function WorkflowHistoryDrawer({
             <p className="font-medium text-foreground text-xs">
               No stage transitions recorded yet
             </p>
-            <p className="text-[11px] text-muted-foreground mt-0.5">
+            <p className="text-xs text-muted-foreground mt-0.5">
               Transitions and review comments will appear here as the entry
               moves through stages.
             </p>
@@ -127,9 +113,9 @@ export function WorkflowHistoryDrawer({
                             ? 'Entry Created'
                             : 'Stage Transition')}
                       </div>
-                      <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
+                      <div className="flex items-center gap-1 text-xs text-muted-foreground">
                         <Clock className="size-3" />
-                        <span>{formatDate(item.createdAt)}</span>
+                        <FormattedDate date={item.createdAt} relative />
                       </div>
                     </div>
 
@@ -140,7 +126,7 @@ export function WorkflowHistoryDrawer({
                           <span className="font-semibold text-foreground">
                             {formatStageName(item.toStage)}
                           </span>
-                          <span className="text-[11px] text-muted-foreground">
+                          <span className="text-xs text-muted-foreground">
                             (Initial Stage)
                           </span>
                         </div>
@@ -160,7 +146,7 @@ export function WorkflowHistoryDrawer({
                     </div>
 
                     {/* Actor details */}
-                    <div className="text-[11px] text-muted-foreground flex items-center gap-1">
+                    <div className="text-xs text-muted-foreground flex items-center gap-1">
                       <span>By:</span>
                       <span className="text-foreground font-medium">
                         {actorDisplay}
@@ -171,7 +157,7 @@ export function WorkflowHistoryDrawer({
                     {item.comment && (
                       <div className="flex items-start gap-2 p-2 rounded-md bg-muted/30 border border-border/40 text-xs text-foreground/90">
                         <MessageSquare className="size-3.5 text-muted-foreground shrink-0 mt-0.5" />
-                        <p className="text-[11px] leading-relaxed break-words">
+                        <p className="text-xs leading-relaxed break-words">
                           {item.comment}
                         </p>
                       </div>

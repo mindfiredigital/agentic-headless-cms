@@ -2,12 +2,18 @@
 
 import Link from 'next/link';
 import { useDashboardOverview } from '@/lib/hooks/use-dashboard-overview';
-import { formatRelativeTime } from '@/lib/utils';
+import { FormattedDate } from '@/components/common/formatted-date';
 import { Card, CardContent, CardHeader, Badge } from '@repo/shared-ui';
 import { FileText, ArrowRight, Clock } from 'lucide-react';
+import { useAuthStore } from '@/stores/auth-store';
 
 export function RecentActivity() {
   const { data, isLoading, isError } = useDashboardOverview();
+  const user = useAuthStore((state) => state.user);
+  const isAdmin =
+    user?.roles?.some((role) =>
+      ['admin', 'super_admin'].includes(role.toLowerCase()),
+    ) || false;
 
   return (
     <Card className="border border-border/70 shadow-xs flex flex-col justify-between w-full min-w-0 max-w-full overflow-hidden">
@@ -21,13 +27,15 @@ export function RecentActivity() {
               Chronological feed of latest content changes and updates.
             </p>
           </div>
-          <Link
-            href="/audit-log"
-            className="text-xs font-medium text-primary hover:underline flex items-center gap-1 transition-colors shrink-0"
-          >
-            <span>Audit log</span>
-            <ArrowRight className="size-3" />
-          </Link>
+          {isAdmin && (
+            <Link
+              href="/audit-log"
+              className="text-xs font-medium text-primary hover:underline inline-flex items-center gap-1 min-h-[44px] sm:min-h-0 transition-colors shrink-0"
+            >
+              <span>Audit log</span>
+              <ArrowRight className="size-3" />
+            </Link>
+          )}
         </CardHeader>
 
         <CardContent
@@ -50,7 +58,7 @@ export function RecentActivity() {
               <p className="text-muted-foreground text-sm font-medium">
                 No activity yet.
               </p>
-              <p className="text-xs text-muted-foreground/80 max-w-xs mx-auto">
+              <p className="text-xs text-muted-foreground max-w-xs mx-auto">
                 When editors create or update content entries, their activity
                 will stream here automatically.
               </p>
@@ -71,13 +79,15 @@ export function RecentActivity() {
                       <div className="flex items-center gap-2 min-w-0 flex-wrap sm:flex-nowrap">
                         <Link
                           href={`/content/${item.schemaSlug}/${item.entryId}`}
-                          className="font-medium text-foreground hover:text-primary transition-colors truncate text-xs hover:underline outline-none min-w-0 flex-1"
+                          className="font-medium text-foreground hover:text-primary transition-colors truncate text-sm hover:underline outline-none min-w-0 flex-1 min-h-[44px] sm:min-h-0 inline-flex items-center"
                           title={item.title}
                         >
-                          <span className="text-muted-foreground">
-                            {item.schemaName}:
-                          </span>{' '}
-                          {item.title}
+                          <span className="truncate">
+                            <span className="text-muted-foreground">
+                              {item.schemaName}:
+                            </span>{' '}
+                            {item.title}
+                          </span>
                         </Link>
                         {item.status && (
                           <Badge
@@ -87,7 +97,7 @@ export function RecentActivity() {
                                 : 'warning'
                             }
                             size="sm"
-                            className="text-[10px] uppercase font-semibold tracking-wider py-0 px-1.5 shrink-0"
+                            className="text-xs capitalize font-semibold tracking-wider py-0 px-1.5 shrink-0"
                           >
                             {item.status}
                           </Badge>
@@ -97,8 +107,8 @@ export function RecentActivity() {
                   </div>
 
                   <div className="flex items-center gap-1 text-muted-foreground shrink-0 text-xs font-mono pl-9 sm:pl-0">
-                    <Clock className="size-3 text-muted-foreground/60" />
-                    <span>{formatRelativeTime(item.updatedAt)}</span>
+                    <Clock className="size-3 text-muted-foreground" />
+                    <FormattedDate date={item.updatedAt} relative />
                   </div>
                 </li>
               ))}
@@ -110,7 +120,7 @@ export function RecentActivity() {
       <div className="p-3 border-t border-border/40 bg-muted/10 text-right rounded-b-xl w-full min-w-0">
         <Link
           href="/content"
-          className="text-xs font-medium text-muted-foreground hover:text-foreground transition-colors inline-flex items-center gap-1"
+          className="text-xs font-medium text-muted-foreground hover:text-foreground transition-colors inline-flex items-center gap-1 min-h-[44px] sm:min-h-0"
         >
           <span>Explore Content Manager</span>
           <ArrowRight className="size-3" />

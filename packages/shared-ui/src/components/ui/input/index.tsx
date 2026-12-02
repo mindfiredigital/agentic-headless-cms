@@ -263,6 +263,7 @@ export const AnimatedInput: React.FC<AnimatedInputProps> = ({
             'disabled:cursor-not-allowed disabled:opacity-50',
             'shadow-sm hover:shadow-md focus:shadow-lg',
             'shadow-black/5 dark:shadow-white/5',
+            '[&::-ms-reveal]:hidden [&::-ms-clear]:hidden',
 
             // Size variants
             sizeConfig[size].input,
@@ -387,14 +388,15 @@ export const AnimatedInput: React.FC<AnimatedInputProps> = ({
             <motion.button
               type="button"
               onClick={togglePasswordVisibility}
+              aria-label={showPassword ? 'Hide text' : 'Show text'}
               className="text-muted-foreground hover:text-foreground transition-colors duration-200"
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
             >
               {showPassword ? (
-                <EyeOff className="h-4 w-4" />
-              ) : (
                 <Eye className="h-4 w-4" />
+              ) : (
+                <EyeOff className="h-4 w-4" />
               )}
             </motion.button>
           )}

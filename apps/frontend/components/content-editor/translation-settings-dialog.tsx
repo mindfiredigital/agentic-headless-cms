@@ -187,7 +187,7 @@ export function TranslationSettingsDialog({
                 <span className="font-semibold text-foreground text-xs">
                   OpenAI (GPT-4o / GPT-4o-mini)
                 </span>
-                <Badge variant="secondary" size="xs" className="text-[10px]">
+                <Badge variant="secondary" size="xs" className="text-xs">
                   High Accuracy
                 </Badge>
               </div>
@@ -313,7 +313,7 @@ export function TranslationSettingsDialog({
             <div className="space-y-0.5">
               <p className="font-semibold">{testResult.message}</p>
               {testResult.sample && (
-                <p className="text-[11px] opacity-90">
+                <p className="text-xs opacity-90">
                   Sample: &ldquo;{testResult.sample}&rdquo;
                 </p>
               )}

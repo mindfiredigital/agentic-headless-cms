@@ -27,6 +27,7 @@ import { useState, useCallback, type MouseEvent } from 'react';
 
 import { useHasPermission } from '@/hooks/use-permissions';
 import { ConfirmDialog } from '@/components/confirm-dialog';
+import { FormattedDate } from '@/components/common/formatted-date';
 import { Button, Card, CardContent, Modal } from '@repo/shared-ui';
 import {
   bulkDeleteMedia,
@@ -251,7 +252,7 @@ export function MediaGrid({ folderId }: { folderId?: string }) {
 
                 {/* File extension badge */}
                 <div className="absolute bottom-1.5 left-1.5 z-10 pointer-events-none">
-                  <span className="px-1.5 py-0.5 rounded bg-background/80 backdrop-blur-xs text-[10px] font-mono font-medium text-foreground/90 border border-border/50">
+                  <span className="px-1.5 py-0.5 rounded bg-background/80 backdrop-blur-xs text-xs font-mono font-medium text-foreground/90 border border-border/50">
                     {extension}
                   </span>
                 </div>
@@ -259,7 +260,7 @@ export function MediaGrid({ folderId }: { folderId?: string }) {
                 {/* File size badge */}
                 {asset.sizeBytes ? (
                   <div className="absolute bottom-1.5 right-1.5 z-10 pointer-events-none">
-                    <span className="px-1.5 py-0.5 rounded bg-background/80 backdrop-blur-xs text-[10px] font-mono text-muted-foreground border border-border/50">
+                    <span className="px-1.5 py-0.5 rounded bg-background/80 backdrop-blur-xs text-xs font-mono text-muted-foreground border border-border/50">
                       {formatBytes(asset.sizeBytes)}
                     </span>
                   </div>
@@ -456,7 +457,7 @@ export function MediaGrid({ folderId }: { folderId?: string }) {
             {/* Metadata Summary Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               <div className="p-2.5 rounded-lg border border-border/60 bg-muted/20">
-                <div className="flex items-center gap-1.5 text-muted-foreground text-[11px] mb-1">
+                <div className="flex items-center gap-1.5 text-muted-foreground text-xs mb-1">
                   <HardDrive className="size-3.5" />
                   <span>File Size</span>
                 </div>
@@ -466,7 +467,7 @@ export function MediaGrid({ folderId }: { folderId?: string }) {
               </div>
 
               <div className="p-2.5 rounded-lg border border-border/60 bg-muted/20">
-                <div className="flex items-center gap-1.5 text-muted-foreground text-[11px] mb-1">
+                <div className="flex items-center gap-1.5 text-muted-foreground text-xs mb-1">
                   <Maximize2 className="size-3.5" />
                   <span>Dimensions</span>
                 </div>
@@ -478,17 +479,17 @@ export function MediaGrid({ folderId }: { folderId?: string }) {
               </div>
 
               <div className="p-2.5 rounded-lg border border-border/60 bg-muted/20">
-                <div className="flex items-center gap-1.5 text-muted-foreground text-[11px] mb-1">
+                <div className="flex items-center gap-1.5 text-muted-foreground text-xs mb-1">
                   <Calendar className="size-3.5" />
                   <span>Uploaded</span>
                 </div>
                 <div className="font-semibold text-xs text-foreground">
-                  {new Date(inspectingAsset.createdAt).toLocaleDateString()}
+                  <FormattedDate date={inspectingAsset.createdAt} />
                 </div>
               </div>
 
               <div className="p-2.5 rounded-lg border border-border/60 bg-muted/20">
-                <div className="flex items-center gap-1.5 text-muted-foreground text-[11px] mb-1">
+                <div className="flex items-center gap-1.5 text-muted-foreground text-xs mb-1">
                   <FileIcon className="size-3.5" />
                   <span>MIME Type</span>
                 </div>

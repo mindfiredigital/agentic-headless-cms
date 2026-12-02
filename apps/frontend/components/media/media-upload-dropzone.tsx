@@ -75,7 +75,7 @@ export function MediaUploadDropzone({ folderId }: { folderId?: string }) {
               Drag and drop files here, or click to select files
             </p>
           )}
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             Supports JPG, PNG, WebP, SVG, PDF, MP4 up to 50MB
           </p>
         </div>

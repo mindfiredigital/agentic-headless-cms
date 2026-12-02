@@ -16,6 +16,7 @@ import { listContentEntries } from '@/lib/api/content';
 import { getWorkflowBySchemaId } from '@/lib/api/workflows';
 import type { ContentEntryListProps } from '@/types/component.types';
 import { pickTitleField } from '@/utils/schema';
+import { FormattedDate } from '@/components/common/formatted-date';
 import { ContentEntryRowActions } from './content-entry-row-actions';
 import { MediaThumbnailCell } from './media-thumbnail-cell';
 
@@ -26,7 +27,7 @@ function getWorkflowStageBadge(stage?: string | null) {
       <Badge
         variant="outline"
         size="sm"
-        className="text-[11px] font-medium border-slate-300 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+        className="text-xs font-medium border-slate-300 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
       >
         Draft
       </Badge>
@@ -37,7 +38,7 @@ function getWorkflowStageBadge(stage?: string | null) {
       <Badge
         variant="outline"
         size="sm"
-        className="text-[11px] font-medium border-amber-400 bg-amber-500/15 text-amber-700 dark:border-amber-500/30 dark:text-amber-400"
+        className="text-xs font-medium border-amber-400 bg-amber-500/15 text-amber-700 dark:border-amber-500/30 dark:text-amber-400"
       >
         In Review
       </Badge>
@@ -48,7 +49,7 @@ function getWorkflowStageBadge(stage?: string | null) {
       <Badge
         variant="outline"
         size="sm"
-        className="text-[11px] font-medium border-emerald-500 bg-emerald-500/10 text-emerald-700 dark:border-emerald-500/30 dark:text-emerald-400"
+        className="text-xs font-medium border-emerald-500 bg-emerald-500/10 text-emerald-700 dark:border-emerald-500/30 dark:text-emerald-400"
       >
         Approved
       </Badge>
@@ -58,7 +59,7 @@ function getWorkflowStageBadge(stage?: string | null) {
     <Badge
       variant="outline"
       size="sm"
-      className="text-[11px] font-medium border-primary/30 bg-primary/10 text-primary capitalize"
+      className="text-xs font-medium border-primary/30 bg-primary/10 text-primary capitalize"
     >
       {stage?.replace(/_/g, ' ') || 'Draft'}
     </Badge>
@@ -68,7 +69,7 @@ function getWorkflowStageBadge(stage?: string | null) {
 // Page size is now managed via state
 export function ContentEntryList({ schema }: ContentEntryListProps) {
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(25);
+  const [pageSize, setPageSize] = useState(10);
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState('updatedAt:desc');
   const [stageFilter, setStageFilter] = useState<string>('all');
@@ -81,7 +82,15 @@ export function ContentEntryList({ schema }: ContentEntryListProps) {
   });
 
   const { data, isLoading, isError } = useQuery({
-    queryKey: ['content', schema.slug, page, sort, search, stageFilter],
+    queryKey: [
+      'content',
+      schema.slug,
+      page,
+      pageSize,
+      sort,
+      search,
+      stageFilter,
+    ],
     queryFn: () => {
       const filters: Record<string, Record<string, string>> = {};
       if (search && titleField) {
@@ -214,8 +223,17 @@ export function ContentEntryList({ schema }: ContentEntryListProps) {
             key: titleField?.apiId ?? 'id',
             sortable: true,
           },
-          { label: 'Workflow Stage', key: 'workflowStage', sortable: true },
-          { label: 'Publication Status', key: 'status', sortable: true },
+          { label: 'Author', key: 'createdBy', sortable: false },
+          ...(workflow?.stages && workflow.stages.length > 0
+            ? [
+                {
+                  label: 'Workflow Stage',
+                  key: 'workflowStage',
+                  sortable: true,
+                },
+              ]
+            : []),
+          { label: 'Status', key: 'status', sortable: true },
           { label: 'Last Updated', key: 'updatedAt', sortable: true },
           {
             label: 'Actions',
@@ -256,6 +274,14 @@ export function ContentEntryList({ schema }: ContentEntryListProps) {
                   {entry.id}
                 </Link>
               ),
+            createdBy: (
+              <span
+                className="text-xs text-foreground font-medium truncate max-w-[140px] block"
+                title={entry.createdByEmail || entry.createdBy || 'Admin'}
+              >
+                {entry.createdBy || entry.createdByEmail || 'Admin'}
+              </span>
+            ),
             workflowStage: getWorkflowStageBadge(entry.workflowStage),
             status: (
               <Badge
@@ -263,12 +289,10 @@ export function ContentEntryList({ schema }: ContentEntryListProps) {
                 size="sm"
                 className="font-medium"
               >
-                {entry.status === 'published' ? 'Published' : 'Unpublished'}
+                {entry.status === 'published' ? 'Published' : 'Draft'}
               </Badge>
             ),
-            updatedAt: entry.updatedAt
-              ? new Date(entry.updatedAt).toLocaleString()
-              : '—',
+            updatedAt: <FormattedDate date={entry.updatedAt} relative />,
             actions: (
               <div className="flex items-center justify-end">
                 <ContentEntryRowActions
@@ -303,11 +327,19 @@ export function ContentEntryList({ schema }: ContentEntryListProps) {
         manualPagination={true}
         page={page}
         pageSize={pageSize}
-        onPageSizeChange={(newSize: number) => setPageSize(newSize)}
+        rowsPerPageOptions={[5, 10, 20, 25, 50]}
+        onPageSizeChange={(newSize: number) => {
+          setPageSize(newSize);
+          setPage(1);
+        }}
         pageCount={data?.meta?.pagination?.pageCount ?? 1}
         totalCount={data?.meta?.pagination?.total ?? 0}
         onPageChange={(newPage: number) => setPage(newPage)}
-        emptyMessage="No content entries found. Create your first entry to get started."
+        emptyMessage={
+          search || stageFilter !== 'all'
+            ? 'No content entries match the active search or filter criteria.'
+            : 'No content entries found. Create an entry to get started.'
+        }
       />
     </div>
   );

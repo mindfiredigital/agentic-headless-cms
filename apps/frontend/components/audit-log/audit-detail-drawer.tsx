@@ -12,6 +12,7 @@ import {
 } from '@repo/shared-ui';
 import type { AuditLogRecord } from '@repo/types';
 import { Clock, Bot, Globe, FileText, Copy, Check } from 'lucide-react';
+import { formatDisplayDateTime } from '@/lib/utils';
 
 interface AuditDetailDrawerProps {
   log: AuditLogRecord | null;
@@ -109,10 +110,7 @@ export function AuditDetailDrawer({
       ? `${log.actorFirstName} ${log.actorLastName}`
       : log.actorEmail || 'System';
 
-  const formattedDate = new Date(log.timestamp).toLocaleString(undefined, {
-    dateStyle: 'medium',
-    timeStyle: 'medium',
-  });
+  const formattedDate = formatDisplayDateTime(log.timestamp);
 
   const contextObj = (
     log.context && typeof log.context === 'object' ? log.context : {}
@@ -183,7 +181,7 @@ export function AuditDetailDrawer({
                   <Badge
                     variant="outline"
                     size="sm"
-                    className="capitalize text-[11px] font-normal text-muted-foreground"
+                    className="capitalize text-xs font-normal text-muted-foreground"
                   >
                     {log.resourceType}
                   </Badge>
@@ -200,7 +198,7 @@ export function AuditDetailDrawer({
                     setCopiedId(true);
                     setTimeout(() => setCopiedId(false), 2000);
                   }}
-                  className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-muted/60 hover:bg-muted text-[11px] font-mono text-muted-foreground hover:text-foreground border border-border/50 transition-colors cursor-pointer group"
+                  className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-muted/60 hover:bg-muted text-xs font-mono text-muted-foreground hover:text-foreground border border-border/50 transition-colors cursor-pointer group"
                   title={`Click to copy full ID: ${log.resourceId}`}
                   aria-label="Copy resource ID"
                 >
@@ -237,7 +235,7 @@ export function AuditDetailDrawer({
                 <Badge
                   variant="outline"
                   size="sm"
-                  className="text-[11px] capitalize font-medium px-2 py-0.5"
+                  className="text-xs capitalize font-medium px-2 py-0.5"
                 >
                   {log.actorType === 'agent'
                     ? 'Automated Agent'

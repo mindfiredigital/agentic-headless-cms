@@ -26,9 +26,9 @@ export default function ErrorBoundary({ error, reset }: ErrorProps) {
 
   const isProduction = process.env.NODE_ENV === 'production';
   const errorMessage = isProduction
-    ? 'An unexpected error occurred while processing your request. Please try again.'
+    ? 'An unexpected error occurred while processing the request. Please try again.'
     : error.message ||
-      'An unexpected error occurred while processing your request. Please try again.';
+      'An unexpected error occurred while processing the request. Please try again.';
 
   return (
     <ErrorPage variant="default" icon={AlertCircle}>

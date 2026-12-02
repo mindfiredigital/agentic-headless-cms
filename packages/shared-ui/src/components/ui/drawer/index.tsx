@@ -197,8 +197,9 @@ export const Drawer: React.FC<DrawerProps> = ({
                   {title}
                 </h2>
                 <button
+                  type="button"
                   onClick={onClose}
-                  className="p-1 rounded-full hover:bg-muted transition-colors"
+                  className="min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 flex items-center justify-center p-1 rounded-full hover:bg-muted transition-colors"
                   aria-label="Close drawer"
                 >
                   <svg

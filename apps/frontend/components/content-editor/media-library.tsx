@@ -57,7 +57,9 @@ export function MediaLibrary({ selectedId, onSelect }: MediaLibraryProps) {
         <div className="flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-border py-12 text-center">
           <UploadIcon className="size-8 text-muted-foreground" />
           <p className="text-sm font-medium">
-            {search ? 'No assets match your search' : 'No media assets yet'}
+            {search
+              ? 'No assets match the search filter'
+              : 'No media assets yet'}
           </p>
           <p className="text-xs text-muted-foreground">
             Upload files from the Media section first.

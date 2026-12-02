@@ -2,8 +2,8 @@
 
 import type { PermissionRecord, RoleRecord, SchemaRecord } from '@repo/types';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Plus, Shield, Sparkles } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { ChevronDown, Plus, Shield, Sparkles } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import {
   Badge,
@@ -42,7 +42,7 @@ function isConditionalWildcardPlaceholder(
 
 export function RolesTab() {
   const queryClient = useQueryClient();
-  const [selectedRoleId, setSelectedRoleId] = useState<string | null>('new');
+  const [selectedRoleId, setSelectedRoleId] = useState<string | null>(null);
   const [editingRole, setEditingRole] = useState<Partial<RoleRecord> | null>(
     null,
   );
@@ -57,8 +57,27 @@ export function RolesTab() {
     queryFn: () => listSchemas({ page: 1, pageSize: 100 }),
   });
 
-  const roles = rolesData?.data || [];
-  const schemas = schemasData?.data || [];
+  const roles = useMemo(() => rolesData?.data || [], [rolesData?.data]);
+  const schemas = useMemo(() => schemasData?.data || [], [schemasData?.data]);
+
+  // Default to first existing role (or admin) on initial load instead of empty creation form
+  useEffect(() => {
+    if (selectedRoleId === null && roles.length > 0) {
+      const defaultRole =
+        roles.find((r) =>
+          ['admin', 'super_admin'].includes(r.name.toLowerCase()),
+        ) || roles[0];
+      if (defaultRole) {
+        setSelectedRoleId(defaultRole.id);
+      }
+    } else if (
+      selectedRoleId === null &&
+      !isLoadingRoles &&
+      roles.length === 0
+    ) {
+      setSelectedRoleId('new');
+    }
+  }, [roles, selectedRoleId, isLoadingRoles]);
 
   const saveMutation = useMutation({
     mutationFn: async (role: Partial<RoleRecord>) => {
@@ -266,7 +285,7 @@ function RoleList({
                 <Badge
                   variant="outline"
                   size="sm"
-                  className="text-[10px] uppercase font-mono shrink-0"
+                  className="text-xs uppercase font-mono shrink-0"
                 >
                   System
                 </Badge>
@@ -402,8 +421,8 @@ function RoleDetails({
 
   return (
     <div className="flex-1 flex flex-col overflow-y-auto p-5 sm:p-6 space-y-6">
-      <div className="flex items-center justify-between pb-3 border-b border-border/70">
-        <div>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border/70">
+        <div className="min-w-0 flex-1">
           <h2 className="text-xl font-semibold text-foreground">
             {selectedRoleId === 'new' ? 'New Role' : `Role: ${activeRole.name}`}
           </h2>
@@ -413,13 +432,16 @@ function RoleDetails({
               : 'Modify authorization scope and content permissions for this role.'}
           </p>
         </div>
-        <Button
-          onClick={onSave}
-          disabled={isSaving || !activeRole.name || Boolean(jsonError)}
-          size="sm"
-        >
-          {isSaving ? 'Saving...' : 'Save'}
-        </Button>
+        <div className="flex sm:self-center shrink-0">
+          <Button
+            onClick={onSave}
+            disabled={isSaving || !activeRole.name || Boolean(jsonError)}
+            size="sm"
+            className="w-full sm:w-auto"
+          >
+            {isSaving ? 'Saving...' : 'Save'}
+          </Button>
+        </div>
       </div>
 
       <div className="space-y-4 max-w-lg bg-card/50 p-4 rounded-xl border border-border/70">
@@ -474,8 +496,8 @@ function RoleDetails({
             Permissions per Content Type
           </h3>
           <p className="text-xs text-muted-foreground">
-            Explicitly authorize CRUD and publishing capabilities across each
-            schema.
+            Create, read, update, delete, and publish permissions across each
+            content type.
           </p>
         </div>
         {hasGlobalWildcard ? (
@@ -483,7 +505,7 @@ function RoleDetails({
             <div className="flex items-center gap-2 text-foreground">
               <Shield className="h-4 w-4 shrink-0 text-primary" />
               <span>
-                <strong>Full Wildcard Access (*)</strong> — Grants all
+                <strong>Full access to all content types</strong> — Grants all
                 permissions across every content type.
               </span>
             </div>
@@ -587,29 +609,39 @@ function RoleDetails({
         </div>
       </div>
 
-      <div className="space-y-2 pb-2">
-        <h3 className="font-semibold text-sm text-foreground">
-          Row-Level Condition (JSON Filter)
-        </h3>
-        <p className="text-xs text-muted-foreground">
-          Applies to all read/write operations for this role (e.g. restrict to
-          author-owned records).
-        </p>
-        <Textarea
-          placeholder='e.g. { "author": "$currentUser" }'
-          className="max-w-xl mb-0"
-          textareaClassName="font-mono text-xs sm:text-sm bg-muted/20"
-          variant="default"
-          value={conditionText}
-          onChange={handleConditionChange}
-          error={jsonError || undefined}
-          minRows={3}
-          maxRows={8}
-        />
-        {jsonError ? (
-          <p className="text-xs text-destructive font-mono mt-1">{jsonError}</p>
-        ) : null}
-      </div>
+      <details
+        className="w-full group rounded-lg border border-border/60 bg-muted/10 p-3.5 text-xs mb-2"
+        open={Boolean(conditionText)}
+      >
+        <summary className="font-semibold text-sm text-foreground cursor-pointer list-none flex items-center justify-between select-none">
+          <div className="flex flex-col text-left">
+            <span>Advanced access condition (JSON filter)</span>
+            <span className="text-xs font-normal text-muted-foreground mt-0.5">
+              Filter records by attribute (e.g. restrict to author-owned
+              records).
+            </span>
+          </div>
+          <ChevronDown className="size-4 text-muted-foreground transition-transform group-open:rotate-180 shrink-0 ml-2" />
+        </summary>
+        <div className="pt-3 space-y-2">
+          <Textarea
+            placeholder='e.g. { "author": "$currentUser" }'
+            className="max-w-xl mb-0"
+            textareaClassName="font-mono text-xs sm:text-sm bg-muted/20"
+            variant="default"
+            value={conditionText}
+            onChange={handleConditionChange}
+            error={jsonError || undefined}
+            minRows={3}
+            maxRows={8}
+          />
+          {jsonError ? (
+            <p className="text-xs text-destructive font-mono mt-1">
+              {jsonError}
+            </p>
+          ) : null}
+        </div>
+      </details>
     </div>
   );
 }

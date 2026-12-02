@@ -113,7 +113,7 @@ export function StatsCards() {
                 )}
               </CardContent>
 
-              <div className="text-[11px] text-muted-foreground/80 truncate">
+              <div className="text-xs text-muted-foreground truncate">
                 {stat.description}
               </div>
             </Card>
@@ -146,7 +146,7 @@ export function StatsCards() {
                 title={`${draftEntries} Drafts`}
               />
             </div>
-            <div className="flex items-center gap-2 text-[11px] text-muted-foreground font-mono shrink-0">
+            <div className="flex items-center gap-2 text-xs text-muted-foreground font-mono shrink-0">
               <span className="flex items-center gap-1">
                 <span className="size-2 rounded-full bg-emerald-500 inline-block" />
                 <span>{publishedEntries} live</span>

@@ -146,7 +146,7 @@ describe('WorkflowBuilderDrawer', () => {
     });
 
     const nameInput = await screen.findByPlaceholderText(
-      'e.g. Editorial Review Pipeline',
+      'e.g. Editorial Review Workflow',
     );
     fireEvent.change(nameInput, { target: { value: 'New Pipeline' } });
 
@@ -196,7 +196,7 @@ describe('WorkflowBuilderDrawer', () => {
     expect(await screen.findByText('Articles')).toBeInTheDocument();
   });
 
-  it('prompts confirmation when toggling Default Pipeline if another default exists', async () => {
+  it('prompts confirmation when toggling Default Workflow if another default exists', async () => {
     const user = userEvent.setup();
     renderDrawer({
       open: true,
@@ -212,11 +212,11 @@ describe('WorkflowBuilderDrawer', () => {
     await user.click(defaultSwitch);
 
     expect(
-      await screen.findByText('Replace Default Pipeline?'),
+      await screen.findByText('Replace Default Workflow?'),
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        /"Global Editorial Pipeline" is currently the default pipeline. Making this workflow default will replace it as the fallback for all unassigned content types./,
+        /"Global Editorial Pipeline" is currently the default workflow. Making this workflow default will replace it as the fallback for all unassigned content types./,
       ),
     ).toBeInTheDocument();
 
@@ -244,7 +244,7 @@ describe('WorkflowBuilderDrawer', () => {
     await user.click(defaultSwitch);
 
     expect(
-      await screen.findByText('Replace Default Pipeline?'),
+      await screen.findByText('Replace Default Workflow?'),
     ).toBeInTheDocument();
 
     const keepCurrentBtn = screen.getByRole('button', { name: 'Keep Current' });

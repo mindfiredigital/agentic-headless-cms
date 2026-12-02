@@ -14,11 +14,15 @@ export function Sidebar() {
 
   useEffect(() => {
     setMounted(true);
+    // On tablet screens (768px - 1024px), default to collapsed rail to leave 2/3+ screen for content
+    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+      setIsCollapsed(true);
+    }
   }, []);
 
   if (!mounted) {
     return (
-      <aside className="bg-zinc-950 text-zinc-300 hidden w-64 shrink-0 border-r border-zinc-800 md:flex md:flex-col h-full overflow-hidden">
+      <aside className="bg-zinc-950 text-zinc-300 hidden w-[268px] shrink-0 border-r border-zinc-800 md:flex md:flex-col h-full overflow-hidden">
         <div className="h-14 border-b border-zinc-800 shrink-0" />
         <Suspense fallback={null}>
           <SidebarNav />
@@ -36,7 +40,7 @@ export function Sidebar() {
     <aside
       className={cn(
         'bg-zinc-950 text-zinc-300 hidden shrink-0 border-r border-zinc-800 md:flex md:flex-col h-full overflow-hidden transition-all duration-300 ease-in-out',
-        isCollapsed ? 'w-[72px]' : 'w-64',
+        isCollapsed ? 'w-[72px]' : 'w-[268px]',
       )}
     >
       {/* Brand Header & 3-line Collapse Toggle */}

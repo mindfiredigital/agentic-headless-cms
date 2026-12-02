@@ -10,6 +10,7 @@ import {
 } from '@repo/shared-ui';
 import type { AuditLogRecord, GetAuditLogsQuery } from '@repo/types';
 import { listAuditLogs, useAuditLogs } from '@/lib/api/audit';
+import { FormattedDate } from '@/components/common/formatted-date';
 import { AuditDetailDrawer } from './audit-detail-drawer';
 import {
   Filter,
@@ -60,8 +61,6 @@ interface FormattedAuditLog {
   actorType: string;
   actorName: string;
   actorEmail?: string;
-  formattedDate: string;
-  formattedTime: string;
   rawLog: AuditLogRecord;
 }
 
@@ -74,17 +73,6 @@ function formatAuditLogRecord(log: AuditLogRecord): FormattedAuditLog {
       ? `${log.actorFirstName} ${log.actorLastName}`
       : log.actorEmail || 'System';
 
-  const logTime = new Date(log.timestamp);
-  const formattedDate = logTime.toLocaleDateString(undefined, {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  });
-  const formattedTime = logTime.toLocaleTimeString(undefined, {
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-
   return {
     id: log.id,
     action: log.action.toUpperCase(),
@@ -95,8 +83,6 @@ function formatAuditLogRecord(log: AuditLogRecord): FormattedAuditLog {
     actorName,
     actorEmail:
       log.actorEmail && log.actorFirstName ? log.actorEmail : undefined,
-    formattedDate,
-    formattedTime,
     rawLog: log,
   };
 }
@@ -185,7 +171,7 @@ export function AuditLogTable() {
             {item.resourceType}
           </span>
           <span
-            className="text-[11px] font-mono text-muted-foreground truncate max-w-[120px] sm:max-w-[180px]"
+            className="text-xs font-mono text-muted-foreground truncate max-w-[120px] sm:max-w-[180px]"
             title={`Resource ID: ${item.resourceId}`}
           >
             {item.resourceId.length > 20
@@ -210,7 +196,7 @@ export function AuditLogTable() {
               {item.actorName}
             </span>
             {item.actorEmail && (
-              <span className="text-[11px] text-muted-foreground truncate">
+              <span className="text-xs text-muted-foreground truncate">
                 {item.actorEmail}
               </span>
             )}
@@ -218,12 +204,13 @@ export function AuditLogTable() {
         </div>
       ),
       timestamp: (
-        <div className="flex flex-col text-xs text-muted-foreground">
-          <div className="flex items-center gap-1 text-foreground font-medium">
-            <Clock className="size-3 text-muted-foreground" />
-            <span>{item.formattedTime}</span>
-          </div>
-          <span>{item.formattedDate}</span>
+        <div className="flex items-center gap-1.5 text-xs text-muted-foreground whitespace-nowrap">
+          <Clock className="size-3.5 text-muted-foreground shrink-0" />
+          <FormattedDate
+            date={item.rawLog.timestamp}
+            relative
+            className="text-foreground font-medium"
+          />
         </div>
       ),
       details: (
@@ -509,7 +496,11 @@ export function AuditLogTable() {
               setPageSize(newSize);
               setPage(1);
             }}
-            emptyMessage="No audit logs match your search or filter criteria."
+            emptyMessage={
+              hasActiveFilters
+                ? 'No audit logs match the active search or filter criteria.'
+                : 'No audit logs recorded yet.'
+            }
           />
         )}
       </div>

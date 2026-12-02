@@ -75,7 +75,7 @@ export function AcceptInviteForm() {
           </CardTitle>
           <CardDescription className="text-xs text-muted-foreground max-w-xs mx-auto">
             This invitation link is invalid or missing the token. Please contact
-            your administrator for a new invitation.
+            an administrator for a new invitation.
           </CardDescription>
         </CardHeader>
         <CardContent className="pt-2">
@@ -100,10 +100,10 @@ export function AcceptInviteForm() {
           <KeyRound className="size-5" />
         </div>
         <CardTitle className="text-xl font-bold tracking-tight text-foreground">
-          Set your password
+          Set password
         </CardTitle>
         <CardDescription className="text-xs text-muted-foreground">
-          Please set a password to activate your account.
+          Set a password to activate the account.
         </CardDescription>
       </CardHeader>
 
@@ -128,7 +128,7 @@ export function AcceptInviteForm() {
               showPasswordToggle={true}
               autoComplete="new-password"
             />
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Must be at least 8 characters long.
             </p>
           </div>
@@ -148,7 +148,7 @@ export function AcceptInviteForm() {
               value={confirmPassword}
               onChange={(val: string) => setConfirmPassword(val)}
               variant="default"
-              placeholder="Re-enter your password"
+              placeholder="Re-enter password"
               showPasswordToggle={true}
               autoComplete="new-password"
             />

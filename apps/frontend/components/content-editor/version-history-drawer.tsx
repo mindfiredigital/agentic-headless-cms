@@ -124,7 +124,7 @@ export function VersionHistoryDrawer({
         {/* Revision Timeline Strip */}
         <div className="p-3.5 sm:p-4 bg-muted/20 shrink-0 space-y-2">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span className="font-semibold uppercase tracking-wider text-[11px]">
+            <span className="font-semibold uppercase tracking-wider text-xs">
               Revisions ({versions.length})
             </span>
             <span>Select a version to compare</span>
@@ -150,12 +150,12 @@ export function VersionHistoryDrawer({
                       v{version.versionNo}
                     </div>
                     {isLatest && (
-                      <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-primary/10 text-primary">
+                      <span className="text-xs font-medium px-1.5 py-0.5 rounded-full bg-primary/10 text-primary">
                         Latest
                       </span>
                     )}
                   </div>
-                  <div className="text-[11px] text-muted-foreground mt-1 truncate">
+                  <div className="text-xs text-muted-foreground mt-1 truncate">
                     {new Intl.DateTimeFormat('en-US', {
                       month: 'short',
                       day: 'numeric',
@@ -165,7 +165,7 @@ export function VersionHistoryDrawer({
                       hour12: true,
                     }).format(new Date(version.createdAt))}
                   </div>
-                  <div className="text-[10px] mt-0.5 capitalize text-muted-foreground/80 flex items-center gap-1">
+                  <div className="text-xs mt-0.5 capitalize text-muted-foreground/80 flex items-center gap-1">
                     <span>By {version.actorType}</span>
                     <span>&bull;</span>
                     <span
@@ -192,7 +192,7 @@ export function VersionHistoryDrawer({
               {previousVersion ? `v${previousVersion.versionNo}` : 'Initial'}{' '}
               &rarr; v{selectedVersion?.versionNo}
             </h3>
-            <span className="text-[11px] text-muted-foreground">
+            <span className="text-xs text-muted-foreground">
               Comparing against{' '}
               {previousVersion ? `v${previousVersion.versionNo}` : 'initial'}
             </span>
@@ -203,11 +203,11 @@ export function VersionHistoryDrawer({
             {hasStatusChange && (
               <div className="rounded-lg border border-border bg-muted/30 p-3 space-y-1">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold uppercase tracking-wider text-[11px] text-muted-foreground">
+                  <span className="font-semibold uppercase tracking-wider text-xs text-muted-foreground">
                     Lifecycle Status Change
                   </span>
                   {selectedVersion?.comment && (
-                    <span className="text-muted-foreground font-mono text-[11px]">
+                    <span className="text-muted-foreground font-mono text-xs">
                       {selectedVersion.comment}
                     </span>
                   )}
@@ -244,7 +244,7 @@ export function VersionHistoryDrawer({
                     <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                       {key}
                     </h4>
-                    <span className="text-[10px] text-muted-foreground font-mono">
+                    <span className="text-xs text-muted-foreground font-mono">
                       {fieldMap.get(key) || 'field'}
                     </span>
                   </div>

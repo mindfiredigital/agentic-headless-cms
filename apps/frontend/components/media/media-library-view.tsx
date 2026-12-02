@@ -59,7 +59,7 @@ export function MediaLibraryView() {
         <div className="flex flex-wrap items-center justify-between gap-3 pb-1 border-b border-border/50">
           <div className="flex items-center gap-2">
             <span className="text-xs font-medium text-muted-foreground">
-              Directory:
+              Folder:
             </span>
             <span className="text-xs font-semibold text-foreground px-2 py-0.5 rounded-md bg-muted/60 border border-border/60">
               {activeFolderId === 'root' ? 'Root Library' : 'Subfolder'}

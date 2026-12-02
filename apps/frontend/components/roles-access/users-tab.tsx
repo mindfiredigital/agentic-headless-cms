@@ -28,6 +28,7 @@ import {
   updateUserRole,
 } from '@/lib/api/access';
 import { UsersTabProps } from '@/types/component.types';
+import { FormattedDate } from '@/components/common/formatted-date';
 import type { UserRecord } from '@repo/types';
 
 export function UsersTab({ isAdmin = false }: UsersTabProps) {
@@ -380,7 +381,7 @@ export function UsersTab({ isAdmin = false }: UsersTabProps) {
                 {roles.find((r) => r.id === user.roleId)?.name ?? '—'}
               </span>
             ),
-            createdAt: new Date(user.createdAt).toLocaleDateString(),
+            createdAt: <FormattedDate date={user.createdAt} />,
             ...(isAdmin
               ? {
                   actions: (
@@ -422,10 +423,19 @@ export function UsersTab({ isAdmin = false }: UsersTabProps) {
           manualPagination={true}
           page={page}
           pageCount={usersData?.meta?.pagination?.pageCount ?? 1}
+          totalCount={usersData?.meta?.pagination?.total ?? users.length}
           pageSize={pageSize}
-          onPageSizeChange={(newSize: number) => setPageSize(newSize)}
+          rowsPerPageOptions={[5, 10, 20, 25, 50]}
+          onPageSizeChange={(newSize: number) => {
+            setPageSize(newSize);
+            setPage(1);
+          }}
           onPageChange={(newPage: number) => setPage(newPage)}
-          emptyMessage="No users match your search criteria."
+          emptyMessage={
+            search
+              ? 'No users match the search filter.'
+              : 'No users configured yet.'
+          }
         />
       </div>
     </div>

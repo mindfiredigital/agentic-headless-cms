@@ -229,14 +229,19 @@ export function LocalesTab() {
           page={page}
           pageCount={localesData?.meta?.pagination?.pageCount ?? 1}
           pageSize={pageSize}
-          onPageSizeChange={(newSize: number) => setPageSize(newSize)}
+          rowsPerPageOptions={[5, 10, 20, 25, 50]}
+          onPageSizeChange={(newSize: number) => {
+            setPageSize(newSize);
+            setPage(1);
+          }}
+          totalCount={localesData?.meta?.pagination?.total ?? locales.length}
           onPageChange={(newPage: number) => setPage(newPage)}
+          emptyMessage={
+            search
+              ? 'No locales match the search filter.'
+              : 'No locales configured yet.'
+          }
         />
-        {locales.length === 0 && (
-          <div className="p-8 text-center text-muted-foreground border-t border-border">
-            No locales configured yet.
-          </div>
-        )}
       </div>
 
       <ConfirmDialog

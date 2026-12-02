@@ -191,7 +191,7 @@ export function MediaFolderTree({
         <div className="flex items-center gap-1.5">
           <FolderPlus className="size-3.5 text-muted-foreground" />
           <h3 className="font-semibold text-xs text-foreground uppercase tracking-wider">
-            Directories
+            Folders
           </h3>
         </div>
         <Button
@@ -276,7 +276,7 @@ export function MediaFolderTree({
               Cancel
             </Button>
           </form>
-          {error && <p className="text-[11px] text-destructive">{error}</p>}
+          {error && <p className="text-xs text-destructive">{error}</p>}
         </div>
       )}
     </div>
