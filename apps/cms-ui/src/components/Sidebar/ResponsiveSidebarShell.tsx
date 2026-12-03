@@ -2,13 +2,14 @@ import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Menu } from 'lucide-react';
 import type { ResponsiveSidebarShellProps } from '../../types/navigation.types';
+import { DrawerShell } from '../ui/DrawerShell';
 
 export type { ResponsiveSidebarShellProps };
 
 /**
  * Shared responsive navigation shell for both global and site-workspace sidebars.
  * Below 1024px (lg), hides the fixed sidebar so main content gets full width and
- * shows a floating bottom-right menu button that opens a full-screen navigation menu.
+ * shows a floating bottom-right menu button that opens a slide-over modal drawer.
  */
 export const ResponsiveSidebarShell = ({
   desktopWidthClass,
@@ -28,17 +29,6 @@ export const ResponsiveSidebarShell = ({
     onMobileOpenChange(false);
   }, [location.pathname, location.search, onMobileOpenChange]);
 
-  useEffect(() => {
-    if (!isMobileOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onMobileOpenChange(false);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isMobileOpen, onMobileOpenChange]);
-
   return (
     <>
       {/* Floating bottom-right menu trigger on phone & tablet (<1024px) */}
@@ -54,19 +44,20 @@ export const ResponsiveSidebarShell = ({
         </button>
       )}
 
-      {/* Full-screen mobile/tablet navigation menu (<1024px) */}
-      {isMobileOpen && (
-        <aside
-          role="dialog"
-          aria-modal="true"
-          aria-label={mobileAriaLabel}
-          className="fixed inset-0 z-50 lg:hidden bg-[#121316] text-[#A1A1AA] flex flex-col h-full animate-in fade-in duration-150"
-        >
-          {mobileHeader}
-          {renderNav(true)}
-          {renderFooter(true)}
-        </aside>
-      )}
+      {/* Mobile/tablet slide-over modal drawer (<1024px) */}
+      <DrawerShell
+        isOpen={isMobileOpen}
+        onClose={() => onMobileOpenChange(false)}
+        side="left"
+        ariaLabel={mobileAriaLabel}
+        backdropTestId="mobile-sidebar-backdrop"
+        overlayClassName="fixed inset-0 z-50 lg:hidden flex"
+        panelClassName="w-72 max-w-[82vw] bg-[#121316] text-[#A1A1AA] border-r border-zinc-800/80 shadow-2xl"
+      >
+        {mobileHeader}
+        {renderNav(true)}
+        {renderFooter(true)}
+      </DrawerShell>
 
       {/* Desktop in-flow sidebar (>=1024px) */}
       <aside

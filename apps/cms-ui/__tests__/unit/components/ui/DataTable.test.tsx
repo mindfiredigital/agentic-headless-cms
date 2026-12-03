@@ -79,4 +79,19 @@ describe('DataTable and DataTableRow', () => {
     const results = await axe(container);
     expect(results).toHaveNoViolations();
   });
+
+  it('renders mobile cards when renderMobileCard is provided', () => {
+    render(
+      <DataTable
+        data={mockData}
+        columns={mockColumns}
+        renderMobileCard={(row) => (
+          <div data-testid={`mobile-card-${row.id}`}>{row.title}</div>
+        )}
+      />,
+    );
+
+    expect(screen.getByTestId('mobile-card-1')).toHaveTextContent('Post Alpha');
+    expect(screen.getByTestId('mobile-card-2')).toHaveTextContent('Post Beta');
+  });
 });
