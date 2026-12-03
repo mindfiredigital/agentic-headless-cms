@@ -28,6 +28,7 @@ import { SchemaRichTextEditor } from '@/components/PageSideDrawer/SchemaRichText
 import { MediaAssetPickerModal } from '@/features/media/components/MediaAssetPickerModal';
 import { VersionHistoryDrawer } from '@/features/collections/components/template/VersionHistoryDrawer';
 import { useCmsToast } from '@/hooks/useCmsToast';
+import { DrawerShell } from '@/components/ui/DrawerShell';
 import { CMS_THEME_CLASSES } from '@/tokens/colorTokens';
 import { PageThemeOverrideField } from '@/features/theme/components/PageThemeOverrideField';
 import {
@@ -689,23 +690,21 @@ export const PageContentEditorPage: React.FC = () => {
       {/* MAIN SCREEN 6 SPLIT: LEFT OUTLINE RAIL & CENTER CANVAS */}
       <div className="flex-1 overflow-hidden flex min-w-0">
         {/* DESKTOP LEFT RAIL: PAGE OUTLINE */}
-        <aside className="hidden lg:block w-64 shrink-0 border-r border-border bg-card/30 p-5 overflow-y-auto space-y-6">
+        <aside className="hidden lg:block w-72 shrink-0 border-r border-border bg-card/30 p-5 overflow-y-auto space-y-6">
           {renderOutlineContent(false)}
         </aside>
 
         {/* MOBILE / TABLET OUTLINE DRAWER */}
-        {isMobileOutlineOpen && (
-          <div className="lg:hidden fixed inset-0 z-50 flex animate-in fade-in duration-200">
-            <div
-              className="fixed inset-0 bg-black/60 backdrop-blur-xs"
-              onClick={() => setIsMobileOutlineOpen(false)}
-              aria-hidden="true"
-            />
-            <aside className="relative z-10 w-80 max-w-[85vw] h-full flex flex-col bg-card border-r border-border p-5 shadow-2xl overflow-y-auto space-y-6 animate-in slide-in-from-left duration-200">
-              {renderOutlineContent(true)}
-            </aside>
-          </div>
-        )}
+        <DrawerShell
+          isOpen={isMobileOutlineOpen}
+          onClose={() => setIsMobileOutlineOpen(false)}
+          side="left"
+          ariaLabel="Page outline and theme"
+          overlayClassName="lg:hidden fixed inset-0 z-50 flex"
+          panelClassName="w-80 max-w-[85vw] bg-card border-r border-border p-5 shadow-2xl overflow-y-auto space-y-6"
+        >
+          {renderOutlineContent(true)}
+        </DrawerShell>
 
         {/* CENTER: PAGE SECTIONS CANVAS (Warm Sand White #FDFBF7) */}
         <main

@@ -118,6 +118,7 @@ export interface GrapesJSEditorProps {
     fields?: unknown[];
   }>;
   schemaValues?: Record<string, unknown>;
+  menus?: Array<{ id: string; name: string }>;
 }
 
 import type {

@@ -39,6 +39,8 @@ import {
   buildCollectionSchemaFields,
   extractCollectionSchemaValues,
 } from '../../utils/pageEditorSchema.util';
+import { findMenusEntry, readMenus } from '@/features/menus/api/menus.api';
+import { DEFAULT_MENUS } from '@/features/menus/constants/menus.constants';
 import { usePageBuilderStore } from '../../components/page-builder/stores/pageBuilderStore';
 import { useCanvasAutoSave } from '../../hooks/useCanvasAutoSave';
 import { useToast } from '@repo/shared-ui';
@@ -170,6 +172,13 @@ export function PageEditorPage() {
     () => extractCollectionSchemaValues(pageData, collectionPages, pageId),
     [pageData, collectionPages, pageId],
   );
+
+  const availableMenus = useMemo(() => {
+    const menusEntry = findMenusEntry(collectionPages);
+    const saved = readMenus(menusEntry);
+    const list = saved?.menus?.length ? saved.menus : DEFAULT_MENUS;
+    return list.map((m) => ({ id: m.id, name: m.name }));
+  }, [collectionPages]);
 
   const [title, setTitle] = useState('');
   const [slug, setSlug] = useState('');
@@ -633,6 +642,7 @@ export function PageEditorPage() {
               schemaFields={schemaFields}
               availableSchemas={availableSchemas}
               schemaValues={schemaValues}
+              menus={availableMenus}
             />
           </Suspense>
         )}

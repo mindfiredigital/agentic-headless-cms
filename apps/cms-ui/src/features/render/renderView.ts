@@ -123,7 +123,9 @@ export function renderView(
   const effectiveTokens = resolveEffectiveTheme(model.theme, pageThemeData);
   const themeCss = compileThemeToCss(effectiveTokens);
 
-  const sectionCss = [header?.css, footer?.css, included.css]
+  const menuDropdownCss =
+    '.cms-has-dropdown:hover > .cms-submenu-list, .cms-has-dropdown:focus-within > .cms-submenu-list { display: block !important; }';
+  const sectionCss = [header?.css, footer?.css, included.css, menuDropdownCss]
     .filter(Boolean)
     .join('\n');
   return {

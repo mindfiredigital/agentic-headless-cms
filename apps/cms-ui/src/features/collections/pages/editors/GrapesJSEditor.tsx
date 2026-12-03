@@ -45,6 +45,7 @@ export const GrapesJSEditor = forwardRef<
     schemaFields = [],
     availableSchemas = [],
     schemaValues = {},
+    menus = [],
   },
   ref,
 ) {
@@ -61,6 +62,8 @@ export const GrapesJSEditor = forwardRef<
   availableSchemasRef.current = availableSchemas;
   const schemaValuesRef = useRef(schemaValues);
   schemaValuesRef.current = schemaValues;
+  const menusRef = useRef(menus);
+  menusRef.current = menus;
 
   const [leftTab, setLeftTab] = useState<'blocks' | 'layers'>('blocks');
   const [rightTab, setRightTab] = useState<'styles' | 'traits'>('styles');
@@ -93,9 +96,10 @@ export const GrapesJSEditor = forwardRef<
         schemaFields: schemaFields as CmsSchemaField[],
         availableSchemas: availableSchemas as CmsPageSchema[],
         schemaValues,
+        menus,
       });
     }
-  }, [schemaFields, availableSchemas, schemaValues]);
+  }, [schemaFields, availableSchemas, schemaValues, menus]);
 
   useEffect(() => {
     let isMounted = true;
@@ -198,6 +202,7 @@ export const GrapesJSEditor = forwardRef<
                 availableSchemas:
                   availableSchemasRef.current as CmsPageSchema[],
                 schemaValues: schemaValuesRef.current,
+                menus: menusRef.current,
               }),
           ],
         });
