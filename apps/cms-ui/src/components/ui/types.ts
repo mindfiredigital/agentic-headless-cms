@@ -1,4 +1,27 @@
+import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
+
+export interface BreadcrumbItem {
+  label: string;
+  to?: string;
+}
+
+export interface PageHeaderProps {
+  /** Leading icon element. */
+  icon?: ReactNode;
+  /** Primary page heading. */
+  title: string;
+  /** Optional subtitle/description below the title. */
+  description?: string;
+  /** Optional breadcrumb trail rendered above the title. */
+  breadcrumbs?: BreadcrumbItem[];
+  /** Optional badge or metadata rendered inline next to the title. */
+  badge?: ReactNode;
+  /** Optional right-aligned action buttons. */
+  actions?: ReactNode;
+  /** Optional extra classes on the outer header container. */
+  className?: string;
+}
 
 export interface InlineErrorAlertProps {
   title?: string;

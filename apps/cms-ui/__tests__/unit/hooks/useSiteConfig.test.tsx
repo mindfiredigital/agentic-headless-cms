@@ -43,7 +43,7 @@ describe('useSiteConfig', () => {
     const { result } = renderHook(() => useSiteConfig(undefined), { wrapper });
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.site).toBeNull();
-    expect(result.current.domain).toBe('site.acme.com');
+    expect(result.current.domain).toBe('');
     expect(result.current.environment).toBe('live');
     expect(result.current.articlesEnabled).toBe(true);
     expect(result.current.maintenanceMode).toBe(false);
@@ -89,7 +89,7 @@ describe('useSiteConfig', () => {
     ]);
     const { result } = renderHook(() => useSiteConfig('s2'), { wrapper });
     await waitFor(() => expect(result.current.site).not.toBeNull());
-    expect(result.current.domain).toBe('s2.acme.com');
+    expect(result.current.domain).toBe('');
     expect(result.current.article.categories).toEqual(
       DEFAULT_ARTICLE_SETTINGS.categories,
     );

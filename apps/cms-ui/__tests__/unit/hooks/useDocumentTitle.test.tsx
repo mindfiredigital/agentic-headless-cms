@@ -12,9 +12,11 @@ describe('resolveDocumentTitle', () => {
     expect(resolveDocumentTitle('/login')).toBe('Sign in · Agentic CMS');
   });
   it('prefers the longest matching prefix', () => {
-    expect(resolveDocumentTitle('/users/roles')).toBe('Roles · Agentic CMS');
+    expect(resolveDocumentTitle('/users/roles')).toBe(
+      'Roles & Permissions · Agentic CMS',
+    );
     expect(resolveDocumentTitle('/users/other')).toBe(
-      'Users & access · Agentic CMS',
+      'All Users · Agentic CMS',
     );
   });
   it('does not match partial segments', () => {
@@ -22,6 +24,14 @@ describe('resolveDocumentTitle', () => {
   });
   it('falls back to the app title', () => {
     expect(resolveDocumentTitle('/')).toBe('Agentic CMS');
+  });
+  it('resolves site workspace sub-routes', () => {
+    expect(resolveDocumentTitle('/sites/acme/posts')).toBe(
+      'Posts · Agentic CMS',
+    );
+    expect(resolveDocumentTitle('/sites/acme/unknown-tab')).toBe(
+      'Websites · Agentic CMS',
+    );
   });
 });
 

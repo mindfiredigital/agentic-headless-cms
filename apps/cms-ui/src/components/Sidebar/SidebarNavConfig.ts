@@ -1,16 +1,17 @@
 import { Globe, Image as ImageIcon, ShieldCheck, Users } from 'lucide-react';
 import type { NavItem } from '../../types/navigation.types';
+import { SCREEN_NAMES } from '@/constants/screenNames.constants';
 
 export type { NavItem };
 
 export const sidebarNavConfig: NavItem[] = [
   {
-    title: 'Sites',
+    title: SCREEN_NAMES.SITES,
     href: '/',
     icon: Globe,
   },
   {
-    title: 'Media',
+    title: SCREEN_NAMES.MEDIA,
     href: '/media',
     icon: ImageIcon,
     requiredCapability: 'manage_media',
@@ -21,19 +22,19 @@ export const sidebarNavConfig: NavItem[] = [
     icon: Users,
     requiredCapability: 'manage_users',
     subItems: [
-      { title: 'All Users', href: '/users' },
-      { title: 'Roles & Permissions', href: '/users/roles' },
+      { title: SCREEN_NAMES.USERS, href: '/users' },
+      { title: SCREEN_NAMES.ROLES, href: '/users/roles' },
     ],
   },
   {
-    title: 'Security & IT Ops',
+    title: SCREEN_NAMES.SECURITY,
     href: '/security',
     icon: ShieldCheck,
     requiredCapability: 'manage_settings',
     subItems: [
-      { title: 'Security Overview', href: '/security' },
-      { title: 'MFA Reset Requests', href: '/security?tab=mfa' },
-      { title: 'Audit Trail', href: '/audit-logs' },
+      { title: SCREEN_NAMES.SECURITY, href: '/security' },
+      { title: SCREEN_NAMES.MFA_REQUESTS, href: '/security?tab=mfa' },
+      { title: SCREEN_NAMES.AUDIT_LOGS, href: '/audit-logs' },
     ],
   },
 ];
