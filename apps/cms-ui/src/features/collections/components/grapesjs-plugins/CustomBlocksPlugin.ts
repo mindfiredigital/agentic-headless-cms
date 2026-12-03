@@ -95,17 +95,25 @@ export const CustomBlocksPlugin = (
   register_badge_block(editor);
   register_dynamic_cms_blocks(editor);
   register_responsive_cover_image_block(editor);
-  register_site_blocks(editor);
+  register_site_blocks(editor, opts);
   register_universal_cms_traits(editor, opts);
 };
 
 /** Ready-made blocks that connect themselves to the website's data. */
-export const register_site_blocks = (editor: Editor) => {
+export const register_site_blocks = (
+  editor: Editor,
+  opts: CustomBlocksPluginOptions = {},
+) => {
   const bm = editor.BlockManager;
+  const defaultMenuId =
+    opts.menus && opts.menus.length > 0
+      ? (opts.menus.find((m) => m.id === 'header-primary')?.id ??
+        opts.menus[0]!.id)
+      : 'header-primary';
   bm.add('site-navigation', {
     label: '<div class="gjs-block-label">Navigation menu</div>',
     category: 'Site',
-    content: `<nav data-cms-menu="header-primary" style="padding:18px 32px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:15px;font-weight:600;color:#1c1917;border-bottom:1px solid #e7e5e4;background:#fdfbf7;">Menu: header-primary</nav>`,
+    content: `<nav data-cms-menu="${defaultMenuId}" style="display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap;">Menu: ${defaultMenuId}</nav>`,
   });
   bm.add('site-logo', {
     label: '<div class="gjs-block-label">Logo</div>',
