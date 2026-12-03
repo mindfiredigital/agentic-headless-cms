@@ -131,17 +131,17 @@ export const CMS_THEME_CLASSES = {
     siteCard: 'p-3 border-b border-zinc-800/70 bg-[#17181D]/80 shrink-0',
     siteTitle:
       'text-xs font-semibold uppercase tracking-wider text-zinc-100 truncate',
-    siteDomain: 'text-[11px] text-[#A1A1AA] truncate',
+    siteDomain: 'text-xs text-[#A1A1AA] truncate',
     sectionHeader:
-      'px-2 text-[10px] font-bold uppercase tracking-wider text-[#A1A1AA] mb-1.5',
+      'px-2 text-xs font-bold uppercase tracking-wider text-[#A1A1AA] mb-1.5',
     devSectionHeader:
-      'px-2 text-[10px] font-bold uppercase tracking-wider text-[#A1A1AA] mb-1.5 flex items-center gap-1.5',
+      'px-2 text-xs font-bold uppercase tracking-wider text-[#A1A1AA] mb-1.5 flex items-center gap-1.5',
     navItemActive:
       'flex items-center justify-between px-2.5 py-2 rounded-md text-sm transition-colors bg-[#27272A] text-zinc-100 font-medium focus:outline-none focus:ring-2 focus:ring-[#6366F1]',
     navItemInactive:
       'flex items-center justify-between px-2.5 py-2 rounded-md text-sm transition-colors text-[#A1A1AA] hover:text-zinc-100 hover:bg-[#27272A]/50 focus:outline-none focus:ring-2 focus:ring-[#6366F1]',
     counterBadge:
-      'text-[11px] text-[#A1A1AA] bg-zinc-800/80 px-1.5 py-0.5 rounded-full font-mono',
+      'text-xs text-[#A1A1AA] bg-zinc-800/80 px-1.5 py-0.5 rounded-full font-mono',
     footer: 'p-3 border-t border-zinc-800/80 shrink-0',
     userRow: 'flex items-center gap-2.5 mb-2.5 px-1',
     userAvatar:
@@ -150,13 +150,13 @@ export const CMS_THEME_CLASSES = {
       'flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-md text-xs text-[#A1A1AA] hover:text-zinc-100 hover:bg-[#27272A]/70 transition-colors focus:outline-none focus:ring-2 focus:ring-[#6366F1] disabled:opacity-50',
   },
   badges: {
-    live: 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#DCFCE7] text-[#15803D] border border-[#BBF7D0] dark:bg-emerald-950/60 dark:text-emerald-400 dark:border-emerald-800/50',
+    live: 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#DCFCE7] text-[#15803D] border border-[#BBF7D0] dark:bg-emerald-950/60 dark:text-emerald-400 dark:border-emerald-800/50',
     draft:
-      'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A] dark:bg-amber-950/60 dark:text-amber-400 dark:border-amber-800/50',
+      'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A] dark:bg-amber-950/60 dark:text-amber-400 dark:border-amber-800/50',
     staging:
-      'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#EEF2FF] text-[#4338CA] border border-[#C7D2FE] dark:bg-indigo-950/60 dark:text-indigo-400 dark:border-indigo-800/50',
+      'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#EEF2FF] text-[#4338CA] border border-[#C7D2FE] dark:bg-indigo-950/60 dark:text-indigo-400 dark:border-indigo-800/50',
     danger:
-      'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA] dark:bg-rose-950/60 dark:text-rose-400 dark:border-rose-800/50',
+      'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA] dark:bg-rose-950/60 dark:text-rose-400 dark:border-rose-800/50',
   },
   canvas: {
     warmSand: 'bg-[#FDFBF7] text-[#1C1917] border-[#E5E0D8]',
@@ -213,9 +213,9 @@ export const THEME_CLASSES = {
     bodyCell: 'py-3.5 px-4',
   },
   badges: {
-    live: 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-medium border bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
+    live: 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium border bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
     draft:
-      'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-medium border bg-amber-500/10 text-amber-400 border-amber-500/20',
+      'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium border bg-amber-500/10 text-amber-400 border-amber-500/20',
     counter:
       'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-xs text-zinc-400 font-mono',
   },
