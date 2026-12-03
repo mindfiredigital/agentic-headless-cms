@@ -414,7 +414,7 @@ export function renderTemplate(
       const list = doc.createElement('ul');
       list.className = isSubmenu ? 'cms-submenu-list' : 'cms-menu-list';
       list.style.cssText = isSubmenu
-        ? 'list-style:none;margin:0;padding:8px 0;position:absolute;top:100%;left:0;background:#ffffff;border:1px solid #e2e8f0;border-radius:6px;box-shadow:0 4px 6px -1px rgba(0,0,0,0.1);min-width:160px;z-index:50'
+        ? 'display:none;list-style:none;margin:0;padding:8px 0;position:absolute;top:100%;left:0;background:#ffffff;border:1px solid #e2e8f0;border-radius:6px;box-shadow:0 4px 6px -1px rgba(0,0,0,0.1);min-width:160px;z-index:50'
         : 'list-style:none;margin:0;padding:0;display:flex;gap:1.25rem;flex-wrap:wrap;align-items:center';
 
       for (const { link, children } of nodes) {
@@ -443,7 +443,31 @@ export function renderTemplate(
       return list;
     };
 
-    el.replaceChildren(renderNodes(rootNodes));
+    const menuUl = renderNodes(rootNodes);
+    const isNavOrList = el.tagName === 'NAV' || el.tagName === 'UL';
+    if (isNavOrList) {
+      el.replaceChildren(menuUl);
+      return;
+    }
+
+    // If attached to a larger container (e.g. <header> or <div>), preserve sibling elements like logos/buttons.
+    const innerNav = el.querySelector('nav:not([data-cms-menu])');
+    if (innerNav) {
+      innerNav.replaceChildren(menuUl);
+      return;
+    }
+
+    const existingList = el.querySelector(':scope > ul.cms-menu-list');
+    if (existingList) {
+      existingList.replaceWith(menuUl);
+      return;
+    }
+
+    if (el.children.length === 0) {
+      el.replaceChildren(menuUl);
+    } else {
+      el.appendChild(menuUl);
+    }
   };
 
   // ---- Walk ----------------------------------------------------------------
