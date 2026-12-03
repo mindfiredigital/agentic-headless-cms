@@ -67,4 +67,20 @@ describe('ResponsiveSidebarShell', () => {
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(onMobileOpenChange).toHaveBeenCalledWith(false);
   });
+
+  it('closes mobile drawer when clicking outside backdrop', () => {
+    const onMobileOpenChange = vi.fn();
+    render(
+      <MemoryRouter>
+        <ResponsiveSidebarShell
+          {...baseProps}
+          isMobileOpen={true}
+          onMobileOpenChange={onMobileOpenChange}
+        />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(screen.getByTestId('mobile-sidebar-backdrop'));
+    expect(onMobileOpenChange).toHaveBeenCalledWith(false);
+  });
 });
