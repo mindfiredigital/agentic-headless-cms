@@ -67,19 +67,22 @@ export interface DataTableProps<T extends { id: string }> {
   columns: Column<T>[];
   onRowClick?: (id: string) => void;
   getRowLabel?: (row: T) => string;
+  renderMobileCard?: (row: T) => React.ReactNode;
   emptyState?: React.ReactNode;
   ariaLabel?: string;
   className?: string;
 }
 
 /**
- * Shared accessible data table primitive with memoized rows and full keyboard navigation.
+ * Shared accessible data table primitive with memoized rows, full keyboard navigation,
+ * and optional mobile card rendering below the md breakpoint.
  */
 export function DataTable<T extends { id: string }>({
   data,
   columns,
   onRowClick,
   getRowLabel,
+  renderMobileCard,
   emptyState,
   ariaLabel = 'Data table',
   className = '',
@@ -90,39 +93,54 @@ export function DataTable<T extends { id: string }>({
 
   return (
     <div
-      className={`w-full overflow-x-auto custom-scrollbar rounded-lg border border-border bg-card shadow-sm ${className}`}
+      className={`w-full overflow-hidden rounded-lg border border-border bg-card shadow-sm ${className}`}
     >
-      <table
-        className="w-full min-w-[640px] text-left border-collapse"
-        aria-label={ariaLabel}
-      >
-        <thead>
-          <tr className="border-b border-border bg-muted/50">
-            {columns.map((col) => (
-              <th
-                key={col.key}
-                scope="col"
-                className={`px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider ${
-                  col.className ?? ''
-                }`}
-              >
-                {col.header}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-border/40">
+      {renderMobileCard && (
+        <div className="md:hidden divide-y divide-border">
           {data.map((row) => (
-            <DataTableRow
-              key={row.id}
-              row={row}
-              columns={columns}
-              onRowClick={onRowClick}
-              getRowLabel={getRowLabel}
-            />
+            <React.Fragment key={row.id}>
+              {renderMobileCard(row)}
+            </React.Fragment>
           ))}
-        </tbody>
-      </table>
+        </div>
+      )}
+      <div
+        className={`${
+          renderMobileCard ? 'hidden md:block' : 'block'
+        } overflow-x-auto custom-scrollbar`}
+      >
+        <table
+          className="w-full min-w-[640px] text-left border-collapse"
+          aria-label={ariaLabel}
+        >
+          <thead>
+            <tr className="border-b border-border bg-muted/50">
+              {columns.map((col) => (
+                <th
+                  key={col.key}
+                  scope="col"
+                  className={`px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider ${
+                    col.className ?? ''
+                  }`}
+                >
+                  {col.header}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-border/40">
+            {data.map((row) => (
+              <DataTableRow
+                key={row.id}
+                row={row}
+                columns={columns}
+                onRowClick={onRowClick}
+                getRowLabel={getRowLabel}
+              />
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
