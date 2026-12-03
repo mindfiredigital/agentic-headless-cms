@@ -42,7 +42,7 @@ describe('SecurityPage', () => {
       screen.getByRole('button', { name: /MFA Reset Requests/i }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: /My 2FA Settings/i }),
+      screen.getByRole('button', { name: /My MFA Settings/i }),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: /User Roles & Permissions/i }),
@@ -58,7 +58,7 @@ describe('SecurityPage', () => {
     expect(screen.queryByText('MFA is Not Set Up')).not.toBeInTheDocument();
 
     // Click My 2FA Settings tab
-    fireEvent.click(screen.getByRole('button', { name: /My 2FA Settings/i }));
+    fireEvent.click(screen.getByRole('button', { name: /My MFA Settings/i }));
     expect(screen.getByText('MFA is Not Set Up')).toBeInTheDocument();
 
     // Click MFA Reset Requests tab again
@@ -77,7 +77,7 @@ describe('SecurityPage', () => {
     expect(screen.queryByText('MFA is Not Set Up')).not.toBeInTheDocument();
 
     // Click My 2FA Settings
-    fireEvent.click(screen.getByRole('button', { name: /My 2FA Settings/i }));
+    fireEvent.click(screen.getByRole('button', { name: /My MFA Settings/i }));
     expect(screen.getByText('MFA is Not Set Up')).toBeInTheDocument();
   });
 

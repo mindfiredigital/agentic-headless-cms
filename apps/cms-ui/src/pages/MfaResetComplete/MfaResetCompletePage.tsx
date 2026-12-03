@@ -56,7 +56,7 @@ export const MfaResetCompletePage = () => {
         <CheckCircle2 className="size-12 text-emerald-600" />
         <h1 className="text-xl font-semibold tracking-tight">Reset Complete</h1>
         <p className="text-sm text-muted-foreground">
-          Your two-factor authentication has been disabled. You can now log in
+          Your MFA has been disabled. You can now log in
           with just your password and re-enroll in MFA from your account
           settings.
         </p>
@@ -75,7 +75,7 @@ export const MfaResetCompletePage = () => {
         </h1>
         <p className="text-sm text-muted-foreground">
           Click the button below to complete the MFA reset process and disable
-          two-factor authentication on your account.
+          MFA on your account.
         </p>
       </div>
 

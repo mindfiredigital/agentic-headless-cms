@@ -5,6 +5,7 @@ import { ShieldCheck, KeyRound, Fingerprint, Building2 } from 'lucide-react';
 import { accessApi } from '@/features/access/api/access.api';
 import { MfaRequestsPage } from '@/features/access/pages/MfaRequestsPage';
 import { PersonalMfaSettings } from './PersonalMfaSettings';
+import { SCREEN_NAMES } from '@/constants/screenNames.constants';
 
 function SafeLink({
   to,
@@ -53,35 +54,37 @@ const SecurityPageContent: React.FC<SecurityPageContentProps> = ({
   return (
     <div className="flex flex-col h-full bg-background text-foreground animate-in fade-in duration-200">
       {/* Top Header */}
-      <header className="px-8 py-5 border-b border-border bg-card/60 shrink-0">
+      <header className="px-4 sm:px-6 lg:px-8 py-4 sm:py-5 border-b border-border bg-card/60 shrink-0">
         <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
           <SafeLink
             to="/"
             className="hover:text-foreground transition-colors flex items-center gap-1"
           >
             <Building2 className="size-3.5 text-primary" />
-            <span>Mindfire digital LLP</span>
+            <span>
+              {import.meta.env.VITE_ORG_NAME || 'Mindfire Digital LLP'}
+            </span>
           </SafeLink>
           <span>/</span>
           <span className="text-foreground font-medium flex items-center gap-1">
             <ShieldCheck className="size-3.5 text-primary" />
-            <span>Security & Audit Controls</span>
+            <span>{SCREEN_NAMES.SECURITY}</span>
           </span>
         </div>
 
         <div className="flex items-center justify-between flex-wrap gap-4">
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2.5">
-              <span>Company Security & IT Ops</span>
+              <span>{SCREEN_NAMES.SECURITY}</span>
             </h1>
             <p className="text-xs text-muted-foreground mt-0.5">
               Administrative command center for team MFA recovery and personal
-              two-factor credentials.
+              multi-factor credentials.
             </p>
           </div>
         </div>
 
-        {/* Tab Navigation: MFA Reset Requests & My 2FA Settings */}
+        {/* Tab Navigation: MFA Reset Requests & My MFA Settings */}
         <div className="flex items-center gap-2 overflow-x-auto pt-4 scrollbar-none border-t border-border/40 mt-4">
           <button
             type="button"
@@ -95,7 +98,7 @@ const SecurityPageContent: React.FC<SecurityPageContentProps> = ({
             <KeyRound className="size-3.5" />
             <span>MFA Reset Requests</span>
             <span
-              className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
+              className={`text-xs px-1.5 py-0.2 rounded-full font-mono ${
                 currentTab === 'mfa'
                   ? 'bg-background/20 text-background'
                   : pendingMfaCount > 0
@@ -117,7 +120,7 @@ const SecurityPageContent: React.FC<SecurityPageContentProps> = ({
             }`}
           >
             <Fingerprint className="size-3.5" />
-            <span>My 2FA Settings</span>
+            <span>My MFA Settings</span>
           </button>
         </div>
       </header>
@@ -125,13 +128,13 @@ const SecurityPageContent: React.FC<SecurityPageContentProps> = ({
       {/* Main Tab Content */}
       <div className="flex-1 overflow-hidden flex flex-col">
         {currentTab === 'mfa' && (
-          <div className="flex-1 overflow-y-auto p-6">
+          <div className="flex-1 overflow-y-auto p-4 sm:p-6">
             <MfaRequestsPage hideHeader />
           </div>
         )}
 
         {currentTab === 'my_mfa' && (
-          <div className="flex-1 overflow-y-auto p-8">
+          <div className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
             <PersonalMfaSettings />
           </div>
         )}

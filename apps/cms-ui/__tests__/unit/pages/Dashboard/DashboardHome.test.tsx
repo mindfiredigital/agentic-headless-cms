@@ -50,8 +50,10 @@ describe('DashboardHome', () => {
       </QueryClientProvider>,
     );
 
-    expect(screen.getByText(/All Websites/i)).toBeInTheDocument();
-    expect(screen.getByText('Mindfire digital LLP')).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: /All Websites/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Mindfire Digital LLP')).toBeInTheDocument();
 
     const results = await axe(container);
     expect(results).toHaveNoViolations();

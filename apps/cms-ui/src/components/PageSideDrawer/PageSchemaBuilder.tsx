@@ -136,7 +136,7 @@ export const PageSchemaBuilder: React.FC<PageSchemaBuilderProps> = ({
                   <Check className="size-3.5 text-indigo-400" />
                 )}
               </div>
-              <p className="text-[11px] text-zinc-400 leading-relaxed">
+              <p className="text-xs text-zinc-400 leading-relaxed">
                 Filled once. Best for static page sections (Hero, Header info,
                 About Us).
               </p>
@@ -159,7 +159,7 @@ export const PageSchemaBuilder: React.FC<PageSchemaBuilderProps> = ({
                   <Check className="size-3.5 text-indigo-400" />
                 )}
               </div>
-              <p className="text-[11px] text-zinc-400 leading-relaxed">
+              <p className="text-xs text-zinc-400 leading-relaxed">
                 Filled multiple times. Best for dynamic items (Blog posts,
                 Products, Cards, FAQs).
               </p>
@@ -192,7 +192,7 @@ export const PageSchemaBuilder: React.FC<PageSchemaBuilderProps> = ({
             <h4 className="text-xs font-bold text-zinc-200 uppercase tracking-wider">
               2. Schema Fields ({builderFields.length})
             </h4>
-            <p className="text-[11px] text-zinc-400 mt-0.5">
+            <p className="text-xs text-zinc-400 mt-0.5">
               These fields become bindable dynamic slots in the Visual Builder
             </p>
           </div>
@@ -235,19 +235,19 @@ export const PageSchemaBuilder: React.FC<PageSchemaBuilderProps> = ({
                     <span className="font-semibold text-zinc-100">
                       {field.displayName}
                     </span>
-                    <span className="font-mono text-zinc-500 text-[11px]">
+                    <span className="font-mono text-zinc-500 text-xs">
                       {field.apiId}
                     </span>
-                    <span className="px-2 py-0.5 rounded bg-zinc-800 text-[10px] uppercase font-mono font-semibold text-zinc-300">
+                    <span className="px-2 py-0.5 rounded bg-zinc-800 text-xs uppercase font-mono font-semibold text-zinc-300">
                       {field.dataType}
                     </span>
                     {field.isRequired && (
-                      <span className="text-[10px] text-rose-400 font-medium">
+                      <span className="text-xs text-rose-400 font-medium">
                         *Required
                       </span>
                     )}
                     {initialVal ? (
-                      <span className="text-[11px] text-zinc-500 italic max-w-xs truncate hidden sm:inline">
+                      <span className="text-xs text-zinc-500 italic max-w-xs truncate hidden sm:inline">
                         Default: &quot;{initialVal}&quot;
                       </span>
                     ) : null}
@@ -257,7 +257,7 @@ export const PageSchemaBuilder: React.FC<PageSchemaBuilderProps> = ({
                     <button
                       type="button"
                       onClick={() => onStartEditField(field)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-zinc-900 border border-zinc-800 text-[11px] text-zinc-300 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-zinc-900 border border-zinc-800 text-xs text-zinc-300 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
                       title="Edit field name, API key, type, and default value"
                     >
                       <Sliders className="size-3 text-zinc-400" />
@@ -292,7 +292,7 @@ export const PageSchemaBuilder: React.FC<PageSchemaBuilderProps> = ({
             <div>
               <label
                 htmlFor="builder-new-field-name"
-                className="block text-[11px] text-zinc-400 mb-1 font-medium"
+                className="block text-xs text-zinc-400 mb-1 font-medium"
               >
                 Field Name <span className="text-rose-400">*</span>
               </label>
@@ -315,7 +315,7 @@ export const PageSchemaBuilder: React.FC<PageSchemaBuilderProps> = ({
             <div>
               <label
                 htmlFor="builder-new-field-api-id"
-                className="block text-[11px] text-zinc-400 mb-1 font-medium"
+                className="block text-xs text-zinc-400 mb-1 font-medium"
               >
                 API ID (snake_case) <span className="text-rose-400">*</span>
               </label>
@@ -337,7 +337,7 @@ export const PageSchemaBuilder: React.FC<PageSchemaBuilderProps> = ({
             <div>
               <label
                 htmlFor="builder-new-field-type"
-                className="block text-[11px] text-zinc-400 mb-1 font-medium"
+                className="block text-xs text-zinc-400 mb-1 font-medium"
               >
                 Data Type
               </label>
@@ -364,7 +364,7 @@ export const PageSchemaBuilder: React.FC<PageSchemaBuilderProps> = ({
             <div>
               <label
                 htmlFor="builder-new-field-initial-value"
-                className="block text-[11px] text-zinc-400 mb-1 font-medium"
+                className="block text-xs text-zinc-400 mb-1 font-medium"
               >
                 Initial Value (Optional)
               </label>

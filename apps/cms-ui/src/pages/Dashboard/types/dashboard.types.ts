@@ -6,6 +6,7 @@ export interface WebsiteProperty {
   modules: 'Pages + Articles' | 'Pages Only';
   pagesCount: number;
   lastUpdated: string;
+  lastUpdatedTitle?: string;
   status: 'live' | 'staging';
 }
 

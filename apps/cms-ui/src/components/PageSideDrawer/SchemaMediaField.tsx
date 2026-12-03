@@ -124,7 +124,7 @@ export const SchemaMediaField: React.FC<SchemaMediaFieldProps> = ({
             {/* Top Left: Live Resolution & Aspect Ratio Badge */}
             <div className="absolute top-2.5 left-2.5 z-20 flex items-center gap-1.5 flex-wrap">
               {naturalSize && (
-                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-950/85 backdrop-blur-md border border-zinc-700/60 text-zinc-200 text-[11px] font-mono shadow-md">
+                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-950/85 backdrop-blur-md border border-zinc-700/60 text-zinc-200 text-xs font-mono shadow-md">
                   <Maximize2 className="size-3 text-indigo-400" />
                   <span className="font-semibold">
                     {naturalSize.width} × {naturalSize.height} px
@@ -136,7 +136,7 @@ export const SchemaMediaField: React.FC<SchemaMediaFieldProps> = ({
                 </div>
               )}
               {naturalSize && naturalSize.width >= 1200 && (
-                <span className="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold tracking-wider uppercase backdrop-blur-md">
+                <span className="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold tracking-wider uppercase backdrop-blur-md">
                   HD
                 </span>
               )}
@@ -149,7 +149,7 @@ export const SchemaMediaField: React.FC<SchemaMediaFieldProps> = ({
                 onClick={() =>
                   setFitMode((prev) => (prev === 'cover' ? 'contain' : 'cover'))
                 }
-                className="px-2.5 py-1 rounded-lg bg-zinc-950/85 hover:bg-zinc-900 border border-zinc-700/60 text-zinc-300 hover:text-white text-[11px] font-medium backdrop-blur-md transition-colors shadow-md flex items-center gap-1 cursor-pointer"
+                className="px-2.5 py-1 rounded-lg bg-zinc-950/85 hover:bg-zinc-900 border border-zinc-700/60 text-zinc-300 hover:text-white text-xs font-medium backdrop-blur-md transition-colors shadow-md flex items-center gap-1 cursor-pointer"
                 title={
                   fitMode === 'cover'
                     ? 'Switch to Contain (View Entire Uncropped Image)'
@@ -218,7 +218,7 @@ export const SchemaMediaField: React.FC<SchemaMediaFieldProps> = ({
             <div className="flex items-center gap-2 min-w-0 flex-1">
               <FileImage className="size-3.5 text-zinc-500 shrink-0" />
               <span
-                className="truncate font-mono text-[11px] text-zinc-400 hover:text-zinc-200 transition-colors select-all"
+                className="truncate font-mono text-xs text-zinc-400 hover:text-zinc-200 transition-colors select-all"
                 title={value}
               >
                 {value}
@@ -229,7 +229,7 @@ export const SchemaMediaField: React.FC<SchemaMediaFieldProps> = ({
               <button
                 type="button"
                 onClick={handleCopyUrl}
-                className="text-[11px] font-medium text-zinc-400 hover:text-indigo-300 flex items-center gap-1 transition-colors cursor-pointer"
+                className="text-xs font-medium text-zinc-400 hover:text-indigo-300 flex items-center gap-1 transition-colors cursor-pointer"
               >
                 {isCopied ? (
                   <Check className="size-3 text-emerald-400" />
@@ -244,7 +244,7 @@ export const SchemaMediaField: React.FC<SchemaMediaFieldProps> = ({
               <button
                 type="button"
                 onClick={onOpenMediaPicker}
-                className="text-[11px] font-medium text-indigo-400 hover:text-indigo-300 transition-colors cursor-pointer"
+                className="text-xs font-medium text-indigo-400 hover:text-indigo-300 transition-colors cursor-pointer"
               >
                 Replace
               </button>
@@ -254,7 +254,7 @@ export const SchemaMediaField: React.FC<SchemaMediaFieldProps> = ({
               <button
                 type="button"
                 onClick={() => onChange('')}
-                className="text-[11px] font-medium text-rose-400 hover:text-rose-300 transition-colors cursor-pointer"
+                className="text-xs font-medium text-rose-400 hover:text-rose-300 transition-colors cursor-pointer"
               >
                 Clear
               </button>
@@ -272,7 +272,7 @@ export const SchemaMediaField: React.FC<SchemaMediaFieldProps> = ({
             <h5 className="text-xs font-bold text-zinc-200">
               Select or Upload {fieldDisplayName}
             </h5>
-            <p className="text-[11px] text-zinc-400 max-w-sm mx-auto">
+            <p className="text-xs text-zinc-400 max-w-sm mx-auto">
               Choose from your centralized visual media library or enter a
               custom web URL.
             </p>
