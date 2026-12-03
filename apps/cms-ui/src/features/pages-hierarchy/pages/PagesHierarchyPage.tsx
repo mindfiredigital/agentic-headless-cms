@@ -8,19 +8,15 @@ import {
   Files,
   Plus,
   Search,
-  ExternalLink,
   Settings,
-  Edit,
-  Layout,
-  Trash2,
   Clock,
   Globe,
   Loader2,
   X,
   Check,
   AlertTriangle,
-  MoreHorizontal,
 } from 'lucide-react';
+import { PageActionsMenu } from '../components/PageActionsMenu';
 import { CMS_THEME_CLASSES } from '@/tokens/colorTokens';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { SCREEN_NAMES } from '@/constants/screenNames.constants';
@@ -534,75 +530,42 @@ export const PagesHierarchyPage: React.FC = () => {
             </button>
           </div>
         ) : (
-          <div className="rounded-xl border border-border bg-card shadow-xs overflow-x-auto custom-scrollbar">
-            <table className="w-full min-w-[760px] text-left text-xs">
-              <thead className="bg-muted/50 border-b border-border text-muted-foreground font-semibold">
-                <tr>
-                  <th className="py-3 px-4 whitespace-nowrap">Page Name</th>
-                  <th className="py-3 px-4 whitespace-nowrap">URL Path</th>
-                  <th className="py-3 px-4 whitespace-nowrap">Sections</th>
-                  <th className="py-3 px-4 whitespace-nowrap">Last Updated</th>
-                  <th className="py-3 px-4 whitespace-nowrap">Status</th>
-                  <th className="py-3 px-4 text-right whitespace-nowrap">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {filteredPages.map((page) => (
-                  <tr
-                    key={page.id}
-                    onClick={() =>
-                      navigate(`/sites/${siteId}/pages/${page.id}`)
-                    }
-                    className="hover:bg-muted/40 transition-colors cursor-pointer group"
-                  >
-                    <td className="py-3.5 px-4 font-semibold text-foreground">
-                      <div
-                        className="flex items-center gap-2"
-                        style={{ paddingLeft: `${page.level * 20}px` }}
-                      >
-                        {page.level > 0 && (
-                          <span className="text-muted-foreground font-mono">
-                            ↳
-                          </span>
-                        )}
-                        <Files size={15} className="text-primary shrink-0" />
-                        <span className="group-hover:text-primary transition-colors">
-                          {page.title}
-                        </span>
-                      </div>
-                    </td>
-
-                    <td className="py-3.5 px-4 font-mono text-xs text-muted-foreground">
-                      <span className="inline-flex items-center gap-1">
-                        <Globe size={12} className="text-muted-foreground/70" />
-                        <span>{page.slug}</span>
-                      </span>
-                    </td>
-
-                    <td className="py-3.5 px-4 text-muted-foreground">
-                      <span className="font-medium text-foreground">
-                        {page.sectionsCount}{' '}
-                        {page.sectionsCount === 1 ? 'Section' : 'Sections'}
-                      </span>{' '}
-                      <span className="text-xs text-muted-foreground">
-                        ({page.sectionsDescription})
-                      </span>
-                    </td>
-
-                    <td
-                      className="py-3.5 px-4 text-muted-foreground whitespace-nowrap"
-                      title={page.lastUpdatedTooltip}
+          <div className="rounded-xl border border-border bg-card shadow-xs overflow-hidden">
+            {/* Mobile card list (< 768px) */}
+            <div className="md:hidden divide-y divide-border">
+              {filteredPages.map((page) => (
+                <div
+                  key={page.id}
+                  onClick={() => navigate(`/sites/${siteId}/pages/${page.id}`)}
+                  className="p-4 space-y-2.5 hover:bg-muted/40 transition-colors cursor-pointer"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div
+                      className="flex items-center gap-1.5 min-w-0"
+                      style={{
+                        paddingLeft: `${Math.min(page.level, 3) * 10}px`,
+                      }}
                     >
-                      <div className="flex items-center gap-1.5 text-xs">
-                        <Clock
-                          size={12}
+                      {page.level > 0 && (
+                        <span className="text-muted-foreground font-mono shrink-0">
+                          ↳
+                        </span>
+                      )}
+                      <span className="p-1.5 rounded-lg border shrink-0 bg-primary/10 text-primary border-primary/15">
+                        <Files size={13} />
+                      </span>
+                      <span
+                        className="text-xs font-mono text-muted-foreground truncate inline-flex items-center gap-1"
+                        title={page.slug}
+                      >
+                        <Globe
+                          size={11}
                           className="text-muted-foreground/70 shrink-0"
                         />
-                        <span>{page.lastUpdated}</span>
-                      </div>
-                    </td>
-
-                    <td className="py-3.5 px-4 whitespace-nowrap">
+                        <span className="truncate">{page.slug}</span>
+                      </span>
+                    </div>
+                    <div className="shrink-0">
                       {page.status === 'published' ? (
                         <span className={CMS_THEME_CLASSES.badges.live}>
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
@@ -614,105 +577,191 @@ export const PagesHierarchyPage: React.FC = () => {
                           Draft
                         </span>
                       )}
-                    </td>
+                    </div>
+                  </div>
 
-                    <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                      <div
-                        role="presentation"
-                        className="inline-flex items-center justify-end gap-1.5 relative"
-                        onClick={(e) => e.stopPropagation()}
+                  <h3
+                    className="text-[15px] font-semibold text-foreground leading-snug line-clamp-2"
+                    style={{
+                      paddingLeft: `${Math.min(page.level, 3) * 10}px`,
+                    }}
+                    title={page.title}
+                  >
+                    {page.title}
+                  </h3>
+
+                  <div className="flex items-center justify-between gap-3 pt-2 border-t border-border/60">
+                    <div className="min-w-0 space-y-0.5 text-xs text-muted-foreground">
+                      <p className="font-medium text-foreground/80 truncate">
+                        {page.sectionsCount}{' '}
+                        {page.sectionsCount === 1 ? 'Section' : 'Sections'}
+                      </p>
+                      <p
+                        className="inline-flex items-center gap-1 whitespace-nowrap"
+                        title={page.lastUpdatedTooltip}
                       >
-                        <button
-                          type="button"
-                          onClick={() =>
-                            navigate(`/sites/${siteId}/posts/editor/${page.id}`)
-                          }
-                          className={`${CMS_THEME_CLASSES.buttons.primary} whitespace-nowrap`}
-                          title="Edit page content"
-                        >
-                          <Edit size={12} />
-                          <span>Edit</span>
-                        </button>
+                        <Clock
+                          size={11}
+                          className="text-muted-foreground/70 shrink-0"
+                        />
+                        <span>{page.lastUpdated}</span>
+                      </p>
+                    </div>
 
-                        <button
-                          type="button"
-                          onClick={() =>
+                    <PageActionsMenu
+                      siteId={siteId}
+                      pageId={page.id}
+                      pageTitle={page.title}
+                      pageSlug={page.slug}
+                      rawPage={page.rawPage}
+                      isOpen={openMenuId === page.id}
+                      onToggle={() =>
+                        setOpenMenuId((prev) =>
+                          prev === page.id ? null : page.id,
+                        )
+                      }
+                      onClose={() => setOpenMenuId(null)}
+                      onEditContent={() =>
+                        navigate(`/sites/${siteId}/posts/editor/${page.id}`)
+                      }
+                      onOpenBuilder={() =>
+                        navigate(`/sites/${siteId}/pages/${page.id}`)
+                      }
+                      onOpenSettings={handleOpenConfig}
+                      onRequestDelete={() =>
+                        setPageToDelete({ id: page.id, title: page.title })
+                      }
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop table (>= 768px) */}
+            <div className="hidden md:block overflow-x-auto custom-scrollbar">
+              <table className="w-full min-w-[760px] text-left text-xs">
+                <thead className="bg-muted/50 border-b border-border text-muted-foreground font-semibold">
+                  <tr>
+                    <th className="py-3 px-4 whitespace-nowrap">Page Name</th>
+                    <th className="py-3 px-4 whitespace-nowrap">URL Path</th>
+                    <th className="py-3 px-4 whitespace-nowrap">Sections</th>
+                    <th className="py-3 px-4 whitespace-nowrap">Last Updated</th>
+                    <th className="py-3 px-4 whitespace-nowrap">Status</th>
+                    <th className="py-3 px-4 text-right whitespace-nowrap">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {filteredPages.map((page) => (
+                    <tr
+                      key={page.id}
+                      onClick={() =>
+                        navigate(`/sites/${siteId}/pages/${page.id}`)
+                      }
+                      className="hover:bg-muted/40 transition-colors cursor-pointer group"
+                    >
+                      <td className="py-3.5 px-4 font-semibold text-foreground max-w-[240px]">
+                        <div
+                          className="flex items-center gap-2 min-w-0"
+                          style={{ paddingLeft: `${page.level * 20}px` }}
+                        >
+                          {page.level > 0 && (
+                            <span className="text-muted-foreground font-mono shrink-0">
+                              ↳
+                            </span>
+                          )}
+                          <Files size={15} className="text-primary shrink-0" />
+                          <span
+                            className="group-hover:text-primary transition-colors truncate"
+                            title={page.title}
+                          >
+                            {page.title}
+                          </span>
+                        </div>
+                      </td>
+
+                      <td className="py-3.5 px-4 font-mono text-xs text-muted-foreground max-w-[180px]">
+                        <span
+                          className="inline-flex items-center gap-1 max-w-full"
+                          title={page.slug}
+                        >
+                          <Globe
+                            size={12}
+                            className="text-muted-foreground/70 shrink-0"
+                          />
+                          <span className="truncate">{page.slug}</span>
+                        </span>
+                      </td>
+
+                      <td className="py-3.5 px-4 text-muted-foreground max-w-[220px]">
+                        <div className="truncate" title={`${page.sectionsCount} ${page.sectionsCount === 1 ? 'Section' : 'Sections'} (${page.sectionsDescription})`}>
+                          <span className="font-medium text-foreground">
+                            {page.sectionsCount}{' '}
+                            {page.sectionsCount === 1 ? 'Section' : 'Sections'}
+                          </span>{' '}
+                          <span className="text-xs text-muted-foreground">
+                            ({page.sectionsDescription})
+                          </span>
+                        </div>
+                      </td>
+
+                      <td
+                        className="py-3.5 px-4 text-muted-foreground whitespace-nowrap"
+                        title={page.lastUpdatedTooltip}
+                      >
+                        <div className="flex items-center gap-1.5 text-xs">
+                          <Clock
+                            size={12}
+                            className="text-muted-foreground/70 shrink-0"
+                          />
+                          <span>{page.lastUpdated}</span>
+                        </div>
+                      </td>
+
+                      <td className="py-3.5 px-4 whitespace-nowrap">
+                        {page.status === 'published' ? (
+                          <span className={CMS_THEME_CLASSES.badges.live}>
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                            Published
+                          </span>
+                        ) : (
+                          <span className={CMS_THEME_CLASSES.badges.draft}>
+                            <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                            Draft
+                          </span>
+                        )}
+                      </td>
+
+                      <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                        <PageActionsMenu
+                          siteId={siteId}
+                          pageId={page.id}
+                          pageTitle={page.title}
+                          pageSlug={page.slug}
+                          rawPage={page.rawPage}
+                          isOpen={openMenuId === page.id}
+                          onToggle={() =>
                             setOpenMenuId((prev) =>
                               prev === page.id ? null : page.id,
                             )
                           }
-                          aria-expanded={openMenuId === page.id}
-                          aria-label={`More actions for ${page.title}`}
-                          title="More actions"
-                          className={`${CMS_THEME_CLASSES.buttons.secondary} p-2`}
-                        >
-                          <MoreHorizontal size={14} />
-                        </button>
-
-                        {openMenuId === page.id && (
-                          <div
-                            role="menu"
-                            className="absolute right-0 top-full mt-1 z-30 w-44 rounded-xl border border-border bg-card shadow-xl py-1 text-left"
-                          >
-                            <button
-                              type="button"
-                              role="menuitem"
-                              onClick={() => {
-                                setOpenMenuId(null);
-                                navigate(`/sites/${siteId}/pages/${page.id}`);
-                              }}
-                              className="w-full px-3 py-2 text-xs text-foreground hover:bg-muted flex items-center gap-2"
-                            >
-                              <Layout size={13} className="text-indigo-400" />
-                              <span>Page builder</span>
-                            </button>
-                            <a
-                              role="menuitem"
-                              href={`/sites/${siteId}/preview${page.slug === '/' ? '' : page.slug}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              onClick={() => setOpenMenuId(null)}
-                              className="w-full px-3 py-2 text-xs text-foreground hover:bg-muted flex items-center gap-2"
-                            >
-                              <ExternalLink size={13} className="text-muted-foreground" />
-                              <span>Preview</span>
-                            </a>
-                            <button
-                              type="button"
-                              role="menuitem"
-                              onClick={() => {
-                                setOpenMenuId(null);
-                                handleOpenConfig(page.rawPage);
-                              }}
-                              className="w-full px-3 py-2 text-xs text-foreground hover:bg-muted flex items-center gap-2"
-                            >
-                              <Settings size={13} className="text-muted-foreground" />
-                              <span>Settings</span>
-                            </button>
-                            <div className="my-1 border-t border-border" />
-                            <button
-                              type="button"
-                              role="menuitem"
-                              onClick={() => {
-                                setOpenMenuId(null);
-                                setPageToDelete({
-                                  id: page.id,
-                                  title: page.title,
-                                });
-                              }}
-                              className="w-full px-3 py-2 text-xs text-destructive hover:bg-destructive/10 flex items-center gap-2"
-                            >
-                              <Trash2 size={13} />
-                              <span>Delete</span>
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                          onClose={() => setOpenMenuId(null)}
+                          onEditContent={() =>
+                            navigate(`/sites/${siteId}/posts/editor/${page.id}`)
+                          }
+                          onOpenBuilder={() =>
+                            navigate(`/sites/${siteId}/pages/${page.id}`)
+                          }
+                          onOpenSettings={handleOpenConfig}
+                          onRequestDelete={() =>
+                            setPageToDelete({ id: page.id, title: page.title })
+                          }
+                        />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
             <div className="flex items-center justify-between gap-3 px-4 py-2.5 border-t border-border bg-muted/30 text-xs text-muted-foreground">
               <span>
                 {pagedResult?.total ?? 0} page

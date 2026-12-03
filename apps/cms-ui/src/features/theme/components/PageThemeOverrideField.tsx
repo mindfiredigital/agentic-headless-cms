@@ -90,7 +90,7 @@ export const PageThemeOverrideField: React.FC<PageThemeOverrideFieldProps> = ({
       <div
         role="tablist"
         aria-label="Page theme mode"
-        className="grid grid-cols-3 gap-1 rounded-lg border border-border bg-muted/70 p-1 text-xs"
+        className="grid grid-cols-3 gap-1 rounded-lg border border-border bg-muted/70 p-1 text-[11px]"
       >
         {MODE_OPTIONS.map(({ mode, label, title, Icon }) => {
           const isActive = currentMode === mode;
@@ -102,14 +102,14 @@ export const PageThemeOverrideField: React.FC<PageThemeOverrideFieldProps> = ({
               aria-selected={isActive}
               onClick={() => handleModeChange(mode)}
               title={title}
-              className={`flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-md font-medium transition-all whitespace-nowrap border ${
+              className={`flex min-w-0 items-center justify-center gap-1 px-1.5 py-1.5 rounded-md font-medium transition-all border ${
                 isActive
                   ? 'bg-background text-foreground shadow-sm border-border/80'
                   : 'border-transparent text-muted-foreground hover:text-foreground'
               }`}
             >
-              <Icon size={13} className="shrink-0" />
-              <span>{label}</span>
+              <Icon size={12} className="shrink-0" />
+              <span className="truncate">{label}</span>
             </button>
           );
         })}
@@ -177,18 +177,15 @@ export const PageThemeOverrideField: React.FC<PageThemeOverrideFieldProps> = ({
 
       {/* Mode 3: Custom View */}
       {currentMode === 'custom' && (
-        <div className="grid grid-cols-2 gap-2">
+        <div className="space-y-2">
           {THEME_COLOR_FIELDS.map(({ key, label, defaultValue }) => {
             const colorValue = value.overrides?.colors?.[key] || defaultValue;
             return (
               <label
                 key={key}
-                className="p-2 rounded-lg border border-border bg-muted/20 space-y-1 cursor-pointer hover:border-border/90 transition-colors"
+                className="flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-lg border border-border bg-muted/20 cursor-pointer hover:border-border/90 hover:bg-muted/35 transition-colors"
               >
-                <span className="text-xs text-muted-foreground block font-medium">
-                  {label}
-                </span>
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-2.5 min-w-0">
                   <input
                     type="color"
                     aria-label={`${label} color`}
@@ -196,10 +193,13 @@ export const PageThemeOverrideField: React.FC<PageThemeOverrideFieldProps> = ({
                     onChange={(e) => updateColor(key, e.target.value)}
                     className="h-6 w-6 rounded border border-border cursor-pointer bg-transparent shrink-0 p-0"
                   />
-                  <span className="text-xs font-mono text-foreground uppercase truncate">
-                    {colorValue}
+                  <span className="text-xs font-medium text-foreground truncate">
+                    {label}
                   </span>
                 </div>
+                <span className="text-xs font-mono text-muted-foreground uppercase shrink-0">
+                  {colorValue}
+                </span>
               </label>
             );
           })}
