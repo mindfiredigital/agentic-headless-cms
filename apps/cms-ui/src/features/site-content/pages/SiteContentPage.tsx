@@ -7,11 +7,16 @@ import {
   Tag,
   LayoutTemplate,
   CornerDownRight,
+  Layers,
 } from 'lucide-react';
 import { CMS_THEME_CLASSES } from '@/tokens/colorTokens';
 import { useCmsToast } from '@/hooks/useCmsToast';
 import { useConfirm } from '@/hooks/useConfirm';
 import { useBlogPages } from '@/features/blog/hooks/useBlogPages';
+import { useSiteInfo } from '@/features/render/useSiteInfo';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { EmptyStateCard } from '@/components/ui/EmptyStateCard';
+import { SCREEN_NAMES } from '@/constants/screenNames.constants';
 import { ofKind, siteEntries, slugify } from '../api/siteEntries.api';
 import { findMenusEntry, readMenus } from '@/features/menus/api/menus.api';
 import { SectionMenuConnector } from '../components/SectionMenuConnector';
@@ -26,6 +31,7 @@ import {
 
 export const SiteContentPage: React.FC = () => {
   const { siteId = '' } = useParams<{ siteId: string }>();
+  const siteInfo = useSiteInfo(siteId);
   const [tab, setTab] = useState<Tab>('sections');
   const { pages, isLoading } = useBlogPages(siteId);
   const queryClient = useQueryClient();
@@ -195,13 +201,18 @@ export const SiteContentPage: React.FC = () => {
 
   return (
     <div className="flex flex-col h-full bg-background">
-      <header className="px-8 py-5 border-b border-border shrink-0">
-        <h1 className="text-lg font-bold text-foreground">Shared content</h1>
-        <p className="text-xs text-muted-foreground mt-0.5">
-          Tags, reusable design sections (like the header and footer) and
-          redirects for this website.
-        </p>
-        <div className="flex gap-2 mt-4">
+      <div className="px-4 sm:px-6 lg:px-8 pt-6 shrink-0">
+        <PageHeader
+          icon={<Layers size={20} />}
+          title={SCREEN_NAMES.SHARED_CONTENT}
+          description="Tags, reusable design sections (such as the header and footer), and redirects for this website."
+          breadcrumbs={[
+            { label: SCREEN_NAMES.SITES, to: '/' },
+            { label: siteInfo.name, to: `/sites/${siteId}/pages` },
+            { label: SCREEN_NAMES.SHARED_CONTENT },
+          ]}
+        />
+        <div className="flex gap-2 py-3 border-b border-border overflow-x-auto custom-scrollbar">
           {tabBtn(
             'sections',
             'Reusable sections',
@@ -210,9 +221,9 @@ export const SiteContentPage: React.FC = () => {
           {tabBtn('tags', 'Tags', <Tag size={13} />)}
           {tabBtn('redirects', 'Redirects', <CornerDownRight size={13} />)}
         </div>
-      </header>
+      </div>
 
-      <div className="flex-1 overflow-y-auto p-8 max-w-4xl space-y-4">
+      <div className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 max-w-4xl space-y-4">
         {isLoading && <p className="text-xs text-muted-foreground">Loading…</p>}
 
         {tab === 'sections' && !editing && (
@@ -223,19 +234,25 @@ export const SiteContentPage: React.FC = () => {
               every page automatically. Other sections can be placed anywhere
               with the &ldquo;Shared section&rdquo; block in the page builder.
             </p>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => openSection('new')}
-                className={`${CMS_THEME_CLASSES.buttons.primary} text-xs`}
-              >
-                <Plus size={13} /> New section
-              </button>
-            </div>
+            {sections.length > 0 && (
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => openSection('new')}
+                  className={`${CMS_THEME_CLASSES.buttons.primary} text-xs`}
+                >
+                  <Plus size={13} /> Create section
+                </button>
+              </div>
+            )}
             {sections.length === 0 && !isLoading && (
-              <p className="text-xs text-muted-foreground">
-                No shared sections yet.
-              </p>
+              <EmptyStateCard
+                icon={LayoutTemplate}
+                title="No shared sections yet"
+                description="Create a reusable header, footer, or banner section to share across pages on this website."
+                actionLabel="Create section"
+                onAction={() => openSection('new')}
+              />
             )}
             <ul className="space-y-2">
               {sections.map((s) => (
@@ -251,7 +268,7 @@ export const SiteContentPage: React.FC = () => {
                     <span className="text-sm font-semibold text-foreground">
                       {String(s.data?.title)}
                     </span>
-                    <span className="ml-2 text-[11px] text-muted-foreground">
+                    <span className="ml-2 text-xs text-muted-foreground">
                       {s.data?.role === 'header'
                         ? 'Header on every page'
                         : s.data?.role === 'footer'
@@ -322,7 +339,7 @@ export const SiteContentPage: React.FC = () => {
               availableMenus={siteMenus}
             />
 
-            <div className="flex gap-2 text-[11px]">
+            <div className="flex gap-2 text-xs">
               <button
                 type="button"
                 className="underline text-muted-foreground"
@@ -351,7 +368,7 @@ export const SiteContentPage: React.FC = () => {
                 value={secHtml}
                 onChange={(e) => setSecHtml(e.target.value)}
               />
-              <p className="text-[11px] text-muted-foreground mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 Use <code>data-cms-site=&quot;logo&quot;</code> for your logo
                 and <code>data-cms-menu=&quot;header-primary&quot;</code> for a
                 navigation menu.
@@ -427,11 +444,11 @@ export const SiteContentPage: React.FC = () => {
                 >
                   <span className="text-sm text-foreground">
                     {String(t.data?.title)}
-                    <span className="ml-2 text-[11px] text-muted-foreground font-mono">
+                    <span className="ml-2 text-xs text-muted-foreground font-mono">
                       {String(t.data?.slug)}
                     </span>
                   </span>
-                  <span className="flex items-center gap-3 text-[11px] text-muted-foreground">
+                  <span className="flex items-center gap-3 text-xs text-muted-foreground">
                     {tagUse[String(t.data?.slug)] ?? 0} post
                     {(tagUse[String(t.data?.slug)] ?? 0) === 1 ? '' : 's'}
                     <button
@@ -447,7 +464,11 @@ export const SiteContentPage: React.FC = () => {
               ))}
             </ul>
             {tags.length === 0 && !isLoading && (
-              <p className="text-xs text-muted-foreground">No tags yet.</p>
+              <EmptyStateCard
+                icon={Tag}
+                title="No tags yet"
+                description="Add a tag name above to categorize blog posts and shared content."
+              />
             )}
           </>
         )}
@@ -506,7 +527,11 @@ export const SiteContentPage: React.FC = () => {
               ))}
             </ul>
             {redirects.length === 0 && !isLoading && (
-              <p className="text-xs text-muted-foreground">No redirects yet.</p>
+              <EmptyStateCard
+                icon={CornerDownRight}
+                title="No redirects yet"
+                description="Enter an old path and a new destination above to keep old links working."
+              />
             )}
           </>
         )}

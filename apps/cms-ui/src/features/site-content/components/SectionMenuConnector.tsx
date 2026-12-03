@@ -118,7 +118,7 @@ export const SectionMenuConnector: React.FC<SectionMenuConnectorProps> = ({
             to={`/sites/${siteId}/menus`}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1 text-[11px] text-primary hover:underline"
+            className="flex items-center gap-1 text-xs text-primary hover:underline"
           >
             <span>Open Menu Builder</span>
             <ExternalLink size={11} />
@@ -133,7 +133,7 @@ export const SectionMenuConnector: React.FC<SectionMenuConnectorProps> = ({
               <span className="inline-block h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
               <span>Connected: {activeMenuObj?.name}</span>
             </div>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Dynamic links from <code>{currentMenuId}</code> will automatically
               hydrate inside this section.
             </p>
@@ -171,7 +171,7 @@ export const SectionMenuConnector: React.FC<SectionMenuConnectorProps> = ({
           </p>
 
           {hasStaticLinks && (
-            <div className="flex items-center justify-between p-2 rounded bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 text-[11px]">
+            <div className="flex items-center justify-between p-2 rounded bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 text-xs">
               <span>
                 Detected static <code>&lt;a&gt;</code> links. Connecting will
                 replace them with your live dynamic menu.
@@ -205,7 +205,7 @@ export const SectionMenuConnector: React.FC<SectionMenuConnectorProps> = ({
       )}
 
       {/* Quick Insert Helpers */}
-      <div className="flex flex-wrap items-center gap-1.5 pt-1 text-[11px] text-muted-foreground">
+      <div className="flex flex-wrap items-center gap-1.5 pt-1 text-xs text-muted-foreground">
         <span className="flex items-center gap-1 mr-1">
           <Sparkles size={11} className="text-amber-500" />
           <span>Quick Elements:</span>

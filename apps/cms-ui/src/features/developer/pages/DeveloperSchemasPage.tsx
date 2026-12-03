@@ -1,5 +1,8 @@
 import React, { useState, useMemo } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { SCREEN_NAMES } from '@/constants/screenNames.constants';
+import { useSiteInfo } from '@/features/render/useSiteInfo';
 import {
   Puzzle,
   Plus,
@@ -19,6 +22,7 @@ import type {
   DynamicFieldDefinition,
 } from '@/types/content.types';
 import { useCmsToast } from '@/hooks/useCmsToast';
+import { useEscapeKey } from '@/hooks/useEscapeKey';
 import { SchemaModelBuilderDrawer } from '../components/SchemaModelBuilderDrawer';
 import type {
   SchemaModelData,
@@ -27,6 +31,7 @@ import type {
 
 export const DeveloperSchemasPage: React.FC = () => {
   const { siteId = '' } = useParams<{ siteId: string }>();
+  const siteInfo = useSiteInfo(siteId);
   const toast = useCmsToast();
   const queryClient = useQueryClient();
 
@@ -35,6 +40,8 @@ export const DeveloperSchemasPage: React.FC = () => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [schemaToDelete, setSchemaToDelete] =
     useState<SchemaToDeleteItem | null>(null);
+
+  useEscapeKey(Boolean(schemaToDelete), () => setSchemaToDelete(null));
 
   // Fetch real pages under this site to discover active schemas
   const { data: rawPages, isLoading } = useQuery({
@@ -332,42 +339,32 @@ export const DeveloperSchemasPage: React.FC = () => {
 
   return (
     <div className="flex flex-col h-full bg-background text-foreground animate-in fade-in duration-200">
-      {/* Header */}
-      <header className="px-8 py-5 border-b border-border bg-card/60 flex items-center justify-between">
-        <div>
-          <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
-            <Link to="/" className="hover:text-foreground transition-colors">
-              Websites
-            </Link>
-            <span>/</span>
-            <span className="capitalize">{siteId}</span>
-            <span>/</span>
-            <span className="text-amber-700 dark:text-amber-400 font-medium flex items-center gap-1">
-              <Lock size={11} /> Developer Studio
-            </span>
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
-            <Puzzle className="h-6 w-6 text-amber-700 dark:text-amber-400" />
-            Schema Model Builder
-          </h1>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Build Single-Entry and Multi-Entry field definitions for content
-            sections in {siteId}.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={handleOpenCreate}
-          className={CMS_THEME_CLASSES.buttons.primary}
-        >
-          <Plus size={14} />
-          <span>Create New Schema</span>
-        </button>
-      </header>
+      <div className="px-4 sm:px-6 lg:px-8 pt-4 sm:pt-5 bg-card/60 shrink-0">
+        <PageHeader
+          icon={<Puzzle className="h-5 w-5 text-amber-700 dark:text-amber-400" />}
+          title={SCREEN_NAMES.SCHEMA_BUILDER}
+          description={`Build Single-Entry and Multi-Entry field definitions for content sections in ${siteInfo.name}.`}
+          breadcrumbs={[
+            { label: SCREEN_NAMES.SITES, to: '/' },
+            { label: siteInfo.name },
+            { label: 'Developer Studio' },
+            { label: SCREEN_NAMES.SCHEMA_BUILDER },
+          ]}
+          actions={
+            <button
+              type="button"
+              onClick={handleOpenCreate}
+              className={`${CMS_THEME_CLASSES.buttons.primary} shrink-0`}
+            >
+              <Plus size={14} />
+              <span>Create New Schema</span>
+            </button>
+          }
+        />
+      </div>
 
       {/* Role-Gate Developer Notice */}
-      <div className="px-8 py-2.5 bg-amber-500/10 border-b border-amber-500/20 text-xs text-amber-700 dark:text-amber-400 flex items-center gap-2 font-medium">
+      <div className="px-4 sm:px-6 lg:px-8 py-2.5 bg-amber-500/10 border-b border-amber-500/20 text-xs text-amber-700 dark:text-amber-400 flex items-center gap-2 font-medium shrink-0">
         <Lock size={13} className="shrink-0" />
         <span>
           Developer Workshop Mode: Changes made here update the content schemas
@@ -376,7 +373,7 @@ export const DeveloperSchemasPage: React.FC = () => {
       </div>
 
       {/* Schemas List Table */}
-      <div className="flex-1 overflow-y-auto p-8">
+      <div className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 2xl:max-w-[2200px] 2xl:mx-auto w-full">
         {isLoading ? (
           <div className="flex items-center justify-center py-20 text-muted-foreground">
             <Loader2 className="h-6 w-6 animate-spin mr-2" />
@@ -402,8 +399,8 @@ export const DeveloperSchemasPage: React.FC = () => {
             </button>
           </div>
         ) : (
-          <div className="rounded-xl border border-border bg-card shadow-xs overflow-hidden">
-            <table className="w-full text-left text-xs">
+          <div className="rounded-xl border border-border bg-card shadow-xs overflow-x-auto custom-scrollbar">
+            <table className="w-full text-left text-xs min-w-[680px]">
               <thead className="bg-muted/50 border-b border-border text-muted-foreground font-semibold">
                 <tr>
                   <th className="py-3 px-4">Schema Name</th>
@@ -424,17 +421,17 @@ export const DeveloperSchemasPage: React.FC = () => {
                         <Puzzle size={15} className="text-primary shrink-0" />
                         <span>{schema.name}</span>
                       </div>
-                      <span className="text-[10px] font-mono text-muted-foreground block mt-0.5">
+                      <span className="text-xs font-mono text-muted-foreground block mt-0.5">
                         {schema.slug}
                       </span>
                     </td>
                     <td className="py-3.5 px-4">
                       {schema.entryType === 'multi' ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium bg-indigo-500/10 text-indigo-500 border border-indigo-500/20">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium bg-indigo-500/10 text-indigo-500 border border-indigo-500/20">
                           Multi-Entry (Repeatable)
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
                           Single-Entry
                         </span>
                       )}

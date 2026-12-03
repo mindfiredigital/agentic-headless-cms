@@ -20,12 +20,12 @@ const SECTIONS: Array<{ name: string; path: string; heading: RegExp }> = [
   {
     name: 'Site posts',
     path: '/sites/acme/posts',
-    heading: /Publishing Studio/,
+    heading: /Posts/,
   },
   {
     name: 'Site pages',
     path: '/sites/acme/pages',
-    heading: /Pages & Site Hierarchy/,
+    heading: /Pages/,
   },
   {
     name: 'Site media',
@@ -46,7 +46,7 @@ const SECTIONS: Array<{ name: string; path: string; heading: RegExp }> = [
   {
     name: 'Developer schemas',
     path: '/sites/acme/developer/schemas',
-    heading: /Schema Model Builder/,
+    heading: /Schema Builder/,
   },
 ];
 

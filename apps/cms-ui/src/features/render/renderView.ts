@@ -117,7 +117,9 @@ export function renderView(
     base && ctx.canonical ? `${base}${ctx.canonical(path)}` : undefined,
   );
 
-  const pageThemeData = page.raw?.data?.theme as PageThemeSettings | undefined;
+  const pageThemeData = ctx.ignorePageThemeOverride
+    ? undefined
+    : (page.raw?.data?.theme as PageThemeSettings | undefined);
   const effectiveTokens = resolveEffectiveTheme(model.theme, pageThemeData);
   const themeCss = compileThemeToCss(effectiveTokens);
 
@@ -126,7 +128,7 @@ export function renderView(
     .join('\n');
   return {
     html: rendered.html,
-    css: `${themeCss}\n${layout.css}\n${sectionCss}`,
+    css: `${layout.css}\n${sectionCss}\n${themeCss}`,
     head,
     diagnostics: rendered.diagnostics,
     item,

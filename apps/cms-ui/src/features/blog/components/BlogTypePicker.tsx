@@ -1,7 +1,28 @@
 import React from 'react';
-import { Check } from 'lucide-react';
+import {
+  Check,
+  Wrench,
+  Newspaper,
+  Rocket,
+  BarChart3,
+  GraduationCap,
+  PenLine,
+  Mic,
+  FileText,
+  type LucideIcon,
+} from 'lucide-react';
 import { BLOG_TYPES } from '../constants/blogTypes';
 import type { BlogTypePickerProps } from '../types/blog.types';
+
+const BLOG_TYPE_ICONS: Record<string, LucideIcon> = {
+  engineering: Wrench,
+  news: Newspaper,
+  'product-updates': Rocket,
+  'case-studies': BarChart3,
+  tutorials: GraduationCap,
+  opinion: PenLine,
+  events: Mic,
+};
 
 export const BlogTypePicker: React.FC<BlogTypePickerProps> = ({
   selected,
@@ -25,6 +46,7 @@ export const BlogTypePicker: React.FC<BlogTypePickerProps> = ({
         const exists = existingIds.includes(t.id);
         const isSelected = selected.includes(t.id);
         const required = t.fields.filter((f) => f.isRequired).length;
+        const Icon = BLOG_TYPE_ICONS[t.id] ?? FileText;
         return (
           <button
             key={t.id}
@@ -40,8 +62,11 @@ export const BlogTypePicker: React.FC<BlogTypePickerProps> = ({
                   : 'border-border bg-card hover:border-primary/40'
             }`}
           >
-            <span className="text-xl leading-none mt-0.5" aria-hidden>
-              {t.emoji}
+            <span
+              className="mt-0.5 p-1.5 rounded-lg bg-muted text-muted-foreground shrink-0"
+              aria-hidden
+            >
+              <Icon size={16} />
             </span>
             <span className="min-w-0 flex-1">
               <span className="flex items-center justify-between gap-2">
@@ -49,8 +74,8 @@ export const BlogTypePicker: React.FC<BlogTypePickerProps> = ({
                   {t.name}
                 </span>
                 {(isSelected || exists) && (
-                  <span className="inline-flex items-center gap-1 text-[10px] font-medium text-primary">
-                    <Check size={11} />
+                  <span className="inline-flex items-center gap-1 text-xs font-medium text-primary">
+                    <Check size={12} />
                     {exists ? 'Added' : 'Selected'}
                   </span>
                 )}
@@ -58,7 +83,7 @@ export const BlogTypePicker: React.FC<BlogTypePickerProps> = ({
               <span className="block text-xs text-muted-foreground mt-0.5">
                 {t.description}
               </span>
-              <span className="block text-[11px] text-muted-foreground/80 mt-1">
+              <span className="block text-xs text-muted-foreground/80 mt-1">
                 {t.fields.length} fields · {required} required
               </span>
             </span>

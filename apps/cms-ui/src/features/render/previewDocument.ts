@@ -1,4 +1,7 @@
-import DOMPurify from 'dompurify';
+/** Sanitizes CSS for embedding inside a <style> tag without corrupting CSS combinators like '>'. */
+function sanitizeStyleCss(css: string): string {
+  return (css || '').replace(/<\/style/gi, '<\\/style');
+}
 
 /** Builds the sandboxed document shown in the preview frame. */
 export function buildPreviewDocument(
@@ -6,7 +9,7 @@ export function buildPreviewDocument(
   css: string,
   head = '',
 ): string {
-  const safeCss = DOMPurify.sanitize(css || '');
+  const safeCss = sanitizeStyleCss(css);
   return `<!DOCTYPE html>
 <html>
 <head>

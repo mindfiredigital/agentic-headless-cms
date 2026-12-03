@@ -75,7 +75,7 @@ describe('useSiteInfo', () => {
     list.mockResolvedValue([]);
     const { result } = renderHook(() => useSiteInfo('ghost'), { wrapper });
     await waitFor(() => expect(list).toHaveBeenCalled());
-    expect(result.current.name).toBe('ghost');
+    expect(result.current.name).toBe('Ghost');
   });
 
   it('does not fetch without a slug', () => {

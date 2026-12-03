@@ -1,5 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { SCREEN_NAMES } from '@/constants/screenNames.constants';
+import { useSiteInfo } from '@/features/render/useSiteInfo';
 import {
   Settings,
   Save,
@@ -31,6 +34,7 @@ export const SiteSettingsPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<SiteSettingsTab>('general');
 
   const config = useSiteConfig(siteId);
+  const siteInfo = useSiteInfo(siteId ?? '');
   const activeSite = config.site;
   const queryClient = useQueryClient();
   const roles = useAuthStore((st) => st.user?.roles);
@@ -158,14 +162,14 @@ export const SiteSettingsPage: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ['post-collections'] });
       toast.show({
         title: 'Settings saved',
-        message: 'Your website settings were updated.',
+        message: 'Website settings were updated.',
         type: 'success',
       });
     },
     onError: () => {
       toast.show({
         title: 'Could not save settings',
-        message: 'Please check your connection and try again.',
+        message: 'Check the connection and try again.',
         type: 'error',
       });
     },
@@ -215,45 +219,36 @@ export const SiteSettingsPage: React.FC = () => {
 
   return (
     <div className="flex flex-col h-full bg-background text-foreground animate-in fade-in duration-200">
-      {/* Header */}
-      <header className="px-8 py-5 border-b border-border bg-card/60 flex items-center justify-between">
-        <div>
-          <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
-            <Link to="/" className="hover:text-foreground transition-colors">
-              Websites
-            </Link>
-            <span>/</span>
-            <span className="capitalize">{siteId}</span>
-            <span>/</span>
-            <span className="text-foreground font-medium">Settings</span>
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
-            <Settings className="h-6 w-6 text-primary" />
-            Site Settings & Module Config
-          </h1>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Manage domain routing, identity, and content modules for this
-            website property.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={handleSave}
-          disabled={!isDirty || saveMutation.isPending}
-          className={`${CMS_THEME_CLASSES.buttons.primary} disabled:opacity-50`}
-        >
-          <Save size={14} />
-          <span>Save Changes</span>
-        </button>
-      </header>
+      <div className="px-4 sm:px-6 lg:px-8 pt-4 sm:pt-5 bg-card/60 shrink-0">
+        <PageHeader
+          icon={<Settings className="h-5 w-5 text-primary" />}
+          title={SCREEN_NAMES.SITE_SETTINGS}
+          description="Manage domain routing, identity, and content modules for this website property."
+          breadcrumbs={[
+            { label: SCREEN_NAMES.SITES, to: '/' },
+            { label: siteInfo.name },
+            { label: SCREEN_NAMES.SITE_SETTINGS },
+          ]}
+          actions={
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={!isDirty || saveMutation.isPending}
+              className={`${CMS_THEME_CLASSES.buttons.primary} disabled:opacity-50 shrink-0`}
+            >
+              <Save size={14} />
+              <span>Save Changes</span>
+            </button>
+          }
+        />
+      </div>
 
       {/* Tabs */}
-      <div className="px-8 border-b border-border bg-muted/30 flex gap-6 text-xs font-medium">
+      <div className="px-4 sm:px-6 lg:px-8 border-b border-border bg-muted/30 flex gap-4 sm:gap-6 text-xs font-medium overflow-x-auto custom-scrollbar shrink-0">
         <button
           type="button"
           onClick={() => setActiveTab('general')}
-          className={`py-3 border-b-2 transition-colors ${
+          className={`py-3 border-b-2 transition-colors whitespace-nowrap ${
             activeTab === 'general'
               ? 'border-primary text-foreground font-semibold'
               : 'border-transparent text-muted-foreground hover:text-foreground'
@@ -264,40 +259,40 @@ export const SiteSettingsPage: React.FC = () => {
         <button
           type="button"
           onClick={() => setActiveTab('domains')}
-          className={`py-3 border-b-2 transition-colors ${
+          className={`py-3 border-b-2 transition-colors whitespace-nowrap ${
             activeTab === 'domains'
               ? 'border-primary text-foreground font-semibold'
               : 'border-transparent text-muted-foreground hover:text-foreground'
           }`}
         >
-          Domains & SSL
+          Domains &amp; SSL
         </button>
         <button
           type="button"
           onClick={() => setActiveTab('seo')}
-          className={`py-3 border-b-2 transition-colors ${
+          className={`py-3 border-b-2 transition-colors whitespace-nowrap ${
             activeTab === 'seo'
               ? 'border-primary text-foreground font-semibold'
               : 'border-transparent text-muted-foreground hover:text-foreground'
           }`}
         >
-          SEO & Social Defaults
+          SEO &amp; Social Defaults
         </button>
         <button
           type="button"
           onClick={() => setActiveTab('modules')}
-          className={`py-3 border-b-2 transition-colors ${
+          className={`py-3 border-b-2 transition-colors whitespace-nowrap ${
             activeTab === 'modules'
               ? 'border-primary text-foreground font-semibold'
               : 'border-transparent text-muted-foreground hover:text-foreground'
           }`}
         >
-          Features & Modules
+          Features &amp; Modules
         </button>
       </div>
 
       {/* Content Form Body */}
-      <div className="flex-1 overflow-y-auto p-8 max-w-4xl space-y-8">
+      <div className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 max-w-4xl space-y-6 sm:space-y-8">
         {activeTab === 'general' && (
           <>
             {/* Section 1: Website Identity */}
@@ -328,7 +323,7 @@ export const SiteSettingsPage: React.FC = () => {
                   <h3 className="text-xs font-semibold text-foreground">
                     Logo
                   </h3>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     Shown by the Logo block in the page builder, and used as the
                     sharing image when a page has none.
                   </p>
@@ -402,7 +397,7 @@ export const SiteSettingsPage: React.FC = () => {
                     <p className="text-xs font-medium text-foreground">
                       favicon-32x32.png
                     </p>
-                    <p className="text-[11px] text-muted-foreground">
+                    <p className="text-xs text-muted-foreground">
                       PNG, ICO up to 512KB
                     </p>
                   </div>
@@ -436,7 +431,7 @@ export const SiteSettingsPage: React.FC = () => {
                     <h3 className="text-xs font-semibold text-foreground">
                       Delete Website Property
                     </h3>
-                    <p className="text-[11px] text-muted-foreground mt-0.5">
+                    <p className="text-xs text-muted-foreground mt-0.5">
                       Permanently remove &quot;{activeSite?.name}&quot; and all
                       linked pages, posts, media links, and submissions.
                     </p>
@@ -465,10 +460,10 @@ export const SiteSettingsPage: React.FC = () => {
                 <h3 className="text-xs font-semibold text-foreground">
                   Public website
                 </h3>
-                <p className="text-[11px] text-muted-foreground">
-                  Lets anyone open your published pages at{' '}
+                <p className="text-xs text-muted-foreground">
+                  Lets visitors open published pages at{' '}
                   <span className="font-mono">
-                    /live/{activeSite?.slug ?? 'your-site'}
+                    /live/{activeSite?.slug ?? 'site-slug'}
                   </span>{' '}
                   without logging in. Only published pages and posts are shown;
                   drafts and author details are never exposed. Save to apply.
@@ -498,10 +493,10 @@ export const SiteSettingsPage: React.FC = () => {
                 <h3 className="text-xs font-semibold text-foreground">
                   Accept form messages and comments
                 </h3>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   Lets visitors send contact forms and leave comments. They are
                   saved in the <strong>Inbox</strong>; comments only appear on
-                  your site after you approve them. Needs Public website to be
+                  the website after approval. Needs Public website to be
                   on.
                 </p>
               </div>
@@ -557,8 +552,8 @@ export const SiteSettingsPage: React.FC = () => {
               </div>
             </div>
             <div className="p-4 rounded-xl border border-border bg-card text-xs text-muted-foreground">
-              SSL certificates and DNS verification are managed by your hosting
-              provider. Contact your IT administrator to point a new domain at
+              SSL certificates and DNS verification are managed by the hosting
+              provider. Contact an IT administrator to point a new domain at
               this website.
             </div>
           </section>
@@ -589,7 +584,7 @@ export const SiteSettingsPage: React.FC = () => {
                   onChange={(e) => setSeoTitleTemplate(e.target.value)}
                   className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-card text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                 />
-                <p className="text-[11px] text-muted-foreground mt-1">
+                <p className="text-xs text-muted-foreground mt-1">
                   Use <code>%page%</code> for the page title and{' '}
                   <code>%site%</code> for the site name.
                 </p>
@@ -608,7 +603,7 @@ export const SiteSettingsPage: React.FC = () => {
                   onChange={(e) => setSeoDescription(e.target.value)}
                   className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-card text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                 />
-                <p className="text-[11px] text-muted-foreground mt-1">
+                <p className="text-xs text-muted-foreground mt-1">
                   {seoDescription.length}/160 characters recommended
                 </p>
               </div>
@@ -657,13 +652,13 @@ export const SiteSettingsPage: React.FC = () => {
                       <h3 className="text-xs font-semibold text-foreground">
                         Static Pages Engine
                       </h3>
-                      <p className="text-[11px] text-muted-foreground">
+                      <p className="text-xs text-muted-foreground">
                         Manages static site architecture, URLs, and section
                         templates.
                       </p>
                     </div>
                   </div>
-                  <span className="text-[10px] font-mono uppercase font-semibold text-muted-foreground bg-muted px-2 py-1 rounded">
+                  <span className="text-xs font-mono uppercase font-semibold text-muted-foreground bg-muted px-2 py-1 rounded">
                     Always Active
                   </span>
                 </div>
@@ -678,7 +673,7 @@ export const SiteSettingsPage: React.FC = () => {
                       <h3 className="text-xs font-semibold text-foreground">
                         Blog
                       </h3>
-                      <p className="text-[11px] text-muted-foreground">
+                      <p className="text-xs text-muted-foreground">
                         Enables the long-form storytelling canvas in the Posts
                         publishing studio.
                       </p>
@@ -686,6 +681,9 @@ export const SiteSettingsPage: React.FC = () => {
                   </div>
                   <button
                     type="button"
+                    role="switch"
+                    aria-checked={articlesEnabled}
+                    aria-label="Toggle Posts and Articles"
                     onClick={() => setArticlesEnabled(!articlesEnabled)}
                     className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-ring ${
                       articlesEnabled ? 'bg-primary' : 'bg-muted'
@@ -718,7 +716,7 @@ export const SiteSettingsPage: React.FC = () => {
                       <h3 className="text-xs font-semibold text-foreground">
                         Maintenance Mode
                       </h3>
-                      <p className="text-[11px] text-muted-foreground">
+                      <p className="text-xs text-muted-foreground">
                         Directs all public visitors to a &ldquo;Coming Soon /
                         Maintenance&rdquo; splash screen.
                       </p>
@@ -726,6 +724,9 @@ export const SiteSettingsPage: React.FC = () => {
                   </div>
                   <button
                     type="button"
+                    role="switch"
+                    aria-checked={maintenanceMode}
+                    aria-label="Toggle Maintenance Mode"
                     onClick={() => setMaintenanceMode(!maintenanceMode)}
                     className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-ring ${
                       maintenanceMode ? 'bg-amber-600' : 'bg-muted'
@@ -746,7 +747,7 @@ export const SiteSettingsPage: React.FC = () => {
       {pickingLogo && (
         <MediaAssetPickerModal
           isOpen
-          title="Choose your logo"
+          title="Choose logo"
           onClose={() => setPickingLogo(false)}
           onSelect={(asset) => {
             setLogoUrl(asset.url);

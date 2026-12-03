@@ -1,6 +1,6 @@
 import { isPageEntry } from '@/lib/entryKinds';
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import {
   Compass,
   Plus,
@@ -19,6 +19,9 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { findMenusEntry, menusApi, readMenus } from '../api/menus.api';
 import { CMS_THEME_CLASSES } from '@/tokens/colorTokens';
 import { useCmsToast } from '@/hooks/useCmsToast';
+import { useSiteInfo } from '@/features/render/useSiteInfo';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { SCREEN_NAMES } from '@/constants/screenNames.constants';
 import { postsApi, extractArrayPayload } from '../../posts/api/posts.api';
 import type { PageEntry } from '@/types/content.types';
 import type {
@@ -51,6 +54,7 @@ const normalizeDepths = (items: MenuItem[]): MenuItem[] =>
 
 export const NavigationMenusPage: React.FC = () => {
   const { siteId } = useParams<{ siteId: string }>();
+  const siteInfo = useSiteInfo(siteId ?? '');
   const toast = useCmsToast();
 
   const stored = useMemo(() => (siteId ? readStored(siteId) : null), [siteId]);
@@ -300,51 +304,40 @@ export const NavigationMenusPage: React.FC = () => {
 
   return (
     <div className="flex flex-col h-full bg-background text-foreground animate-in fade-in duration-200">
-      {/* Top Header */}
-      <header className="px-8 py-5 border-b border-border bg-card/60 flex items-center justify-between">
-        <div>
-          <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
-            <Link to="/" className="hover:text-foreground transition-colors">
-              Websites
-            </Link>
-            <span>/</span>
-            <span className="capitalize">{siteId}</span>
-            <span>/</span>
-            <span className="text-foreground font-medium">
-              Navigation Menus
-            </span>
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
-            <Compass className="h-6 w-6 text-primary" />
-            Navigation Menus
-          </h1>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Configure header, footer, and mobile navigation link hierarchies for
-            this site.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-3">
-          {isDirty && (
-            <span className="text-[11px] font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-full px-2.5 py-1">
-              Unsaved changes
-            </span>
-          )}
-          <button
-            type="button"
-            className={`${CMS_THEME_CLASSES.buttons.primary} disabled:opacity-50`}
-            disabled={!isDirty || isSaving}
-            onClick={handleSave}
-          >
-            <Save size={14} />
-            <span>Save Menu</span>
-          </button>
-        </div>
-      </header>
+      <div className="px-4 sm:px-6 lg:px-8 pt-4 sm:pt-5 bg-card/60 shrink-0">
+        <PageHeader
+          icon={<Compass className="h-5 w-5 text-primary" />}
+          title={SCREEN_NAMES.NAVIGATION_MENUS}
+          description="Configure header, footer, and mobile navigation link hierarchies for this site."
+          breadcrumbs={[
+            { label: SCREEN_NAMES.SITES, to: '/' },
+            { label: siteInfo.name },
+            { label: SCREEN_NAMES.NAVIGATION_MENUS },
+          ]}
+          actions={
+            <div className="flex items-center gap-3">
+              {isDirty && (
+                <span className="text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-full px-2.5 py-1">
+                  Unsaved changes
+                </span>
+              )}
+              <button
+                type="button"
+                className={`${CMS_THEME_CLASSES.buttons.primary} disabled:opacity-50`}
+                disabled={!isDirty || isSaving}
+                onClick={handleSave}
+              >
+                <Save size={14} />
+                <span>Save Menu</span>
+              </button>
+            </div>
+          }
+        />
+      </div>
 
       {/* Selector Bar */}
-      <div className="px-8 py-3 bg-muted/40 border-b border-border flex items-center justify-between text-xs gap-4 flex-wrap">
-        <div className="flex items-center gap-3">
+      <div className="px-4 sm:px-6 lg:px-8 py-3 bg-muted/40 border-b border-border flex items-center justify-between text-xs gap-3 flex-wrap">
+        <div className="flex items-center gap-3 flex-wrap">
           <label
             htmlFor="menu-select"
             className="font-medium text-muted-foreground"
@@ -408,9 +401,9 @@ export const NavigationMenusPage: React.FC = () => {
       </div>
 
       {/* Main Builder Grid */}
-      <div className="flex-1 overflow-hidden grid grid-cols-12">
+      <div className="flex-1 overflow-y-auto lg:overflow-hidden grid grid-cols-1 lg:grid-cols-12">
         {/* Left Column: Add Menu Items */}
-        <div className="col-span-12 md:col-span-4 border-r border-border p-6 overflow-y-auto space-y-6 bg-card/20">
+        <div className="col-span-1 lg:col-span-4 border-b lg:border-b-0 lg:border-r border-border p-4 sm:p-6 overflow-y-auto space-y-6 bg-card/20">
           <div>
             <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">
               Add Pages to Menu
@@ -444,7 +437,7 @@ export const NavigationMenusPage: React.FC = () => {
                     />
                     <span className="truncate">
                       {page.title}{' '}
-                      <span className="text-[10px] text-muted-foreground font-mono">
+                      <span className="text-xs text-muted-foreground font-mono">
                         ({page.path})
                       </span>
                     </span>
@@ -474,7 +467,7 @@ export const NavigationMenusPage: React.FC = () => {
               <div>
                 <label
                   htmlFor="custom-link-label"
-                  className="block text-[11px] font-medium text-muted-foreground mb-1"
+                  className="block text-xs font-medium text-muted-foreground mb-1"
                 >
                   Link Label
                 </label>
@@ -490,14 +483,14 @@ export const NavigationMenusPage: React.FC = () => {
               <div>
                 <label
                   htmlFor="custom-link-url"
-                  className="block text-[11px] font-medium text-muted-foreground mb-1"
+                  className="block text-xs font-medium text-muted-foreground mb-1"
                 >
                   URL / Target
                 </label>
                 <input
                   id="custom-link-url"
                   type="text"
-                  placeholder="https://app.acme.com"
+                  placeholder="https://example.com"
                   value={customUrl}
                   onChange={(e) => setCustomUrl(e.target.value)}
                   className="w-full text-xs px-2.5 py-1.5 rounded-md border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
@@ -516,7 +509,7 @@ export const NavigationMenusPage: React.FC = () => {
         </div>
 
         {/* Center / Right Canvas: Menu Structure */}
-        <div className="col-span-12 md:col-span-8 p-6 overflow-y-auto bg-muted/10">
+        <div className="col-span-1 lg:col-span-8 p-4 sm:p-6 overflow-y-auto bg-muted/10">
           <div className="max-w-2xl mx-auto">
             <div className="flex items-center justify-between mb-4">
               <div>
@@ -599,45 +592,45 @@ export const NavigationMenusPage: React.FC = () => {
                             <p className="text-xs font-semibold text-foreground truncate">
                               {item.label}
                             </p>
-                            <p className="text-[11px] text-muted-foreground font-mono truncate">
+                            <p className="text-xs text-muted-foreground font-mono truncate">
                               {item.path}
                             </p>
                           </div>
                         </div>
 
                         <div className="flex items-center gap-1 shrink-0">
-                          <span className="hidden sm:inline text-[10px] text-muted-foreground bg-muted px-2 py-0.5 rounded font-mono mr-1">
+                          <span className="hidden sm:inline text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded font-mono mr-1">
                             {item.isCustom ? 'Custom Link' : 'Page'}
                           </span>
                           <button
                             type="button"
                             onClick={() => handleMoveStep(item.id, -1)}
                             disabled={index === 0}
-                            className="p-1 rounded text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-30 transition-colors"
+                            className="p-2 min-w-[32px] min-h-[32px] inline-flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-30 transition-colors"
                             title="Move up"
                             aria-label={`Move ${item.label} up`}
                           >
-                            <ChevronUp size={14} />
+                            <ChevronUp size={15} />
                           </button>
                           <button
                             type="button"
                             onClick={() => handleMoveStep(item.id, 1)}
                             disabled={index === menuItems.length - 1}
-                            className="p-1 rounded text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-30 transition-colors"
+                            className="p-2 min-w-[32px] min-h-[32px] inline-flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-30 transition-colors"
                             title="Move down"
                             aria-label={`Move ${item.label} down`}
                           >
-                            <ChevronDown size={14} />
+                            <ChevronDown size={15} />
                           </button>
                           <button
                             type="button"
                             onClick={() => handleChangeDepth(item.id, -1)}
                             disabled={item.depth === 0}
-                            className="p-1 rounded text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-30 transition-colors"
+                            className="p-2 min-w-[32px] min-h-[32px] inline-flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-30 transition-colors"
                             title="Move out (un-nest)"
                             aria-label={`Un-nest ${item.label}`}
                           >
-                            <IndentDecrease size={14} />
+                            <IndentDecrease size={15} />
                           </button>
                           <button
                             type="button"
@@ -647,17 +640,17 @@ export const NavigationMenusPage: React.FC = () => {
                               item.depth >= MAX_DEPTH ||
                               item.depth > (menuItems[index - 1]?.depth ?? 0)
                             }
-                            className="p-1 rounded text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-30 transition-colors"
+                            className="p-2 min-w-[32px] min-h-[32px] inline-flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-30 transition-colors"
                             title="Nest under the link above"
                             aria-label={`Nest ${item.label} under the link above`}
                           >
-                            <IndentIncrease size={14} />
+                            <IndentIncrease size={15} />
                           </button>
                           <button
                             type="button"
                             onClick={() => toggleExpanded(item.id)}
                             aria-expanded={isExpanded}
-                            className="ml-1 text-[11px] font-medium text-muted-foreground hover:text-foreground px-2 py-1 rounded hover:bg-muted transition-colors flex items-center gap-1"
+                            className="ml-1 text-xs font-medium text-muted-foreground hover:text-foreground px-2 py-1 rounded hover:bg-muted transition-colors flex items-center gap-1"
                           >
                             Details
                             <ChevronDown
@@ -682,7 +675,7 @@ export const NavigationMenusPage: React.FC = () => {
                           <div>
                             <label
                               htmlFor={`label-${item.id}`}
-                              className="block text-[11px] font-medium text-muted-foreground mb-1"
+                              className="block text-xs font-medium text-muted-foreground mb-1"
                             >
                               Navigation Label
                             </label>
@@ -701,7 +694,7 @@ export const NavigationMenusPage: React.FC = () => {
                           <div>
                             <label
                               htmlFor={`path-${item.id}`}
-                              className="block text-[11px] font-medium text-muted-foreground mb-1"
+                              className="block text-xs font-medium text-muted-foreground mb-1"
                             >
                               {item.isCustom ? 'URL / Target' : 'Page path'}
                             </label>
@@ -718,7 +711,7 @@ export const NavigationMenusPage: React.FC = () => {
                               className="w-full text-xs font-mono px-2.5 py-1.5 rounded-md border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring read-only:opacity-60"
                             />
                             {!item.isCustom && (
-                              <p className="text-[10px] text-muted-foreground mt-1">
+                              <p className="text-xs text-muted-foreground mt-1">
                                 Change a page&apos;s URL from Pages &amp;
                                 Sitemap.
                               </p>

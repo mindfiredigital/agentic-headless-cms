@@ -1,4 +1,8 @@
-import type { ThemeConfig, BuiltinPresetId } from '../types/theme.types';
+import type {
+  ThemeConfig,
+  BuiltinPresetId,
+  ThemeColorFieldConfig,
+} from '../types/theme.types';
 
 export const THEME_PRESETS: Record<BuiltinPresetId | 'custom', ThemeConfig> = {
   minimal: {
@@ -288,5 +292,23 @@ export const THEME_PRESETS: Record<BuiltinPresetId | 'custom', ThemeConfig> = {
     },
   },
 };
+
+export const DEFAULT_CUSTOM_THEME_COLORS = {
+  primary: '#18181b',
+  accent: '#2563eb',
+  background: '#ffffff',
+  surface: '#f4f4f5',
+} as const;
+
+export const THEME_COLOR_FIELDS: ThemeColorFieldConfig[] = [
+  { key: 'primary', label: 'Primary', defaultValue: DEFAULT_CUSTOM_THEME_COLORS.primary },
+  { key: 'accent', label: 'Accent', defaultValue: DEFAULT_CUSTOM_THEME_COLORS.accent },
+  {
+    key: 'background',
+    label: 'Background',
+    defaultValue: DEFAULT_CUSTOM_THEME_COLORS.background,
+  },
+  { key: 'surface', label: 'Surface', defaultValue: DEFAULT_CUSTOM_THEME_COLORS.surface },
+];
 
 export const DEFAULT_THEME_CONFIG: ThemeConfig = THEME_PRESETS.minimal;

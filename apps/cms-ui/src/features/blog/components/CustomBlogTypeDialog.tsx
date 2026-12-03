@@ -78,7 +78,7 @@ export const CustomBlogTypeDialog: React.FC<CustomBlogTypeDialogProps> = ({
             <h2 className="text-sm font-bold text-foreground">
               Create a custom blog type
             </h2>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Posts of this type are connected to a ready-made blog page.
             </p>
           </div>
@@ -108,7 +108,7 @@ export const CustomBlogTypeDialog: React.FC<CustomBlogTypeDialogProps> = ({
               className="w-full text-sm px-3 py-2 rounded-lg border border-border bg-background focus:outline-none focus:ring-2 focus:ring-ring"
             />
             {idTaken && (
-              <p role="alert" className="text-[11px] text-destructive mt-1">
+              <p role="alert" className="text-xs text-destructive mt-1">
                 A blog type with this name already exists.
               </p>
             )}
@@ -134,11 +134,11 @@ export const CustomBlogTypeDialog: React.FC<CustomBlogTypeDialogProps> = ({
                     <span className="font-semibold text-foreground">
                       {opt.name}
                     </span>
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground font-medium">
+                    <span className="text-xs px-1.5 py-0.5 rounded bg-muted text-muted-foreground font-medium">
                       {opt.badge}
                     </span>
                   </div>
-                  <p className="text-[11px] text-muted-foreground line-clamp-2">
+                  <p className="text-xs text-muted-foreground line-clamp-2">
                     {opt.description}
                   </p>
                 </button>
@@ -192,7 +192,7 @@ export const CustomBlogTypeDialog: React.FC<CustomBlogTypeDialogProps> = ({
                 </li>
               ))}
             </ul>
-            <p className="text-[11px] text-muted-foreground mt-2">
+            <p className="text-xs text-muted-foreground mt-2">
               Keep Title, Summary, Cover image, Article, Author and Publish date
               so the blog page can show your posts without extra setup.
             </p>

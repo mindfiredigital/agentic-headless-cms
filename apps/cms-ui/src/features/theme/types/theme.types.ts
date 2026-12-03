@@ -76,3 +76,18 @@ export interface PageThemeSettings {
     customCss?: string;
   };
 }
+
+export type ThemeColorFieldKey = 'primary' | 'accent' | 'background' | 'surface';
+
+export interface ThemeColorFieldConfig {
+  key: ThemeColorFieldKey;
+  label: string;
+  defaultValue: string;
+}
+
+export interface PageThemeOverrideFieldProps {
+  value?: PageThemeSettings;
+  globalPresetName?: string;
+  customTemplates?: CustomThemeTemplate[];
+  onChange: (value: PageThemeSettings) => void;
+}

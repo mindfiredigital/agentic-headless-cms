@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { X, FileText, PenTool, ArrowRight } from 'lucide-react';
 import { CMS_THEME_CLASSES } from '@/tokens/colorTokens';
 import type { WhatToPostDispatcherModalProps } from '../types/posts.types';
+import { useEscapeKey } from '@/hooks/useEscapeKey';
 
 export type { WhatToPostDispatcherModalProps };
 
@@ -28,6 +29,8 @@ export const WhatToPostDispatcherModal: React.FC<
       setSelectedPageId(pages[0]!.id);
     }
   }, [pages, selectedPageId]);
+
+  useEscapeKey(isOpen, onClose);
 
   if (!isOpen) return null;
 
@@ -131,7 +134,7 @@ export const WhatToPostDispatcherModal: React.FC<
                 <div className="mt-3.5">
                   <label
                     htmlFor="target-page-select"
-                    className="block text-[11px] font-semibold text-muted-foreground mb-1 uppercase tracking-wider"
+                    className="block text-xs font-semibold text-muted-foreground mb-1 uppercase tracking-wider"
                   >
                     Target Page:
                   </label>

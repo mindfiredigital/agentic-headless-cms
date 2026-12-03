@@ -1,8 +1,9 @@
 import { NON_PAGE_KIND_PARAM, isPageEntry } from '@/lib/entryKinds';
 import React, { useState, useMemo, useEffect } from 'react';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { useCan } from '@/hooks/useCan';
+import { useEscapeKey } from '@/hooks/useEscapeKey';
 import {
   Files,
   Plus,
@@ -18,8 +19,12 @@ import {
   X,
   Check,
   AlertTriangle,
+  MoreHorizontal,
 } from 'lucide-react';
 import { CMS_THEME_CLASSES } from '@/tokens/colorTokens';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { SCREEN_NAMES } from '@/constants/screenNames.constants';
+import { formatDateShort, formatDateTimeTooltip } from '@/utils/dateFormat.util';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { postsApi, extractArrayPayload } from '../../posts/api/posts.api';
 import { collectionsApi } from '../../collections/api/collections.api';
@@ -56,6 +61,11 @@ export const PagesHierarchyPage: React.FC = () => {
   const [pageToDelete, setPageToDelete] = useState<PageToDeleteTarget | null>(
     null,
   );
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+
+  useEscapeKey(isCreateModalOpen, () => setIsCreateModalOpen(false));
+  useEscapeKey(Boolean(pageToConfigure), () => setPageToConfigure(null));
+  useEscapeKey(Boolean(pageToDelete), () => setPageToDelete(null));
 
   // Form states for Create Page Modal
   const [newPageTitle, setNewPageTitle] = useState('');
@@ -198,15 +208,8 @@ export const PagesHierarchyPage: React.FC = () => {
         (p.data as { updatedAt?: string; createdAt?: string } | undefined)
           ?.createdAt;
 
-      const lastUpdatedFormatted = lastUpdatedDate
-        ? new Date(lastUpdatedDate).toLocaleString('en-US', {
-            month: 'short',
-            day: 'numeric',
-            year: 'numeric',
-            hour: 'numeric',
-            minute: '2-digit',
-          })
-        : 'Recently';
+      const lastUpdatedFormatted = formatDateShort(lastUpdatedDate, 'Recently');
+      const lastUpdatedTooltip = formatDateTimeTooltip(lastUpdatedDate);
 
       return {
         id: p.id,
@@ -216,6 +219,7 @@ export const PagesHierarchyPage: React.FC = () => {
         sectionsDescription,
         status: p.status === 'published' ? 'published' : 'draft',
         lastUpdated: lastUpdatedFormatted,
+        lastUpdatedTooltip,
         rawUpdatedDate: lastUpdatedDate,
         level: cleanSlug.split('/').filter(Boolean).length > 1 ? 1 : 0,
         rawPage: p,
@@ -415,50 +419,47 @@ export const PagesHierarchyPage: React.FC = () => {
   return (
     <div className="flex flex-col h-full bg-background text-foreground animate-in fade-in duration-200">
       {/* Header */}
-      <header className="px-8 py-5 border-b border-border bg-card/60 flex items-center justify-between">
-        <div>
-          <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
-            <Link to="/" className="hover:text-foreground transition-colors">
-              Websites
-            </Link>
-            <span>/</span>
-            <span className="capitalize">{siteId}</span>
-            <span>/</span>
-            <span className="text-foreground font-medium">
-              Pages & Hierarchy
-            </span>
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
-            <Files className="h-6 w-6 text-primary" />
-            Pages & Site Hierarchy
-          </h1>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Manage page routes, sitemaps, and assigned visual templates for
-            &ldquo;{activeSite?.name || siteId}&rdquo;.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => {
-            setNewPageTitle('');
-            setNewPageSlug('');
-            setIsCreateModalOpen(true);
-          }}
-          className={CMS_THEME_CLASSES.buttons.primary}
-        >
-          <Plus size={14} />
-          <span>Add New Page</span>
-        </button>
-      </header>
+      <div className="px-4 sm:px-6 lg:px-8 pt-6 bg-card/60">
+        <PageHeader
+          icon={<Files size={20} />}
+          title={SCREEN_NAMES.PAGES}
+          description={`Manage page routes, sitemaps, and layouts for "${activeSite?.name || siteId}".`}
+          breadcrumbs={[
+            { label: SCREEN_NAMES.SITES, to: '/' },
+            {
+              label:
+                activeSite?.name ||
+                siteId
+                  .replace(/[-_]/g, ' ')
+                  .replace(/\b\w/g, (c) => c.toUpperCase()),
+              to: `/sites/${siteId}/pages`,
+            },
+            { label: SCREEN_NAMES.PAGES },
+          ]}
+          actions={
+            <button
+              type="button"
+              onClick={() => {
+                setNewPageTitle('');
+                setNewPageSlug('');
+                setIsCreateModalOpen(true);
+              }}
+              className={`${CMS_THEME_CLASSES.buttons.primary} shrink-0 whitespace-nowrap`}
+            >
+              <Plus size={14} />
+              <span>Add New Page</span>
+            </button>
+          }
+        />
+      </div>
 
       {/* Filter and Search Bar */}
-      <div className="px-8 py-3 bg-muted/30 border-b border-border flex items-center justify-between gap-4">
-        <div className="flex items-center gap-2 text-xs">
+      <div className="px-4 sm:px-6 lg:px-8 py-3 bg-muted/30 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-2 text-xs overflow-x-auto pb-1 sm:pb-0">
           <button
             type="button"
             onClick={() => setFilter('all')}
-            className={`px-3 py-1.5 rounded-lg transition-colors ${
+            className={`px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap ${
               filter === 'all'
                 ? 'bg-card text-foreground font-semibold shadow-xs border border-border'
                 : 'text-muted-foreground hover:text-foreground'
@@ -469,7 +470,7 @@ export const PagesHierarchyPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setFilter('published')}
-            className={`px-3 py-1.5 rounded-lg transition-colors ${
+            className={`px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap ${
               filter === 'published'
                 ? 'bg-card text-foreground font-semibold shadow-xs border border-border'
                 : 'text-muted-foreground hover:text-foreground'
@@ -480,7 +481,7 @@ export const PagesHierarchyPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setFilter('drafts')}
-            className={`px-3 py-1.5 rounded-lg transition-colors ${
+            className={`px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap ${
               filter === 'drafts'
                 ? 'bg-card text-foreground font-semibold shadow-xs border border-border'
                 : 'text-muted-foreground hover:text-foreground'
@@ -490,7 +491,7 @@ export const PagesHierarchyPage: React.FC = () => {
           </button>
         </div>
 
-        <div className="relative w-72">
+        <div className="relative w-full sm:w-72">
           <Search
             size={14}
             className="absolute left-3 top-2.5 text-muted-foreground"
@@ -506,7 +507,7 @@ export const PagesHierarchyPage: React.FC = () => {
       </div>
 
       {/* Table Body */}
-      <div className="flex-1 overflow-y-auto p-8">
+      <div className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 2xl:max-w-[2200px] 2xl:mx-auto w-full">
         {isLoading ? (
           <div className="flex items-center justify-center py-20 text-muted-foreground">
             <Loader2 className="h-6 w-6 animate-spin mr-2" />
@@ -533,16 +534,16 @@ export const PagesHierarchyPage: React.FC = () => {
             </button>
           </div>
         ) : (
-          <div className="rounded-xl border border-border bg-card shadow-xs overflow-hidden">
-            <table className="w-full text-left text-xs">
+          <div className="rounded-xl border border-border bg-card shadow-xs overflow-x-auto custom-scrollbar">
+            <table className="w-full min-w-[760px] text-left text-xs">
               <thead className="bg-muted/50 border-b border-border text-muted-foreground font-semibold">
                 <tr>
-                  <th className="py-3 px-4">Page Name</th>
-                  <th className="py-3 px-4">URL Path</th>
-                  <th className="py-3 px-4">Attached Sections (Schemas)</th>
-                  <th className="py-3 px-4">Last Updated</th>
-                  <th className="py-3 px-4">Status</th>
-                  <th className="py-3 px-4 text-right">Actions</th>
+                  <th className="py-3 px-4 whitespace-nowrap">Page Name</th>
+                  <th className="py-3 px-4 whitespace-nowrap">URL Path</th>
+                  <th className="py-3 px-4 whitespace-nowrap">Sections</th>
+                  <th className="py-3 px-4 whitespace-nowrap">Last Updated</th>
+                  <th className="py-3 px-4 whitespace-nowrap">Status</th>
+                  <th className="py-3 px-4 text-right whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -571,9 +572,9 @@ export const PagesHierarchyPage: React.FC = () => {
                       </div>
                     </td>
 
-                    <td className="py-3.5 px-4 font-mono text-[11px] text-muted-foreground">
+                    <td className="py-3.5 px-4 font-mono text-xs text-muted-foreground">
                       <span className="inline-flex items-center gap-1">
-                        <Globe size={11} className="text-muted-foreground/70" />
+                        <Globe size={12} className="text-muted-foreground/70" />
                         <span>{page.slug}</span>
                       </span>
                     </td>
@@ -583,13 +584,16 @@ export const PagesHierarchyPage: React.FC = () => {
                         {page.sectionsCount}{' '}
                         {page.sectionsCount === 1 ? 'Section' : 'Sections'}
                       </span>{' '}
-                      <span className="text-[11px] text-muted-foreground">
+                      <span className="text-xs text-muted-foreground">
                         ({page.sectionsDescription})
                       </span>
                     </td>
 
-                    <td className="py-3.5 px-4 text-muted-foreground">
-                      <div className="flex items-center gap-1.5 text-[11px]">
+                    <td
+                      className="py-3.5 px-4 text-muted-foreground whitespace-nowrap"
+                      title={page.lastUpdatedTooltip}
+                    >
+                      <div className="flex items-center gap-1.5 text-xs">
                         <Clock
                           size={12}
                           className="text-muted-foreground/70 shrink-0"
@@ -598,11 +602,11 @@ export const PagesHierarchyPage: React.FC = () => {
                       </div>
                     </td>
 
-                    <td className="py-3.5 px-4">
+                    <td className="py-3.5 px-4 whitespace-nowrap">
                       {page.status === 'published' ? (
                         <span className={CMS_THEME_CLASSES.badges.live}>
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                          Live
+                          Published
                         </span>
                       ) : (
                         <span className={CMS_THEME_CLASSES.badges.draft}>
@@ -612,72 +616,97 @@ export const PagesHierarchyPage: React.FC = () => {
                       )}
                     </td>
 
-                    <td className="py-3.5 px-4 text-right">
+                    <td className="py-3.5 px-4 text-right whitespace-nowrap">
                       <div
                         role="presentation"
-                        className="inline-flex items-center justify-end gap-1.5"
+                        className="inline-flex items-center justify-end gap-1.5 relative"
                         onClick={(e) => e.stopPropagation()}
                       >
-                        {/* Live preview (opens in a new tab) */}
-                        <a
-                          href={`/sites/${siteId}/preview${page.slug === '/' ? '' : page.slug}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className={CMS_THEME_CLASSES.buttons.secondary}
-                          title="Preview this page in a new tab"
-                        >
-                          <ExternalLink size={12} />
-                          <span>Preview</span>
-                        </a>
-
-                        {/* 1. GrapesJS Page Builder Button */}
-                        <button
-                          type="button"
-                          onClick={() =>
-                            navigate(`/sites/${siteId}/pages/${page.id}`)
-                          }
-                          className="px-2.5 py-1 text-xs font-semibold rounded-lg border border-indigo-500/20 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/20 flex items-center gap-1.5 transition-colors shadow-2xs"
-                          title="Open in GrapesJS Visual Page Builder"
-                        >
-                          <Layout size={12} className="shrink-0" />
-                          <span>Visual Builder</span>
-                        </button>
-
-                        {/* 2. Page Content Studio Editor Button */}
                         <button
                           type="button"
                           onClick={() =>
                             navigate(`/sites/${siteId}/posts/editor/${page.id}`)
                           }
-                          className={CMS_THEME_CLASSES.buttons.primary}
-                          title="Edit page sections, headlines, and content"
+                          className={`${CMS_THEME_CLASSES.buttons.primary} whitespace-nowrap`}
+                          title="Edit page content"
                         >
                           <Edit size={12} />
-                          <span>Edit Content</span>
+                          <span>Edit</span>
                         </button>
 
-                        {/* 3. Page Configuration Modal Button */}
-                        <button
-                          type="button"
-                          onClick={() => handleOpenConfig(page.rawPage)}
-                          className={CMS_THEME_CLASSES.buttons.secondary}
-                          title="Configure route, slug, status, and attached schemas"
-                        >
-                          <Settings size={12} />
-                          <span>Config</span>
-                        </button>
-
-                        {/* 4. Delete Page Button */}
                         <button
                           type="button"
                           onClick={() =>
-                            setPageToDelete({ id: page.id, title: page.title })
+                            setOpenMenuId((prev) =>
+                              prev === page.id ? null : page.id,
+                            )
                           }
-                          className="p-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
-                          title="Delete page"
+                          aria-expanded={openMenuId === page.id}
+                          aria-label={`More actions for ${page.title}`}
+                          title="More actions"
+                          className={`${CMS_THEME_CLASSES.buttons.secondary} p-2`}
                         >
-                          <Trash2 size={13} />
+                          <MoreHorizontal size={14} />
                         </button>
+
+                        {openMenuId === page.id && (
+                          <div
+                            role="menu"
+                            className="absolute right-0 top-full mt-1 z-30 w-44 rounded-xl border border-border bg-card shadow-xl py-1 text-left"
+                          >
+                            <button
+                              type="button"
+                              role="menuitem"
+                              onClick={() => {
+                                setOpenMenuId(null);
+                                navigate(`/sites/${siteId}/pages/${page.id}`);
+                              }}
+                              className="w-full px-3 py-2 text-xs text-foreground hover:bg-muted flex items-center gap-2"
+                            >
+                              <Layout size={13} className="text-indigo-400" />
+                              <span>Page builder</span>
+                            </button>
+                            <a
+                              role="menuitem"
+                              href={`/sites/${siteId}/preview${page.slug === '/' ? '' : page.slug}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={() => setOpenMenuId(null)}
+                              className="w-full px-3 py-2 text-xs text-foreground hover:bg-muted flex items-center gap-2"
+                            >
+                              <ExternalLink size={13} className="text-muted-foreground" />
+                              <span>Preview</span>
+                            </a>
+                            <button
+                              type="button"
+                              role="menuitem"
+                              onClick={() => {
+                                setOpenMenuId(null);
+                                handleOpenConfig(page.rawPage);
+                              }}
+                              className="w-full px-3 py-2 text-xs text-foreground hover:bg-muted flex items-center gap-2"
+                            >
+                              <Settings size={13} className="text-muted-foreground" />
+                              <span>Settings</span>
+                            </button>
+                            <div className="my-1 border-t border-border" />
+                            <button
+                              type="button"
+                              role="menuitem"
+                              onClick={() => {
+                                setOpenMenuId(null);
+                                setPageToDelete({
+                                  id: page.id,
+                                  title: page.title,
+                                });
+                              }}
+                              className="w-full px-3 py-2 text-xs text-destructive hover:bg-destructive/10 flex items-center gap-2"
+                            >
+                              <Trash2 size={13} />
+                              <span>Delete</span>
+                            </button>
+                          </div>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -731,6 +760,8 @@ export const PagesHierarchyPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setPageToConfigure(null)}
+                aria-label="Close page configuration"
+                title="Close"
                 className="p-1 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted"
               >
                 <X className="size-4" />
@@ -838,7 +869,7 @@ export const PagesHierarchyPage: React.FC = () => {
                 <div>
                   <label
                     htmlFor="config-seo-title"
-                    className="block text-[11px] text-muted-foreground mb-1"
+                    className="block text-xs text-muted-foreground mb-1"
                   >
                     Title shown in search results (optional)
                   </label>
@@ -852,7 +883,7 @@ export const PagesHierarchyPage: React.FC = () => {
                   />
                 </div>
                 <div className="flex items-center gap-3">
-                  <div className="h-12 w-20 rounded-md border border-border bg-background overflow-hidden flex items-center justify-center text-[10px] text-muted-foreground">
+                  <div className="h-12 w-20 rounded-md border border-border bg-background overflow-hidden flex items-center justify-center text-xs text-muted-foreground">
                     {seoImage ? (
                       <img
                         src={getMediaFileUrl(seoImage)}
@@ -874,7 +905,7 @@ export const PagesHierarchyPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setSeoImage('')}
-                      className="text-[11px] text-muted-foreground hover:text-foreground"
+                      className="text-xs text-muted-foreground hover:text-foreground"
                     >
                       Remove
                     </button>
@@ -889,13 +920,13 @@ export const PagesHierarchyPage: React.FC = () => {
                   Hide this page from search engines
                 </label>
                 <div className="rounded-lg bg-background border border-border p-3">
-                  <p className="text-[11px] text-muted-foreground mb-1">
+                  <p className="text-xs text-muted-foreground mb-1">
                     How it may look in search results
                   </p>
                   <p className="text-sm text-blue-700 truncate">
                     {seoTitle || configTitle || 'Page title'}
                   </p>
-                  <p className="text-[11px] text-emerald-700 truncate">
+                  <p className="text-xs text-emerald-700 truncate">
                     {configSlug ? `/${configSlug}` : '/'}
                   </p>
                   <p className="text-xs text-muted-foreground line-clamp-2">
@@ -949,6 +980,8 @@ export const PagesHierarchyPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsCreateModalOpen(false)}
+                aria-label="Close add page dialog"
+                title="Close"
                 className="p-1 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted"
               >
                 <X className="size-4" />
@@ -1035,7 +1068,7 @@ export const PagesHierarchyPage: React.FC = () => {
                     <span className="font-bold block text-foreground">
                       Blank Canvas
                     </span>
-                    <span className="text-[10px] text-muted-foreground block mt-0.5">
+                    <span className="text-xs text-muted-foreground block mt-0.5">
                       Empty visual template. Start from scratch.
                     </span>
                   </label>
@@ -1058,7 +1091,7 @@ export const PagesHierarchyPage: React.FC = () => {
                     <span className="font-bold block text-foreground">
                       Inherit from Page
                     </span>
-                    <span className="text-[10px] text-muted-foreground block mt-0.5">
+                    <span className="text-xs text-muted-foreground block mt-0.5">
                       Clone layout & design from another page.
                     </span>
                   </label>
@@ -1081,7 +1114,7 @@ export const PagesHierarchyPage: React.FC = () => {
                     <span className="font-bold block text-foreground">
                       Standard Page
                     </span>
-                    <span className="text-[10px] text-muted-foreground block mt-0.5">
+                    <span className="text-xs text-muted-foreground block mt-0.5">
                       Includes starter Hero banner section.
                     </span>
                   </label>

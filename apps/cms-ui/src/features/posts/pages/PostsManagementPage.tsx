@@ -13,27 +13,25 @@ import {
   Loader2,
 } from 'lucide-react';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
-import { useSiteConfig } from '@/hooks/useSiteConfig';
 import { useConfirm } from '@/hooks/useConfirm';
 import { useCmsToast } from '@/hooks/useCmsToast';
 import { DeletePageModal } from '@/components/modals/DeletePageModal';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { SCREEN_NAMES } from '@/constants/screenNames.constants';
+import { formatDateShort, formatDateTimeTooltip } from '@/utils/dateFormat.util';
 import { CMS_THEME_CLASSES } from '@/tokens/colorTokens';
 import type { PageEntry } from '@/types/content.types';
 import { postsApi, extractArrayPayload } from '../api/posts.api';
-import { WhatToPostDispatcherModal } from '../components/WhatToPostDispatcherModal';
 import { useBlogPages } from '@/features/blog/hooks/useBlogPages';
 import { blogApi, type BlogPost } from '@/features/blog/api/blog.api';
 import type { PostStatusFilter as StatusFilter } from '../types/posts.types';
 import { POSTS_PAGE_SIZE as PAGE_SIZE } from '../constants/posts.constants';
 
-const formatDate = (iso?: string) =>
-  iso ? new Date(iso).toLocaleDateString() : 'Recent';
-
 const StatusBadge: React.FC<{ live: boolean }> = ({ live }) =>
   live ? (
     <span className={CMS_THEME_CLASSES.badges.live}>
       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-      Live
+      Published
     </span>
   ) : (
     <span className={CMS_THEME_CLASSES.badges.draft}>
@@ -49,32 +47,37 @@ const Pager: React.FC<{
   onPrev: () => void;
   onNext: () => void;
   noun: string;
-}> = ({ total, page, totalPages, onPrev, onNext, noun }) => (
-  <div className="flex items-center justify-between gap-3 px-6 py-2.5 border-t border-border bg-muted/30 text-xs text-muted-foreground">
-    <span>
-      {total} {noun}
-      {total === 1 ? '' : 's'} · Page {page} of {totalPages}
-    </span>
-    <div className="flex items-center gap-1.5">
-      <button
-        type="button"
-        disabled={page <= 1}
-        onClick={onPrev}
-        className={`${CMS_THEME_CLASSES.buttons.secondary} disabled:opacity-40`}
-      >
-        Previous
-      </button>
-      <button
-        type="button"
-        disabled={page >= totalPages}
-        onClick={onNext}
-        className={`${CMS_THEME_CLASSES.buttons.secondary} disabled:opacity-40`}
-      >
-        Next
-      </button>
+}> = ({ total, page, totalPages, onPrev, onNext, noun }) => {
+  if (total <= 0) return null;
+  return (
+    <div className="flex items-center justify-between gap-3 px-6 py-2.5 border-t border-border bg-muted/30 text-xs text-muted-foreground">
+      <span>
+        {total} {noun}
+        {total === 1 ? '' : 's'} · Page {page} of {totalPages}
+      </span>
+      {totalPages > 1 && (
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            disabled={page <= 1}
+            onClick={onPrev}
+            className={`${CMS_THEME_CLASSES.buttons.secondary} disabled:opacity-40`}
+          >
+            Previous
+          </button>
+          <button
+            type="button"
+            disabled={page >= totalPages}
+            onClick={onNext}
+            className={`${CMS_THEME_CLASSES.buttons.secondary} disabled:opacity-40`}
+          >
+            Next
+          </button>
+        </div>
+      )}
     </div>
-  </div>
-);
+  );
+};
 
 export const PostsManagementPage: React.FC = () => {
   const queryClient = useQueryClient();
@@ -105,7 +108,6 @@ export const PostsManagementPage: React.FC = () => {
   }, [collections, siteId]);
   const currentSlug = activeCollection?.slug || siteId || '';
   const activeSiteName = activeCollection?.name || siteId || 'Current Website';
-  const siteConfig = useSiteConfig(currentSlug);
 
   const { blogPages, legacyCount } = useBlogPages(currentSlug);
   const migrateMutation = useMutation({
@@ -130,16 +132,17 @@ export const PostsManagementPage: React.FC = () => {
       }),
   });
 
-  // 'pages' or the pageId of a blog type
-  const [tab, setTab] = useState<string>('pages');
-  const activeBlog = blogPages.find((b) => b.pageId === tab) ?? null;
-  const effectiveTab = activeBlog ? tab : 'pages';
+  // Default to the first blog tab when available so Posts opens on blog posts, not Pages
+  const [tab, setTab] = useState<string>('');
+  const activeBlog =
+    blogPages.find((b) => b.pageId === tab) ??
+    (tab === 'pages' ? null : blogPages[0] ?? null);
+  const effectiveTab = activeBlog ? activeBlog.pageId : 'pages';
 
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebouncedValue(search, 350);
   const [pageNumber, setPageNumber] = useState(1);
-  const [isDispatcherOpen, setIsDispatcherOpen] = useState(false);
   const [pageToDelete, setPageToDelete] = useState<{
     id: string;
     title: string;
@@ -179,23 +182,11 @@ export const PostsManagementPage: React.FC = () => {
       ),
     [pagesQuery.data],
   );
-  const pagesTotal = pagesQuery.data?.total ?? 0;
+  const pagesTotal =
+    pageNumber === 1 && pageItems.length < PAGE_SIZE
+      ? pageItems.length
+      : (pagesQuery.data?.total ?? pageItems.length);
   const pagesTotalPages = Math.max(1, Math.ceil(pagesTotal / PAGE_SIZE));
-
-  // Page list for the dispatcher's "target page" dropdown (no blog pages)
-  const allPagesQuery = useQuery({
-    queryKey: ['collection-pages', currentSlug],
-    queryFn: () => postsApi.listPagesForCollection(currentSlug),
-    enabled: Boolean(currentSlug),
-    staleTime: 5 * 60 * 1000,
-  });
-  const selectablePages = useMemo(
-    () =>
-      extractArrayPayload<PageEntry>(allPagesQuery.data).filter(
-        (p) => p.data?.isBlogPage !== true && isPageEntry(p),
-      ),
-    [allPagesQuery.data],
-  );
 
   // ---- Blog posts: live inside the blog page, so filtering runs in the browser ----
   const filteredPosts = useMemo(() => {
@@ -289,35 +280,35 @@ export const PostsManagementPage: React.FC = () => {
 
   return (
     <div className="flex flex-col h-full bg-background text-foreground animate-in fade-in duration-200">
-      <header className="px-8 py-6 border-b border-border bg-card/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shrink-0">
-        <div>
-          <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
-            <span className="font-medium text-foreground">
-              {activeSiteName}
-            </span>
-            <span>/</span>
-            <span>Posts &amp; Publishing Studio</span>
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
-            <FileText className="h-6 w-6 text-primary" />
-            Posts / Publishing Studio
-          </h1>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Update page content and publish blog posts for this website.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => setIsDispatcherOpen(true)}
-          className={`${CMS_THEME_CLASSES.buttons.primary} text-sm py-2.5 px-4 shadow-sm`}
-        >
-          <Plus size={16} />
-          <span>Create New Post</span>
-        </button>
-      </header>
+      <div className="px-4 sm:px-6 lg:px-8 pt-6 shrink-0 bg-card/60">
+        <PageHeader
+          icon={<FileText size={20} />}
+          title={SCREEN_NAMES.POSTS}
+          description="Publish blog posts and manage article content for this website."
+          breadcrumbs={[
+            { label: SCREEN_NAMES.SITES, to: '/' },
+            { label: activeSiteName, to: `/sites/${currentSlug}/pages` },
+            { label: SCREEN_NAMES.POSTS },
+          ]}
+          actions={
+            activeBlog ? (
+              <button
+                type="button"
+                onClick={() =>
+                  navigate(`/sites/${currentSlug}/posts/blog/${activeBlog.pageId}/new`)
+                }
+                className={`${CMS_THEME_CLASSES.buttons.primary} text-sm py-2 sm:py-2.5 px-3.5 sm:px-4 shadow-sm shrink-0`}
+              >
+                <Plus size={16} />
+                <span>Create New Post</span>
+              </button>
+            ) : undefined
+          }
+        />
+      </div>
 
       {legacyCount > 0 && (
-        <div className="px-8 py-2.5 bg-amber-500/10 border-b border-border flex items-center justify-between gap-3 text-xs">
+        <div className="px-4 sm:px-6 lg:px-8 py-2.5 bg-amber-500/10 border-b border-border flex items-center justify-between gap-3 text-xs">
           <span>
             {legacyCount} post{legacyCount === 1 ? ' is' : 's are'} saved the
             older way. Update them so each post can be edited and published on
@@ -334,7 +325,7 @@ export const PostsManagementPage: React.FC = () => {
         </div>
       )}
 
-      <div className="px-8 py-3 bg-muted/30 border-b border-border flex items-center gap-2 overflow-x-auto shrink-0">
+      <div className="px-4 sm:px-6 lg:px-8 py-2.5 sm:py-3 bg-muted/30 border-b border-border flex items-center gap-2 overflow-x-auto shrink-0 custom-scrollbar">
         <button
           type="button"
           onClick={() => setTab('pages')}
@@ -354,8 +345,8 @@ export const PostsManagementPage: React.FC = () => {
         ))}
       </div>
 
-      <div className="px-8 py-3 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
-        <div className="relative w-full sm:w-96">
+      <div className="px-4 sm:px-6 lg:px-8 py-3 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
+        <div className="relative w-full sm:w-80 md:w-96">
           <Search
             size={14}
             className="absolute left-3 top-2.5 text-muted-foreground"
@@ -389,7 +380,7 @@ export const PostsManagementPage: React.FC = () => {
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-8">
+      <div className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 2xl:max-w-[2200px] 2xl:mx-auto w-full">
         {isLoading ? (
           <div className="flex items-center justify-center py-20 text-muted-foreground">
             <Loader2 className="h-6 w-6 animate-spin mr-2" />
@@ -424,8 +415,8 @@ export const PostsManagementPage: React.FC = () => {
             )}
           </div>
         ) : (
-          <div className="rounded-2xl border border-border bg-card shadow-xs overflow-hidden">
-            <table className="w-full text-left text-xs">
+          <div className="rounded-2xl border border-border bg-card shadow-xs overflow-x-auto custom-scrollbar">
+            <table className="w-full text-left text-xs min-w-[720px]">
               <thead className="bg-muted/50 border-b border-border text-muted-foreground font-semibold">
                 <tr>
                   <th className="py-3.5 px-6">
@@ -466,16 +457,19 @@ export const PostsManagementPage: React.FC = () => {
                           <td className="py-4 px-4 text-muted-foreground">
                             {String(post.author ?? '—')}
                           </td>
-                          <td className="py-4 px-4 font-mono text-[11px] text-foreground">
+                          <td className="py-4 px-4 font-mono text-xs text-foreground">
                             {activeBlog.pageSlug}#{post.slug}
                           </td>
-                          <td className="py-4 px-4 text-muted-foreground text-[11px]">
+                          <td
+                            className="py-4 px-4 text-muted-foreground text-xs whitespace-nowrap"
+                            title={formatDateTimeTooltip(post.updatedAt)}
+                          >
                             <span className="inline-flex items-center gap-1.5">
                               <Clock
                                 size={12}
                                 className="text-muted-foreground/60"
                               />
-                              {formatDate(post.updatedAt)}
+                              {formatDateShort(post.updatedAt, 'Recent')}
                             </span>
                           </td>
                           <td className="py-4 px-4">
@@ -517,7 +511,9 @@ export const PostsManagementPage: React.FC = () => {
                           : `/${p.slug}`
                         : '/';
                       const open = () =>
-                        navigate(`/sites/${currentSlug}/posts/editor/${p.id}`);
+                        navigate(`/sites/${currentSlug}/posts/editor/${p.id}`, {
+                          state: { from: 'posts' },
+                        });
                       return (
                         <tr
                           key={p.id}
@@ -532,30 +528,30 @@ export const PostsManagementPage: React.FC = () => {
                               <div>
                                 <p className="text-sm font-bold text-foreground group-hover:text-primary transition-colors">
                                   {slug === '/'
-                                    ? 'Homepage Content'
-                                    : `${title} Content`}
-                                </p>
-                                <p className="text-[11px] text-muted-foreground">
-                                  Form schema sections
+                                    ? 'Homepage'
+                                    : title}
                                 </p>
                               </div>
                             </div>
                           </td>
                           <td className="py-4 px-4">
-                            <span className="inline-flex px-2.5 py-1 rounded-md text-[11px] font-medium bg-muted text-foreground border border-border">
+                            <span className="inline-flex px-2.5 py-1 rounded-md text-xs font-medium bg-muted text-foreground border border-border">
                               Page sections
                             </span>
                           </td>
-                          <td className="py-4 px-4 font-mono text-[11px] text-foreground">
+                          <td className="py-4 px-4 font-mono text-xs text-foreground">
                             {slug === '/' ? '/ (Home)' : slug}
                           </td>
-                          <td className="py-4 px-4 text-muted-foreground text-[11px]">
+                          <td
+                            className="py-4 px-4 text-muted-foreground text-xs whitespace-nowrap"
+                            title={formatDateTimeTooltip(p.updatedAt || p.createdAt)}
+                          >
                             <span className="inline-flex items-center gap-1.5">
                               <Clock
                                 size={12}
                                 className="text-muted-foreground/60"
                               />
-                              {formatDate(p.updatedAt || p.createdAt)}
+                              {formatDateShort(p.updatedAt || p.createdAt, 'Recent')}
                             </span>
                           </td>
                           <td className="py-4 px-4">
@@ -570,9 +566,9 @@ export const PostsManagementPage: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={open}
-                                className={`${CMS_THEME_CLASSES.buttons.primary} text-xs py-1.5 px-3`}
+                                className={`${CMS_THEME_CLASSES.buttons.primary} text-xs py-1.5 px-3 whitespace-nowrap`}
                               >
-                                Edit content &amp; sections
+                                Edit
                               </button>
                               <button
                                 type="button"
@@ -604,32 +600,12 @@ export const PostsManagementPage: React.FC = () => {
         )}
       </div>
 
-      <WhatToPostDispatcherModal
-        isOpen={isDispatcherOpen}
-        onClose={() => setIsDispatcherOpen(false)}
-        siteName={activeSiteName}
-        pages={selectablePages}
-        blogs={blogPages.map((b) => ({
-          pageId: b.pageId,
-          name: b.name,
-          postLabel: b.postLabel,
-        }))}
-        blogEnabled={siteConfig.articlesEnabled}
-        settingsHref={`/sites/${currentSlug}/settings`}
-        onSelectBlog={(pageId) =>
-          navigate(`/sites/${currentSlug}/posts/blog/${pageId}/new`)
-        }
-        onSelectPageForm={(targetPageId) =>
-          navigate(`/sites/${currentSlug}/posts/editor/${targetPageId}`)
-        }
-      />
-
       <DeletePageModal
         page={pageToDelete}
         onClose={() => setPageToDelete(null)}
-        onConfirm={() => {
+        onConfirm={async () => {
           if (pageToDelete) {
-            deletePageMutation.mutate(pageToDelete.id);
+            await deletePageMutation.mutateAsync(pageToDelete.id);
             setPageToDelete(null);
           }
         }}

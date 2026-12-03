@@ -3,12 +3,16 @@ import { useParams, Link } from 'react-router-dom';
 import { Palette, Plus, Edit2, Lock, Loader2, Layout } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { CMS_THEME_CLASSES } from '@/tokens/colorTokens';
+import { PageHeader } from '@/components/ui/PageHeader';
 import { postsApi, extractArrayPayload } from '../../posts/api/posts.api';
+import { useSiteInfo } from '@/features/render/useSiteInfo';
+import { SCREEN_NAMES } from '@/constants/screenNames.constants';
 import type { PageEntry } from '@/types/content.types';
 import type { DeveloperTemplateItem } from '../types/developer.types';
 
 export const DeveloperTemplatesPage: React.FC = () => {
-  const { siteId } = useParams<{ siteId: string }>();
+  const { siteId = '' } = useParams<{ siteId: string }>();
+  const siteInfo = useSiteInfo(siteId);
 
   // Fetch real pages and layout templates for the CURRENT website
   const { data: rawPages, isLoading } = useQuery({
@@ -29,9 +33,9 @@ export const DeveloperTemplatesPage: React.FC = () => {
 
       return {
         id: p.id,
-        title: `${title} Layout Template`,
+        title: `${title} Layout Block`,
         slug: slug.replace(/^\//, ''),
-        description: `Visual layout template bound to page route /${slug.replace(/^\//, '')}`,
+        description: `Visual layout block bound to page route /${slug.replace(/^\//, '')}`,
         boundSchema:
           schemaNames.length > 0
             ? schemaNames.join(', ')
@@ -43,62 +47,53 @@ export const DeveloperTemplatesPage: React.FC = () => {
 
   return (
     <div className="flex flex-col h-full bg-background text-foreground animate-in fade-in duration-200">
-      <header className="px-8 py-5 border-b border-border bg-card/60 flex items-center justify-between">
-        <div>
-          <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
-            <Link to="/" className="hover:text-foreground transition-colors">
-              Websites
+      <div className="px-4 sm:px-6 lg:px-8 pt-4 sm:pt-5 bg-card/60 shrink-0">
+        <PageHeader
+          icon={<Palette className="h-5 w-5 text-amber-500" />}
+          title={SCREEN_NAMES.LAYOUT_BLOCKS}
+          description={`Visual HTML & CSS layout blocks scoped to ${siteInfo.name}.`}
+          breadcrumbs={[
+            { label: SCREEN_NAMES.SITES, to: '/' },
+            { label: siteInfo.name },
+            { label: 'Developer Studio' },
+            { label: SCREEN_NAMES.LAYOUT_BLOCKS },
+          ]}
+          actions={
+            <Link
+              to={`/sites/${siteId}/pages`}
+              className={CMS_THEME_CLASSES.buttons.primary}
+            >
+              <Plus size={14} />
+              <span>New Page Layout</span>
             </Link>
-            <span>/</span>
-            <span className="capitalize">{siteId}</span>
-            <span>/</span>
-            <span className="text-amber-500 font-medium flex items-center gap-1">
-              <Lock size={11} /> Developer Studio
-            </span>
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
-            <Palette className="h-6 w-6 text-amber-500" />
-            Page Layout Templates
-          </h1>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Visual HTML & CSS layout blocks and component templates scoped to{' '}
-            {siteId || 'this website'}.
-          </p>
-        </div>
-
-        <Link
-          to={`/sites/${siteId}/pages`}
-          className={CMS_THEME_CLASSES.buttons.primary}
-        >
-          <Plus size={14} />
-          <span>New Page Layout</span>
-        </Link>
-      </header>
+          }
+        />
+      </div>
 
       {/* Role-Gate Developer Notice */}
-      <div className="px-8 py-2.5 bg-amber-500/10 border-b border-amber-500/20 text-xs text-amber-500 flex items-center gap-2 font-medium">
+      <div className="px-4 sm:px-6 lg:px-8 py-2.5 bg-amber-500/10 border-b border-amber-500/20 text-xs text-amber-500 flex items-center gap-2 font-medium shrink-0">
         <Lock size={13} className="shrink-0" />
         <span>
-          Layout templates define visual rendering structures for your site
-          pages without locking content.
+          Layout blocks define visual rendering structures for site pages
+          without locking content.
         </span>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-8">
+      <div className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 2xl:max-w-[2200px] 2xl:mx-auto w-full">
         {isLoading ? (
           <div className="flex items-center justify-center py-20 text-muted-foreground">
             <Loader2 className="h-6 w-6 animate-spin mr-2" />
-            <span className="text-xs">Loading layout templates...</span>
+            <span className="text-xs">Loading layout blocks...</span>
           </div>
         ) : templates.length === 0 ? (
           <div className="text-center py-16 border border-dashed border-border rounded-xl bg-card">
             <Layout className="h-10 w-10 text-muted-foreground mx-auto mb-3 opacity-40" />
             <h3 className="text-sm font-semibold text-foreground">
-              No layout templates found
+              No layout blocks found
             </h3>
             <p className="text-xs text-muted-foreground mt-1 mb-4">
               Add pages to this website to configure their visual layout
-              templates.
+              blocks.
             </p>
             <Link
               to={`/sites/${siteId}/pages`}
@@ -117,10 +112,10 @@ export const DeveloperTemplatesPage: React.FC = () => {
               >
                 <div className="p-5 flex-1 space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium bg-amber-500/10 text-amber-500 border border-amber-500/20">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium bg-amber-500/10 text-amber-500 border border-amber-500/20">
                       Layout Block
                     </span>
-                    <span className="font-mono text-[10px] text-muted-foreground">
+                    <span className="font-mono text-xs text-muted-foreground">
                       /{tpl.slug}
                     </span>
                   </div>
@@ -134,7 +129,7 @@ export const DeveloperTemplatesPage: React.FC = () => {
                     </p>
                   </div>
 
-                  <div className="pt-2 border-t border-border/60 text-[11px] text-muted-foreground flex items-center justify-between">
+                  <div className="pt-2 border-t border-border/60 text-xs text-muted-foreground flex items-center justify-between">
                     <span>Bound Schema:</span>
                     <span className="font-semibold text-foreground truncate max-w-[160px]">
                       {tpl.boundSchema}
@@ -148,7 +143,7 @@ export const DeveloperTemplatesPage: React.FC = () => {
                     className={`${CMS_THEME_CLASSES.buttons.secondary} text-xs py-1 px-2.5`}
                   >
                     <Edit2 size={12} />
-                    <span>Open in Page Builder</span>
+                    <span>Open in Page builder</span>
                   </Link>
                 </div>
               </div>
