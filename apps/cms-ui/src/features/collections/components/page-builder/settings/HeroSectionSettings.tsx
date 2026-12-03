@@ -153,7 +153,7 @@ export default function HeroSectionSettings({
           <div>
             <label
               htmlFor={`${targetComponentId}-bg-color`}
-              style={{ ...labelStyle, fontSize: '0.7rem' }}
+              style={{ ...labelStyle, fontSize: '0.75rem' }}
             >
               Background
             </label>
@@ -178,7 +178,7 @@ export default function HeroSectionSettings({
           <div>
             <label
               htmlFor={`${targetComponentId}-title-color`}
-              style={{ ...labelStyle, fontSize: '0.7rem' }}
+              style={{ ...labelStyle, fontSize: '0.75rem' }}
             >
               Title
             </label>
@@ -199,7 +199,7 @@ export default function HeroSectionSettings({
           <div>
             <label
               htmlFor={`${targetComponentId}-subtitle-color`}
-              style={{ ...labelStyle, fontSize: '0.7rem' }}
+              style={{ ...labelStyle, fontSize: '0.75rem' }}
             >
               Subtitle
             </label>
@@ -220,7 +220,7 @@ export default function HeroSectionSettings({
           <div>
             <label
               htmlFor={`${targetComponentId}-btn-color`}
-              style={{ ...labelStyle, fontSize: '0.7rem' }}
+              style={{ ...labelStyle, fontSize: '0.75rem' }}
             >
               Button
             </label>

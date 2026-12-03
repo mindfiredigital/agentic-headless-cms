@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { formatDateShort } from '@/utils/dateFormat.util';
 import { Search, Boxes, Palette, Eye, Trash2, History } from 'lucide-react';
 import type { CollectionEntriesGridViewProps } from '../types/collections.types';
 import { normalizeCollaborator } from '../utils/collaborator.util';
@@ -92,7 +93,7 @@ export function CollectionEntriesGridView({
                         {title}
                       </button>
                       <span
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border flex-shrink-0 tracking-wide ${
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border flex-shrink-0 tracking-wide ${
                           p.status === 'published'
                             ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
                             : 'bg-amber-500/10 text-amber-400 border-amber-500/20'
@@ -121,7 +122,7 @@ export function CollectionEntriesGridView({
                     </span>
                     {pageSchemas.length > 0 ? (
                       <span
-                        className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-indigo-500/10 text-indigo-300 border border-indigo-500/20 text-[11px] font-mono"
+                        className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-indigo-500/10 text-indigo-300 border border-indigo-500/20 text-xs font-mono"
                         title={pageSchemas
                           .map((s) => s.name || s.slug)
                           .join(', ')}
@@ -131,7 +132,7 @@ export function CollectionEntriesGridView({
                         {pageSchemas.length === 1 ? 'Schema' : 'Schemas'}
                       </span>
                     ) : (
-                      <span className="text-[11px] text-zinc-500 font-mono">
+                      <span className="text-xs text-zinc-500 font-mono">
                         No Schemas
                       </span>
                     )}
@@ -139,17 +140,13 @@ export function CollectionEntriesGridView({
                   {p.createdAt && (
                     <div className="flex justify-between items-center text-[12px] text-muted-foreground">
                       <span className="font-medium">Created:</span>
-                      <span>{new Date(p.createdAt).toLocaleDateString()}</span>
+                      <span>{formatDateShort(p.createdAt)}</span>
                     </div>
                   )}
                   <div className="flex justify-between items-center text-[12px] text-muted-foreground">
                     <span className="font-medium">Last Updated:</span>
                     <div className="flex items-center gap-1">
-                      <span>
-                        {p.updatedAt
-                          ? new Date(p.updatedAt).toLocaleDateString()
-                          : 'N/A'}
-                      </span>
+                      <span>{formatDateShort(p.updatedAt)}</span>
                       {authorDisplayName && (
                         <>
                           <span className="opacity-50">•</span>

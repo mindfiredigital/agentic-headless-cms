@@ -53,7 +53,7 @@ export const SocialShareSettings: React.FC<{ targetComponentId: string }> = ({
           <div key={platform} className="space-y-1">
             <label
               htmlFor={`${targetComponentId}-platform-${platform}`}
-              className="text-[10px] text-muted-foreground uppercase tracking-wider"
+              className="text-xs text-muted-foreground uppercase tracking-wider"
             >
               {platform}
             </label>

@@ -38,31 +38,31 @@ export function PageEditorHeader({
   };
 
   const statusText = isSaving
-    ? 'Saving changes to cloud...'
+    ? 'Saving changes...'
     : isDirty
-      ? 'Unsaved changes on canvas'
-      : 'All changes saved to cloud';
+      ? 'Unsaved changes'
+      : 'All changes saved';
 
   return (
-    <div className="flex items-center justify-between px-6 py-3 border-b border-border bg-background">
-      <div className="flex items-center gap-4">
+    <div className="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-6 py-2.5 sm:py-3 border-b border-border bg-background">
+      <div className="flex items-center gap-2 sm:gap-4 min-w-0">
         <button
           type="button"
           onClick={onNavigateBack}
-          className="p-2 rounded-lg hover:bg-muted transition-colors focus:outline-none focus:ring-2 focus:ring-zinc-600"
+          className="p-2 rounded-lg hover:bg-muted transition-colors focus:outline-none focus:ring-2 focus:ring-zinc-600 shrink-0"
           title="Back to Pages"
           aria-label="Back to Pages"
         >
           <ArrowLeft className="h-4 w-4" />
         </button>
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-0.5 min-w-0">
           <input
             type="text"
             value={title}
             onChange={onTitleChange}
             placeholder="Page Title"
             aria-label="Page Title"
-            className="text-lg font-semibold bg-transparent border-none outline-none text-foreground placeholder:text-muted-foreground focus:ring-1 focus:ring-zinc-600 rounded px-1"
+            className="text-sm sm:text-lg font-semibold bg-transparent border-none outline-none text-foreground placeholder:text-muted-foreground focus:ring-1 focus:ring-zinc-600 rounded px-1 min-w-0 w-36 sm:w-auto"
           />
           <input
             type="text"
@@ -70,22 +70,22 @@ export function PageEditorHeader({
             onChange={onSlugChange}
             placeholder="/page-slug"
             aria-label="Page URL slug"
-            className="text-sm font-mono bg-transparent border-none outline-none text-muted-foreground placeholder:text-muted-foreground/50 focus:ring-1 focus:ring-zinc-600 rounded px-1"
+            className="text-xs sm:text-sm font-mono bg-transparent border-none outline-none text-muted-foreground placeholder:text-muted-foreground/50 focus:ring-1 focus:ring-zinc-600 rounded px-1 min-w-0 w-36 sm:w-auto"
           />
         </div>
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
         <button
           type="button"
           onClick={onOpenSchemaDrawer}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-300 font-medium hover:bg-indigo-500/20 transition-colors text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/50 cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border border-border bg-background text-foreground font-medium hover:bg-muted transition-colors text-xs focus:outline-none focus:ring-2 focus:ring-zinc-600 cursor-pointer"
           title="Manage custom schemas and content fields for this page"
           aria-label="Manage custom schemas"
         >
-          <Boxes className="h-3.5 w-3.5 text-indigo-400" />
-          <span>Schemas</span>
-          <span className="px-1.5 py-0.5 rounded bg-indigo-500/20 text-[10px] font-mono">
+          <Boxes className="h-3.5 w-3.5 text-muted-foreground" />
+          <span className="hidden sm:inline">Schemas</span>
+          <span className="px-1.5 py-0.5 rounded bg-muted text-xs font-mono">
             {availableSchemasCount}
           </span>
         </button>
@@ -94,19 +94,19 @@ export function PageEditorHeader({
           <button
             type="button"
             onClick={onOpenImportModal}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-background text-foreground font-medium hover:bg-muted transition-colors text-xs focus:outline-none focus:ring-2 focus:ring-zinc-600"
+            className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border border-border bg-background text-foreground font-medium hover:bg-muted transition-colors text-xs focus:outline-none focus:ring-2 focus:ring-zinc-600"
             title="Import dynamic JSON template"
             aria-label="Import JSON template"
           >
             <Upload className="h-3.5 w-3.5 text-indigo-400" />
-            Template
+            <span className="hidden md:inline">Template</span>
           </button>
         )}
 
         <button
           type="button"
           onClick={onOpenHistoryDrawer}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-background text-foreground font-medium hover:bg-muted transition-colors text-xs focus:outline-none focus:ring-2 focus:ring-zinc-600 cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border border-border bg-background text-foreground font-medium hover:bg-muted transition-colors text-xs focus:outline-none focus:ring-2 focus:ring-zinc-600 cursor-pointer"
           title="View version snapshots and rollback"
           aria-label="View version history"
         >
@@ -140,12 +140,12 @@ export function PageEditorHeader({
           }`}
           title={
             isSaving
-              ? 'Saving changes to cloud...'
+              ? 'Saving changes...'
               : isDirty
-                ? 'Unsaved changes on canvas'
+                ? 'Unsaved changes'
                 : lastAutoSavedAt
-                  ? `Saved to cloud (Draft auto-saved locally at ${new Date(lastAutoSavedAt).toLocaleTimeString()})`
-                  : 'All changes saved to cloud'
+                  ? `All changes saved (Draft auto-saved locally at ${new Date(lastAutoSavedAt).toLocaleTimeString()})`
+                  : 'All changes saved'
           }
         >
           <span className="sr-only">{statusText}</span>
@@ -163,7 +163,7 @@ export function PageEditorHeader({
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500" />
               </span>
-              <span>Unsaved edits</span>
+              <span>Unsaved changes</span>
             </>
           ) : (
             <>
@@ -171,12 +171,12 @@ export function PageEditorHeader({
                 className="h-3.5 w-3.5 text-emerald-400"
                 aria-hidden="true"
               />
-              <span>Saved to cloud</span>
+              <span>All changes saved</span>
             </>
           )}
 
           {lastAutoSavedAt && !isSaving && (
-            <span className="text-[10px] opacity-60 hidden md:inline pl-1 border-l border-current/20">
+            <span className="text-xs opacity-60 hidden md:inline pl-1 border-l border-current/20">
               {new Date(lastAutoSavedAt).toLocaleTimeString([], {
                 hour: '2-digit',
                 minute: '2-digit',
@@ -188,8 +188,8 @@ export function PageEditorHeader({
         <button
           type="button"
           onClick={onSave}
-          disabled={!title.trim() || isSaving}
-          aria-label={isSaving ? 'Saving changes to cloud' : 'Save changes'}
+          disabled={!isDirty || !title.trim() || isSaving}
+          aria-label={isSaving ? 'Saving changes' : 'Save changes'}
           className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-medium hover:bg-primary/90 transition-colors disabled:opacity-50 relative shadow-sm focus:outline-none focus:ring-2 focus:ring-primary"
         >
           <Save className="h-3.5 w-3.5" />

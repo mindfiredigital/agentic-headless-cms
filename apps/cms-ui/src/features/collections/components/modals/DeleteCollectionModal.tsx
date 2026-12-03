@@ -1,5 +1,6 @@
 import { AlertTriangle } from 'lucide-react';
 import type { DeleteCollectionModalProps } from '../../types/collections.types';
+import { useEscapeKey } from '@/hooks/useEscapeKey';
 
 export type { DeleteCollectionModalProps };
 
@@ -14,6 +15,7 @@ export function DeleteCollectionModal({
   isPending,
   isError,
 }: DeleteCollectionModalProps) {
+  useEscapeKey(Boolean(collection), onClose);
   if (!collection) return null;
 
   return (
@@ -35,7 +37,7 @@ export function DeleteCollectionModal({
                   <h2 className="text-lg font-bold text-foreground">
                     Delete Collection
                   </h2>
-                  <span className="text-[10px] text-destructive font-semibold uppercase tracking-wider">
+                  <span className="text-xs text-destructive font-semibold uppercase tracking-wider">
                     Destructive Action
                   </span>
                 </div>

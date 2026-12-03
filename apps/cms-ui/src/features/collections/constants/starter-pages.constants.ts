@@ -566,7 +566,7 @@ export const ECOMMERCE_STARTER_PAGES: StarterPageDefinition[] = [
           },
           {
             apiId: 'product_badge',
-            displayName: 'Amazon Choice Badge',
+            displayName: 'Featured Choice Badge',
             dataType: 'text',
           },
         ],

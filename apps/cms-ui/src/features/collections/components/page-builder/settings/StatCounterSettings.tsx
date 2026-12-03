@@ -95,7 +95,7 @@ export const StatCounterSettings: React.FC<{ targetComponentId: string }> = ({
                 <div>
                   <label
                     htmlFor={`${item.id}-prefix`}
-                    className="text-[10px] text-muted-foreground uppercase tracking-wider"
+                    className="text-xs text-muted-foreground uppercase tracking-wider"
                   >
                     Prefix
                   </label>
@@ -113,7 +113,7 @@ export const StatCounterSettings: React.FC<{ targetComponentId: string }> = ({
                 <div>
                   <label
                     htmlFor={`${item.id}-value`}
-                    className="text-[10px] text-muted-foreground uppercase tracking-wider"
+                    className="text-xs text-muted-foreground uppercase tracking-wider"
                   >
                     Value
                   </label>
@@ -131,7 +131,7 @@ export const StatCounterSettings: React.FC<{ targetComponentId: string }> = ({
                 <div>
                   <label
                     htmlFor={`${item.id}-suffix`}
-                    className="text-[10px] text-muted-foreground uppercase tracking-wider"
+                    className="text-xs text-muted-foreground uppercase tracking-wider"
                   >
                     Suffix
                   </label>
@@ -150,7 +150,7 @@ export const StatCounterSettings: React.FC<{ targetComponentId: string }> = ({
               <div>
                 <label
                   htmlFor={`${item.id}-label`}
-                  className="text-[10px] text-muted-foreground uppercase tracking-wider"
+                  className="text-xs text-muted-foreground uppercase tracking-wider"
                 >
                   Label
                 </label>

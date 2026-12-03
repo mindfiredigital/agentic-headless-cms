@@ -142,7 +142,7 @@ export const PricingSettings: React.FC<{ targetComponentId: string }> = ({
                 <div className="space-y-1">
                   <label
                     htmlFor={`${tier.id}-name`}
-                    className="text-[10px] text-muted-foreground uppercase tracking-wider"
+                    className="text-xs text-muted-foreground uppercase tracking-wider"
                   >
                     Name
                   </label>
@@ -157,7 +157,7 @@ export const PricingSettings: React.FC<{ targetComponentId: string }> = ({
                   />
                 </div>
                 <div className="space-y-1">
-                  <span className="text-[10px] text-muted-foreground uppercase tracking-wider block">
+                  <span className="text-xs text-muted-foreground uppercase tracking-wider block">
                     Highlight
                   </span>
                   <label className="flex items-center gap-2 px-2 py-1.5 text-xs border border-input rounded bg-background cursor-pointer">
@@ -175,7 +175,7 @@ export const PricingSettings: React.FC<{ targetComponentId: string }> = ({
                 <div className="space-y-1">
                   <label
                     htmlFor={`${tier.id}-price`}
-                    className="text-[10px] text-muted-foreground uppercase tracking-wider"
+                    className="text-xs text-muted-foreground uppercase tracking-wider"
                   >
                     Price
                   </label>
@@ -192,7 +192,7 @@ export const PricingSettings: React.FC<{ targetComponentId: string }> = ({
                 <div className="space-y-1">
                   <label
                     htmlFor={`${tier.id}-cycle`}
-                    className="text-[10px] text-muted-foreground uppercase tracking-wider"
+                    className="text-xs text-muted-foreground uppercase tracking-wider"
                   >
                     Cycle
                   </label>
@@ -220,7 +220,7 @@ export const PricingSettings: React.FC<{ targetComponentId: string }> = ({
 
               {/* Features List */}
               <div className="space-y-2 mt-2 bg-background p-2 rounded border border-border">
-                <span className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">
+                <span className="text-xs text-muted-foreground uppercase tracking-wider font-semibold">
                   Features
                 </span>
                 {tier.features.map((feature) => (

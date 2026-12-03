@@ -25,6 +25,10 @@ import {
   FolderTree,
   Maximize,
   Loader2,
+  PanelLeftClose,
+  PanelLeftOpen,
+  PanelRightClose,
+  PanelRightOpen,
 } from 'lucide-react';
 import { setupLayerIcons } from './components/LayerIconPlugin';
 import { setupBlockA11y } from './components/BlockA11yPlugin';
@@ -60,6 +64,12 @@ export const GrapesJSEditor = forwardRef<
 
   const [leftTab, setLeftTab] = useState<'blocks' | 'layers'>('blocks');
   const [rightTab, setRightTab] = useState<'styles' | 'traits'>('styles');
+  const [leftPanelOpen, setLeftPanelOpen] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 768 : true,
+  );
+  const [rightPanelOpen, setRightPanelOpen] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 768 : true,
+  );
   const [activeDevice, setActiveDevice] = useState('Desktop');
   const [outlineActive, setOutlineActive] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -499,10 +509,29 @@ export const GrapesJSEditor = forwardRef<
   return (
     <div
       ref={wrapperRef}
-      className="flex h-full w-full bg-[#18181b] text-zinc-300 font-sans overflow-hidden"
+      className="flex h-full w-full bg-[#18181b] text-zinc-300 font-sans overflow-hidden relative"
     >
-      {/* Left Sidebar */}
-      <div className="w-64 flex flex-col bg-[#1e1e24] border-r border-zinc-800 z-10 shadow-xl relative overflow-hidden">
+      {/* Mobile Drawer Backdrop */}
+      {(leftPanelOpen || rightPanelOpen) && (
+        <div
+          aria-hidden="true"
+          onClick={() => {
+            setLeftPanelOpen(false);
+            setRightPanelOpen(false);
+          }}
+          className="fixed inset-0 bg-black/60 z-30 md:hidden"
+        />
+      )}
+
+      {/* Left Sidebar (wider w-64 so block cards are never trimmed; slide-over drawer on phone) */}
+      <div
+        className={`flex flex-col bg-[#1e1e24] shadow-xl overflow-hidden transition-all duration-200 ${
+          leftPanelOpen
+            ? 'fixed md:relative inset-y-0 left-0 z-40 md:z-10 w-72 md:w-64 border-r border-zinc-800'
+            : 'w-0 border-r-0 opacity-0 pointer-events-none'
+        }`}
+        aria-hidden={!leftPanelOpen}
+      >
         {/* Bottom gradient accent glow */}
         <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-purple-500/5 to-transparent z-0" />
         <div
@@ -574,116 +603,164 @@ export const GrapesJSEditor = forwardRef<
         <div
           role="toolbar"
           aria-label="Canvas View and Editing Actions"
-          className="h-12 bg-[#1e1e24] border-b border-zinc-800 flex items-center justify-center gap-2 px-4 z-10 shadow-sm"
+          className="h-12 bg-[#1e1e24] border-b border-zinc-800 flex items-center justify-between gap-2 px-3 z-10 shadow-sm overflow-x-auto"
         >
-          <div
-            className="flex bg-zinc-900 rounded-md p-1 border border-zinc-800"
-            role="group"
-            aria-label="Device viewport switcher"
+          <button
+            type="button"
+            onClick={() => {
+              setLeftPanelOpen((prev) => {
+                const next = !prev;
+                if (next && typeof window !== 'undefined' && window.innerWidth < 768) {
+                  setRightPanelOpen(false);
+                }
+                return next;
+              });
+            }}
+            aria-expanded={leftPanelOpen}
+            aria-label={leftPanelOpen ? 'Collapse blocks panel' : 'Expand blocks panel'}
+            title={leftPanelOpen ? 'Collapse blocks panel' : 'Expand blocks panel'}
+            className="inline-flex items-center gap-1.5 px-2 py-1.5 text-xs font-medium text-zinc-300 hover:text-white hover:bg-zinc-800 rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500 shrink-0"
           >
+            {leftPanelOpen ? <PanelLeftClose size={15} /> : <PanelLeftOpen size={15} />}
+            <span className="inline md:hidden xl:inline">Blocks</span>
+          </button>
+
+          <div className="flex items-center gap-1.5">
+            <div
+              className="flex bg-zinc-900 rounded-md p-1 border border-zinc-800"
+              role="group"
+              aria-label="Device viewport switcher"
+            >
+              <button
+                type="button"
+                onClick={() => editorRef.current?.setDevice('Desktop')}
+                aria-pressed={activeDevice === 'Desktop'}
+                aria-label="Desktop viewport"
+                className={`p-1.5 rounded transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500 ${activeDevice === 'Desktop' ? 'text-white bg-zinc-700' : 'text-zinc-400 hover:text-white hover:bg-zinc-800'}`}
+                title="Desktop"
+              >
+                <Monitor size={16} />
+              </button>
+              <button
+                type="button"
+                onClick={() => editorRef.current?.setDevice('Mobile')}
+                aria-pressed={activeDevice === 'Mobile'}
+                aria-label="Mobile viewport"
+                className={`p-1.5 rounded transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500 ${activeDevice === 'Mobile' ? 'text-white bg-zinc-700' : 'text-zinc-400 hover:text-white hover:bg-zinc-800'}`}
+                title="Mobile"
+              >
+                <Smartphone size={16} />
+              </button>
+            </div>
+
+            <div className="w-px h-6 bg-zinc-800 mx-1" aria-hidden="true"></div>
+
             <button
               type="button"
-              onClick={() => editorRef.current?.setDevice('Desktop')}
-              aria-pressed={activeDevice === 'Desktop'}
-              aria-label="Desktop viewport"
-              className={`p-1.5 rounded transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500 ${activeDevice === 'Desktop' ? 'text-white bg-zinc-700' : 'text-zinc-400 hover:text-white hover:bg-zinc-800'}`}
-              title="Desktop"
+              onClick={() => editorRef.current?.runCommand('core:undo')}
+              className="inline-flex items-center gap-1 px-2 py-1.5 text-xs text-zinc-300 hover:text-white hover:bg-zinc-800 rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500"
+              title="Undo"
+              aria-label="Undo canvas change"
             >
-              <Monitor size={16} />
+              <Undo size={14} />
+              <span className="hidden 2xl:inline">Undo</span>
             </button>
             <button
               type="button"
-              onClick={() => editorRef.current?.setDevice('Mobile')}
-              aria-pressed={activeDevice === 'Mobile'}
-              aria-label="Mobile viewport"
-              className={`p-1.5 rounded transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500 ${activeDevice === 'Mobile' ? 'text-white bg-zinc-700' : 'text-zinc-400 hover:text-white hover:bg-zinc-800'}`}
-              title="Mobile"
+              onClick={() => editorRef.current?.runCommand('core:redo')}
+              className="inline-flex items-center gap-1 px-2 py-1.5 text-xs text-zinc-300 hover:text-white hover:bg-zinc-800 rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500"
+              title="Redo"
+              aria-label="Redo canvas change"
             >
-              <Smartphone size={16} />
+              <Redo size={14} />
+              <span className="hidden 2xl:inline">Redo</span>
+            </button>
+
+            <div className="w-px h-6 bg-zinc-800 mx-1" aria-hidden="true"></div>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (outlineActive)
+                  editorRef.current?.stopCommand('core:component-outline');
+                else editorRef.current?.runCommand('core:component-outline');
+              }}
+              aria-pressed={outlineActive}
+              className={`inline-flex items-center gap-1.5 px-2 py-1.5 text-xs rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500 ${outlineActive ? 'text-white bg-zinc-700' : 'text-zinc-300 hover:text-white hover:bg-zinc-800'}`}
+              title="Toggle component outlines"
+              aria-label="Toggle component outlines"
+            >
+              <div className="w-3.5 h-3.5 border border-current border-dashed rounded-sm"></div>
+              <span>Outline</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (!document.fullscreenElement) {
+                  wrapperRef.current
+                    ?.requestFullscreen()
+                    .catch((err) =>
+                      browserLogger.error('Fullscreen request failed:', err),
+                    );
+                } else {
+                  document.exitFullscreen();
+                }
+              }}
+              aria-pressed={isFullscreen}
+              className={`inline-flex items-center gap-1.5 px-2 py-1.5 text-xs rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500 ${isFullscreen ? 'text-white bg-zinc-700' : 'text-zinc-300 hover:text-white hover:bg-zinc-800'}`}
+              title={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+              aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+            >
+              <Maximize size={14} />
+              <span>Fullscreen</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => editorRef.current?.runCommand('export-template')}
+              className="inline-flex items-center gap-1.5 px-2 py-1.5 text-xs text-zinc-300 hover:text-white hover:bg-zinc-800 rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500"
+              title="View code"
+              aria-label="Export and view canvas template code"
+            >
+              <Code size={14} />
+              <span>Code</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (confirm('Are you sure you want to clear the canvas?')) {
+                  editorRef.current?.runCommand('core:canvas-clear');
+                }
+              }}
+              className="inline-flex items-center gap-1.5 px-2 py-1.5 text-xs text-zinc-300 hover:text-red-400 hover:bg-zinc-800 rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-red-500"
+              title="Clear canvas"
+              aria-label="Clear canvas contents"
+            >
+              <Trash2 size={14} />
+              <span>Clear</span>
             </button>
           </div>
 
-          <div className="w-px h-6 bg-zinc-800 mx-2" aria-hidden="true"></div>
-
-          <button
-            type="button"
-            onClick={() => editorRef.current?.runCommand('core:undo')}
-            className="p-2 text-zinc-400 hover:text-white hover:bg-zinc-800 rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500"
-            title="Undo"
-            aria-label="Undo canvas change"
-          >
-            <Undo size={16} />
-          </button>
-          <button
-            type="button"
-            onClick={() => editorRef.current?.runCommand('core:redo')}
-            className="p-2 text-zinc-400 hover:text-white hover:bg-zinc-800 rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500"
-            title="Redo"
-            aria-label="Redo canvas change"
-          >
-            <Redo size={16} />
-          </button>
-
-          <div className="w-px h-6 bg-zinc-800 mx-2" aria-hidden="true"></div>
-
           <button
             type="button"
             onClick={() => {
-              if (outlineActive)
-                editorRef.current?.stopCommand('core:component-outline');
-              else editorRef.current?.runCommand('core:component-outline');
+              setRightPanelOpen((prev) => {
+                const next = !prev;
+                if (next && typeof window !== 'undefined' && window.innerWidth < 768) {
+                  setLeftPanelOpen(false);
+                }
+                return next;
+              });
             }}
-            aria-pressed={outlineActive}
-            className={`p-2 rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500 ${outlineActive ? 'text-white bg-zinc-700' : 'text-zinc-400 hover:text-white hover:bg-zinc-800'}`}
-            title="Toggle Outline"
-            aria-label="Toggle component outlines"
+            aria-expanded={rightPanelOpen}
+            aria-label={rightPanelOpen ? 'Collapse styles panel' : 'Expand styles panel'}
+            title={rightPanelOpen ? 'Collapse styles panel' : 'Expand styles panel'}
+            className="inline-flex items-center gap-1.5 px-2 py-1.5 text-xs font-medium text-zinc-300 hover:text-white hover:bg-zinc-800 rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500 shrink-0"
           >
-            <div className="w-4 h-4 border border-current border-dashed rounded-sm"></div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              if (!document.fullscreenElement) {
-                wrapperRef.current
-                  ?.requestFullscreen()
-                  .catch((err) =>
-                    browserLogger.error('Fullscreen request failed:', err),
-                  );
-              } else {
-                document.exitFullscreen();
-              }
-            }}
-            aria-pressed={isFullscreen}
-            className={`p-2 rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500 ${isFullscreen ? 'text-white bg-zinc-700' : 'text-zinc-400 hover:text-white hover:bg-zinc-800'}`}
-            title="Fullscreen"
-            aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
-          >
-            <Maximize size={16} />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => editorRef.current?.runCommand('export-template')}
-            className="p-2 text-zinc-400 hover:text-white hover:bg-zinc-800 rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500"
-            title="View Code"
-            aria-label="Export and view canvas template code"
-          >
-            <Code size={16} />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              if (confirm('Are you sure you want to clear the canvas?')) {
-                editorRef.current?.runCommand('core:canvas-clear');
-              }
-            }}
-            className="p-2 text-zinc-400 hover:text-red-400 hover:bg-zinc-800 rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-red-500"
-            title="Clear Canvas"
-            aria-label="Clear canvas contents"
-          >
-            <Trash2 size={16} />
+            <span className="inline md:hidden xl:inline">Styles</span>
+            {rightPanelOpen ? <PanelRightClose size={15} /> : <PanelRightOpen size={15} />}
           </button>
         </div>
 
@@ -701,8 +778,15 @@ export const GrapesJSEditor = forwardRef<
         </div>
       </div>
 
-      {/* Right Sidebar */}
-      <div className="w-72 flex flex-col bg-[#1e1e24] border-l border-zinc-800 z-10 shadow-xl">
+      {/* Right Sidebar (slide-over drawer on phone) */}
+      <div
+        className={`flex flex-col bg-[#1e1e24] shadow-xl overflow-hidden transition-all duration-200 ${
+          rightPanelOpen
+            ? 'fixed md:relative inset-y-0 right-0 z-40 md:z-10 w-72 md:w-64 border-l border-zinc-800'
+            : 'w-0 border-l-0 opacity-0 pointer-events-none'
+        }`}
+        aria-hidden={!rightPanelOpen}
+      >
         <div
           role="tablist"
           aria-label="Properties and Styles"
@@ -770,7 +854,7 @@ export const GrapesJSEditor = forwardRef<
           setIsMediaPickerOpen(false);
           mediaPickerCallbackRef.current = null;
         }}
-        title="Visual Asset Manager - Insert into Canvas"
+        title="Media library - Insert into Canvas"
       />
     </div>
   );

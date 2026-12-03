@@ -195,7 +195,7 @@ const ContactForm = forwardRef<HTMLDivElement, ContactFormProps>(
                 <input
                   id={`${id}-company`}
                   type="text"
-                  placeholder="Acme Inc."
+                  placeholder="Company name"
                   style={inputStyle}
                   readOnly={isBuilder}
                 />
