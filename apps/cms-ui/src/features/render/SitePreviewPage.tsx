@@ -197,14 +197,14 @@ export const SitePreviewPage: React.FC = () => {
         return;
       }
       if (data.type !== 'CMS_PREVIEW_NAVIGATE') return;
-      if (data.action === 'view-post' && data.slug)
-        return go(`${pageBase(page)}/${data.slug}`);
       if (data.action === 'back-to-list') return go(page.slug);
       const href = data.href ?? '';
       if (/^(https?:)?\/\//.test(href)) {
         window.open(href, '_blank', 'noopener,noreferrer');
       } else if (href.startsWith('/')) {
         go(href.startsWith(base) ? href.slice(base.length) || '/' : href);
+      } else if (data.action === 'view-post' && data.slug) {
+        go(`${pageBase(page)}/${data.slug}`);
       }
     };
     window.addEventListener('message', onMessage);

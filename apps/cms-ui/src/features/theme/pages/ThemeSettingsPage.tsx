@@ -231,12 +231,6 @@ export const ThemeSettingsPage: React.FC = () => {
       }
 
       if (data.type === 'CMS_PREVIEW_NAVIGATE') {
-        if (data.action === 'view-post' && data.slug) {
-          const baseSlug = resolved?.page ? pageBase(resolved.page) : '';
-          go(`${baseSlug}/${data.slug}`);
-          return;
-        }
-
         if (data.action === 'back-to-list' && resolved?.page) {
           go(resolved.page.slug);
           return;
@@ -245,8 +239,11 @@ export const ThemeSettingsPage: React.FC = () => {
         const href = data.href ?? '';
         if (/^(https?:)?\/\//.test(href)) {
           window.open(href, '_blank', 'noopener,noreferrer');
-        } else if (href) {
+        } else if (href && !href.startsWith('#')) {
           go(href);
+        } else if (data.action === 'view-post' && data.slug) {
+          const baseSlug = resolved?.page ? pageBase(resolved.page) : '';
+          go(`${baseSlug}/${data.slug}`);
         }
       }
     };
