@@ -1,4 +1,5 @@
 import { env } from '@/config/env';
+import { formatDateShort } from '@/utils/dateFormat.util';
 
 export function formatBytes(bytes: number, decimals = 1): string {
   if (bytes === 0) return '0 B';
@@ -10,16 +11,7 @@ export function formatBytes(bytes: number, decimals = 1): string {
 }
 
 export function formatDate(dateString: string): string {
-  try {
-    const d = new Date(dateString);
-    return d.toLocaleDateString(undefined, {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    });
-  } catch {
-    return dateString;
-  }
+  return formatDateShort(dateString, dateString);
 }
 
 export function getFileExtension(filename: string): string {

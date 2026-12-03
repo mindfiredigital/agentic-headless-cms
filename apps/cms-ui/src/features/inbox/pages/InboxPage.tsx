@@ -1,13 +1,17 @@
 import React, { useMemo, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Check, Trash2, Mail, MessageSquare } from 'lucide-react';
+import { Check, Trash2, Mail, MessageSquare, Inbox, Settings } from 'lucide-react';
 import { CMS_THEME_CLASSES } from '@/tokens/colorTokens';
 import { useCmsToast } from '@/hooks/useCmsToast';
 import { useConfirm } from '@/hooks/useConfirm';
 import { useCan } from '@/hooks/useCan';
 import { collectionsApi } from '@/features/collections/api/collections.api';
 import { useBlogPages } from '@/features/blog/hooks/useBlogPages';
+import { useSiteInfo } from '@/features/render/useSiteInfo';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { EmptyStateCard } from '@/components/ui/EmptyStateCard';
+import { SCREEN_NAMES } from '@/constants/screenNames.constants';
 import type { PageEntry } from '@/types/content.types';
 import type { InboxTab as Tab } from '../types/inbox.types';
 import {
@@ -17,6 +21,8 @@ import {
 
 export const InboxPage: React.FC = () => {
   const { siteId = '' } = useParams<{ siteId: string }>();
+  const navigate = useNavigate();
+  const siteInfo = useSiteInfo(siteId);
   const { pages, isLoading } = useBlogPages(siteId);
   const [tab, setTab] = useState<Tab>('comments');
   const queryClient = useQueryClient();
@@ -89,7 +95,7 @@ export const InboxPage: React.FC = () => {
       {icon}
       {label}
       {n ? (
-        <span className="rounded-full bg-amber-500 text-white text-[10px] px-1.5">
+        <span className="rounded-full bg-amber-500 text-white text-xs px-1.5">
           {n}
         </span>
       ) : null}
@@ -100,25 +106,40 @@ export const InboxPage: React.FC = () => {
 
   return (
     <div className="flex flex-col h-full bg-background">
-      <header className="px-8 py-5 border-b border-border shrink-0">
-        <h1 className="text-lg font-bold text-foreground">Inbox</h1>
-        <p className="text-xs text-muted-foreground mt-0.5">
-          Messages from your contact forms and comments waiting for approval.
-          Visitors can only send these when &ldquo;Accept form messages and
-          comments&rdquo; is on in Site Settings.
-        </p>
-        <div className="flex gap-2 mt-4">
+      <div className="px-4 sm:px-6 lg:px-8 pt-6 shrink-0">
+        <PageHeader
+          icon={<Inbox size={20} />}
+          title={SCREEN_NAMES.INBOX}
+          description='Contact form messages and comments awaiting approval. Visitors can send these when "Accept form messages and comments" is enabled in Site Settings.'
+          breadcrumbs={[
+            { label: SCREEN_NAMES.SITES, to: '/' },
+            { label: siteInfo.name, to: `/sites/${siteId}/pages` },
+            { label: SCREEN_NAMES.INBOX },
+          ]}
+        />
+        <div className="flex gap-2 py-3 border-b border-border overflow-x-auto custom-scrollbar">
           {tabBtn('comments', 'Comments', <MessageSquare size={13} />, pending)}
           {tabBtn('messages', 'Messages', <Mail size={13} />)}
         </div>
-      </header>
+      </div>
 
-      <div className="flex-1 overflow-y-auto p-8 max-w-4xl space-y-3">
+      <div className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 max-w-4xl space-y-3">
         {isLoading && <p className="text-xs text-muted-foreground">Loading…</p>}
         {!isLoading && list.length === 0 && (
-          <p className="text-xs text-muted-foreground">
-            {tab === 'comments' ? 'No comments yet.' : 'No messages yet.'}
-          </p>
+          <EmptyStateCard
+            icon={tab === 'comments' ? MessageSquare : Mail}
+            title={
+              tab === 'comments' ? 'No comments yet' : 'No messages yet'
+            }
+            description={
+              tab === 'comments'
+                ? 'Visitor comments on blog posts will appear here for moderation.'
+                : 'Submissions from contact forms on this website will appear here.'
+            }
+            actionLabel="Open Site Settings"
+            onAction={() => navigate(`/sites/${siteId}/settings`)}
+            actionIcon={Settings}
+          />
         )}
         {list.map((e) => {
           const d = e.data as Record<string, unknown>;
@@ -134,7 +155,7 @@ export const InboxPage: React.FC = () => {
                   {tab === 'comments'
                     ? String(d.name)
                     : String(fields.name || fields.email || 'Visitor')}
-                  <span className="ml-2 text-[11px] font-normal text-muted-foreground">
+                  <span className="ml-2 text-xs font-normal text-muted-foreground">
                     {fmt(when(e))}
                   </span>
                 </p>
@@ -183,7 +204,7 @@ export const InboxPage: React.FC = () => {
                   <p className="text-sm text-foreground whitespace-pre-wrap">
                     {String(d.message)}
                   </p>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     On post:{' '}
                     <span className="font-mono">{String(d.postSlug)}</span>
                     {d.email ? ` · ${String(d.email)}` : ''}
@@ -191,7 +212,7 @@ export const InboxPage: React.FC = () => {
                 </>
               ) : (
                 <dl className="text-xs space-y-1">
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     Form: {String(d.form)}
                   </p>
                   {Object.entries(fields).map(([k, v]) => (

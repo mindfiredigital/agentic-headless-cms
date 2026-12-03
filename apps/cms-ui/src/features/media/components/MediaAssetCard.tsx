@@ -78,18 +78,18 @@ export const MediaAssetCard: React.FC<MediaAssetCardProps> = ({
         ) : category === 'video' ? (
           <div className="flex flex-col items-center gap-1.5 text-muted-foreground">
             <Film className="w-8 h-8 text-primary" />
-            <span className="text-[10px] font-mono uppercase">Video</span>
+            <span className="text-xs font-mono uppercase">Video</span>
           </div>
         ) : (
           <div className="flex flex-col items-center gap-1.5 text-muted-foreground">
             <FileText className="w-8 h-8 text-muted-foreground" />
-            <span className="text-[10px] font-mono uppercase">Document</span>
+            <span className="text-xs font-mono uppercase">Document</span>
           </div>
         )}
 
         {/* Format Badge */}
         <div className="absolute top-2 left-2 z-10">
-          <span className="px-2 py-0.5 text-[10px] font-bold font-mono tracking-wider rounded-md bg-background/90 text-foreground border border-border uppercase backdrop-blur-sm shadow-xs">
+          <span className="px-2 py-0.5 text-xs font-bold font-mono tracking-wider rounded-md bg-background/90 text-foreground border border-border uppercase backdrop-blur-sm shadow-xs">
             {ext}
           </span>
         </div>
@@ -189,7 +189,7 @@ export const MediaAssetCard: React.FC<MediaAssetCardProps> = ({
         >
           {asset.filename}
         </p>
-        <div className="flex items-center justify-between text-[11px] text-muted-foreground font-mono">
+        <div className="flex items-center justify-between text-xs text-muted-foreground font-mono">
           <span>{formatBytes(asset.sizeBytes)}</span>
           {asset.width && asset.height ? (
             <span>
@@ -204,14 +204,14 @@ export const MediaAssetCard: React.FC<MediaAssetCardProps> = ({
         <div className="pt-1 mt-0.5 border-t border-border/40 flex items-center justify-between">
           {usedInSites && usedInSites.length > 0 ? (
             <span
-              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 truncate max-w-full"
+              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 truncate max-w-full"
               title={`Used on: ${usedInSites.join(', ')}`}
             >
               <Tag className="size-2.5 shrink-0" />
               <span className="truncate">{usedInSites.join(', ')}</span>
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium text-muted-foreground bg-muted/60 border border-border/60">
+            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium text-muted-foreground bg-muted/60 border border-border/60">
               <Tag className="size-2.5 shrink-0" />
               <span>Unused</span>
             </span>

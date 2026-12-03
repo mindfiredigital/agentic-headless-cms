@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { formatDateShort } from '@/utils/dateFormat.util';
 import {
   useQuery,
   useMutation,
@@ -19,7 +20,6 @@ import {
   CardContent,
   Typography,
   DataTable,
-  Tabs,
 } from '@repo/shared-ui';
 import { accessApi } from '../api/access.api';
 import type {
@@ -185,13 +185,36 @@ export const MfaRequestsPage = ({
 
         <Card>
           <CardContent className="pt-6 space-y-4">
-            <Tabs
-              options={['Pending', 'History']}
-              selected={activeTab === 'pending' ? 0 : 1}
-              value={(idx: number) =>
-                setActiveTab(idx === 0 ? 'pending' : 'history')
-              }
-            />
+            <div
+              role="group"
+              aria-label="Request status filter"
+              className="inline-flex items-center gap-1 p-1 rounded-lg bg-muted/60 border border-border/50"
+            >
+              <button
+                type="button"
+                aria-pressed={activeTab === 'pending'}
+                onClick={() => setActiveTab('pending')}
+                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                  activeTab === 'pending'
+                    ? 'bg-background text-foreground shadow-xs font-semibold'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                Pending
+              </button>
+              <button
+                type="button"
+                aria-pressed={activeTab === 'history'}
+                onClick={() => setActiveTab('history')}
+                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                  activeTab === 'history'
+                    ? 'bg-background text-foreground shadow-xs font-semibold'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                History
+              </button>
+            </div>
 
             <div className="rounded-lg border border-border/60">
               {isLoading ? (
@@ -428,8 +451,5 @@ function StatusBadge({ status }: MfaStatusBadgeProps) {
 }
 
 function formatDate(value: string) {
-  return new Intl.DateTimeFormat('en-US', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(new Date(value));
+  return formatDateShort(value);
 }

@@ -66,6 +66,8 @@ export interface MediaFoldersSidebarProps {
   selectedFolderId?: string; // undefined = all, 'root' = uncategorized, or uuid
   onSelectFolder: (folderId: string | undefined) => void;
   className?: string;
+  isMobileOpen?: boolean;
+  onCloseMobile?: () => void;
 }
 
 export interface MediaGridProps {

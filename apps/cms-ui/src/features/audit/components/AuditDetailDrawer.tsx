@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useEscapeKey } from '@/hooks/useEscapeKey';
 import {
   X,
   Copy,
@@ -31,6 +32,8 @@ export const AuditDetailDrawer: React.FC<AuditDetailDrawerProps> = ({
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [diffViewMode, setDiffViewMode] =
     useState<DiffViewMode>('changes-only');
+
+  useEscapeKey(isOpen && Boolean(log), onClose);
 
   if (!isOpen || !log) return null;
 
@@ -231,7 +234,7 @@ export const AuditDetailDrawer: React.FC<AuditDetailDrawerProps> = ({
                           {d.path}
                         </span>
                         <span
-                          className={`text-[10px] uppercase font-bold px-1.5 py-0.5 rounded ${
+                          className={`text-xs uppercase font-bold px-1.5 py-0.5 rounded ${
                             d.changeType === 'added'
                               ? 'bg-emerald-950 text-emerald-400 border border-emerald-800'
                               : d.changeType === 'removed'
@@ -271,18 +274,18 @@ export const AuditDetailDrawer: React.FC<AuditDetailDrawerProps> = ({
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-3 font-mono text-xs">
-                    <span className="text-[11px] font-semibold text-rose-400 uppercase tracking-wider block pb-2 border-b border-zinc-800">
+                    <span className="text-xs font-semibold text-rose-400 uppercase tracking-wider block pb-2 border-b border-zinc-800">
                       Before State
                     </span>
-                    <pre className="text-zinc-300 mt-2 whitespace-pre-wrap overflow-x-auto text-[11px]">
+                    <pre className="text-zinc-300 mt-2 whitespace-pre-wrap overflow-x-auto text-xs">
                       {JSON.stringify(log.beforeState || {}, null, 2)}
                     </pre>
                   </div>
                   <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-3 font-mono text-xs">
-                    <span className="text-[11px] font-semibold text-emerald-400 uppercase tracking-wider block pb-2 border-b border-zinc-800">
+                    <span className="text-xs font-semibold text-emerald-400 uppercase tracking-wider block pb-2 border-b border-zinc-800">
                       After State
                     </span>
-                    <pre className="text-zinc-300 mt-2 whitespace-pre-wrap overflow-x-auto text-[11px]">
+                    <pre className="text-zinc-300 mt-2 whitespace-pre-wrap overflow-x-auto text-xs">
                       {JSON.stringify(log.afterState || {}, null, 2)}
                     </pre>
                   </div>
@@ -306,6 +309,8 @@ export const AuditDetailDrawer: React.FC<AuditDetailDrawerProps> = ({
                       <button
                         type="button"
                         onClick={() => copyText(log.id, 'tech_event_id')}
+                        aria-label="Copy Event UUID"
+                        title="Copy Event UUID"
                         className="text-muted-foreground hover:text-foreground"
                       >
                         {copiedKey === 'tech_event_id' ? (
@@ -326,6 +331,8 @@ export const AuditDetailDrawer: React.FC<AuditDetailDrawerProps> = ({
                         onClick={() =>
                           copyText(log.resourceId, 'tech_resource_id')
                         }
+                        aria-label="Copy Resource ID"
+                        title="Copy Resource ID"
                         className="text-muted-foreground hover:text-foreground"
                       >
                         {copiedKey === 'tech_resource_id' ? (
@@ -351,6 +358,8 @@ export const AuditDetailDrawer: React.FC<AuditDetailDrawerProps> = ({
                           onClick={() =>
                             copyText(log.actorUserId ?? '', 'tech_user_id')
                           }
+                          aria-label="Copy Actor User UUID"
+                          title="Copy Actor User UUID"
                           className="text-muted-foreground hover:text-foreground"
                         >
                           {copiedKey === 'tech_user_id' ? (
@@ -375,6 +384,8 @@ export const AuditDetailDrawer: React.FC<AuditDetailDrawerProps> = ({
                           onClick={() =>
                             copyText(log.actorAgentId ?? '', 'tech_agent_id')
                           }
+                          aria-label="Copy Agent UUID"
+                          title="Copy Agent UUID"
                           className="text-muted-foreground hover:text-foreground"
                         >
                           {copiedKey === 'tech_agent_id' ? (
@@ -422,7 +433,7 @@ export const AuditDetailDrawer: React.FC<AuditDetailDrawerProps> = ({
                   </div>
                 </div>
                 {userAgent && (
-                  <div className="pt-2 border-t border-border/40 text-[11px] text-muted-foreground break-all">
+                  <div className="pt-2 border-t border-border/40 text-xs text-muted-foreground break-all">
                     <span className="font-semibold text-foreground/80">
                       User Agent:
                     </span>{' '}
@@ -445,7 +456,7 @@ export const AuditDetailDrawer: React.FC<AuditDetailDrawerProps> = ({
                         'context_json',
                       )
                     }
-                    className="text-zinc-400 hover:text-zinc-100 flex items-center gap-1 text-[11px]"
+                    className="text-zinc-400 hover:text-zinc-100 flex items-center gap-1 text-xs"
                   >
                     {copiedKey === 'context_json' ? (
                       <Check className="size-3 text-emerald-400" />
@@ -455,7 +466,7 @@ export const AuditDetailDrawer: React.FC<AuditDetailDrawerProps> = ({
                     <span>Copy</span>
                   </button>
                 </div>
-                <pre className="text-zinc-300 mt-2 text-[11px] whitespace-pre-wrap overflow-x-auto">
+                <pre className="text-zinc-300 mt-2 text-xs whitespace-pre-wrap overflow-x-auto">
                   {JSON.stringify(log.context || {}, null, 2)}
                 </pre>
               </div>
@@ -490,7 +501,7 @@ export const AuditDetailDrawer: React.FC<AuditDetailDrawerProps> = ({
                 </button>
               </div>
               <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-4 font-mono text-xs text-zinc-300 overflow-x-auto">
-                <pre className="text-[11px] leading-relaxed whitespace-pre-wrap">
+                <pre className="text-xs leading-relaxed whitespace-pre-wrap">
                   {JSON.stringify(log, null, 2)}
                 </pre>
               </div>

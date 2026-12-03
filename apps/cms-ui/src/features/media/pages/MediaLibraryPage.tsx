@@ -9,6 +9,7 @@ import {
   Loader2,
   CheckSquare,
   AlertTriangle,
+  Folder,
 } from 'lucide-react';
 import {
   useInfiniteMedia,
@@ -24,6 +25,8 @@ import { MediaUploadZone } from '../components/MediaUploadZone';
 import { MediaAssetDetailModal } from '../components/MediaAssetDetailModal';
 import { useToast } from '@repo/shared-ui';
 import { CMS_THEME_CLASSES } from '@/tokens/colorTokens';
+import { SCREEN_NAMES } from '@/constants/screenNames.constants';
+import { useEscapeKey } from '@/hooks/useEscapeKey';
 
 export const MediaLibraryPage: React.FC = () => {
   const toast = useToast();
@@ -41,6 +44,9 @@ export const MediaLibraryPage: React.FC = () => {
   const [assetToDelete, setAssetToDelete] = useState<MediaAsset | null>(null);
   const [isBulkDeleting, setIsBulkDeleting] = useState(false);
   const [siteFilter, setSiteFilter] = useState<string>('all');
+  const [isMobileFoldersOpen, setIsMobileFoldersOpen] = useState(false);
+
+  useEscapeKey(Boolean(assetToDelete), () => setAssetToDelete(null));
 
   // Queries & Mutations
   const { data: foldersData, isLoading: isLoadingFolders } = useMediaFolders();
@@ -177,11 +183,9 @@ export const MediaLibraryPage: React.FC = () => {
     }
   };
 
-  const activeSitesLabel = siteCollections.map((s) => s.name).join(', ');
-
   return (
     <div className="flex h-full w-full overflow-hidden bg-background text-foreground font-sans animate-in fade-in duration-200">
-      {/* Groupify Folders Sidebar */}
+      {/* Folders Sidebar */}
       <MediaFoldersSidebar
         folders={folders}
         isLoading={isLoadingFolders}
@@ -190,29 +194,41 @@ export const MediaLibraryPage: React.FC = () => {
           setSelectedFolderId(id);
           setSelectedAssetIds(new Set());
         }}
+        isMobileOpen={isMobileFoldersOpen}
+        onCloseMobile={() => setIsMobileFoldersOpen(false)}
       />
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden bg-background">
         {/* Top Header - Blueprint Screen 9 */}
-        <header className="px-6 py-5 border-b border-border bg-card/40 backdrop-blur-sm flex flex-col gap-3">
-          <div className="flex items-center justify-between flex-wrap gap-4">
+        <header className="px-4 sm:px-6 py-4 sm:py-5 border-b border-border bg-card/40 backdrop-blur-sm flex flex-col gap-3">
+          <div className="flex items-center justify-between flex-wrap gap-3 sm:gap-4">
             <div>
               <div className="flex items-center gap-2.5">
-                <h1 className="text-2xl sm:text-3xl font-bold text-foreground tracking-tight flex items-center gap-2.5">
-                  Central Media Bank
-                  <span className="text-xs font-semibold text-muted-foreground font-mono px-2.5 py-0.5 rounded-full bg-muted border border-border">
-                    {totalCount} files
+                <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-foreground tracking-tight flex items-center gap-2">
+                  <span>{SCREEN_NAMES.MEDIA}</span>
+                  <span className="text-xs font-semibold text-muted-foreground font-mono px-2 sm:px-2.5 py-0.5 rounded-full bg-muted border border-border">
+                    {totalCount} {totalCount === 1 ? 'file' : 'files'}
                   </span>
                 </h1>
               </div>
-              <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-                Master asset repository shared across{' '}
-                {activeSitesLabel || 'all websites'}
+              <p className="text-xs sm:text-sm text-muted-foreground mt-0.5 sm:mt-1">
+                Shared asset library across all websites.
               </p>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
+              {/* Folders Drawer Trigger (Mobile/Tablet) */}
+              <button
+                type="button"
+                onClick={() => setIsMobileFoldersOpen(true)}
+                className="lg:hidden flex items-center gap-1.5 px-3 py-1.5 bg-muted/60 hover:bg-muted text-foreground text-xs font-medium rounded-xl border border-border transition-colors shadow-xs"
+                title="Browse Folders"
+              >
+                <Folder className="size-3.5 text-primary" />
+                <span className="truncate max-w-[100px] sm:max-w-none">{currentFolder.name}</span>
+              </button>
+
               {/* View Mode Toggle */}
               <div className="flex items-center bg-muted/60 p-1 rounded-xl border border-border/60">
                 <button
@@ -248,8 +264,11 @@ export const MediaLibraryPage: React.FC = () => {
                 className={CMS_THEME_CLASSES.buttons.primary}
               >
                 <Upload className="size-4" />
-                <span>
-                  {showUploadZone ? 'Hide Upload Zone' : 'Upload Media Files'}
+                <span className="hidden sm:inline">
+                  {showUploadZone ? 'Hide Upload Zone' : 'Upload media'}
+                </span>
+                <span className="sm:hidden">
+                  {showUploadZone ? 'Hide' : 'Upload'}
                 </span>
               </button>
             </div>
@@ -267,30 +286,10 @@ export const MediaLibraryPage: React.FC = () => {
               }`}
             >
               <span>All Media</span>
-              <span className="text-[10px] font-mono">
+              <span className="text-xs font-mono">
                 ({allAssets.length})
               </span>
             </button>
-
-            {siteCollections.map((site) => {
-              const count = usageStats.counts[site.name] || 0;
-              const isActive = siteFilter === site.name;
-              return (
-                <button
-                  key={site.id}
-                  type="button"
-                  onClick={() => setSiteFilter(site.name)}
-                  className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors shrink-0 flex items-center gap-1.5 ${
-                    isActive
-                      ? 'bg-foreground text-background font-semibold shadow-xs'
-                      : 'bg-muted/50 text-muted-foreground hover:text-foreground hover:bg-muted'
-                  }`}
-                >
-                  <span>Used in {site.name}</span>
-                  <span className="text-[10px] font-mono">({count})</span>
-                </button>
-              );
-            })}
 
             <button
               type="button"
@@ -302,21 +301,46 @@ export const MediaLibraryPage: React.FC = () => {
               }`}
             >
               <span>Unused</span>
-              <span className="text-[10px] font-mono">
+              <span className="text-xs font-mono">
                 ({usageStats.unused})
               </span>
             </button>
+
+            {siteCollections.length > 0 && (
+              <select
+                aria-label="Filter media by website"
+                value={
+                  siteFilter !== 'all' && siteFilter !== 'unused'
+                    ? siteFilter
+                    : ''
+                }
+                onChange={(e) =>
+                  setSiteFilter(e.target.value ? e.target.value : 'all')
+                }
+                className="px-2.5 py-1 rounded-lg text-xs font-medium bg-muted/50 text-foreground border border-border focus:outline-none focus:ring-1 focus:ring-ring shrink-0"
+              >
+                <option value="">Used in website...</option>
+                {siteCollections.map((site) => {
+                  const count = usageStats.counts[site.name] || 0;
+                  return (
+                    <option key={site.id} value={site.name}>
+                      {site.name} ({count})
+                    </option>
+                  );
+                })}
+              </select>
+            )}
           </div>
         </header>
 
         {/* Sub Toolbar: Search, Filters, Bulk Actions */}
-        <div className="px-6 py-3 border-b border-border bg-muted/20 flex items-center justify-between flex-wrap gap-3">
-          <div className="flex items-center gap-3 flex-1 min-w-[240px] max-w-sm">
+        <div className="px-4 sm:px-6 py-3 border-b border-border bg-muted/20 flex items-center justify-between flex-wrap gap-2.5 sm:gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-[200px] max-w-sm">
             <div className="relative w-full">
               <Search className="size-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
-                placeholder="Search assets by filename or tag..."
+                placeholder="Search assets..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-9 pr-8 py-1.5 bg-background border border-border rounded-xl text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
@@ -325,6 +349,8 @@ export const MediaLibraryPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
+                  aria-label="Clear search"
+                  title="Clear search"
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-0.5"
                 >
                   <X className="size-3.5" />
@@ -333,7 +359,7 @@ export const MediaLibraryPage: React.FC = () => {
             </div>
           </div>
 
-          <span className="text-xs text-muted-foreground hidden md:inline">
+          <span className="text-xs text-muted-foreground hidden lg:inline">
             Folder:{' '}
             <span className="font-semibold text-foreground">
               {currentFolder.name}
@@ -350,7 +376,7 @@ export const MediaLibraryPage: React.FC = () => {
                 title="Select or deselect all visible assets"
               >
                 <CheckSquare className="size-3.5 text-primary" />
-                <span>
+                <span className="hidden sm:inline">
                   {selectedAssetIds.size === filteredAssets.length
                     ? 'Deselect All'
                     : 'Select All'}
@@ -385,7 +411,7 @@ export const MediaLibraryPage: React.FC = () => {
 
         {/* Collapsible Upload Zone */}
         {showUploadZone && (
-          <div className="p-6 bg-muted/20 border-b border-border animate-in slide-in-from-top-3 duration-200">
+          <div className="p-4 sm:p-6 bg-muted/20 border-b border-border animate-in slide-in-from-top-3 duration-200">
             <div className="max-w-2xl mx-auto">
               <MediaUploadZone
                 currentFolderId={selectedFolderId}
@@ -397,7 +423,7 @@ export const MediaLibraryPage: React.FC = () => {
         )}
 
         {/* Assets Infinite Scrolling Grid Area */}
-        <div className="flex-1 overflow-y-auto p-6 bg-background custom-scrollbar flex flex-col">
+        <div className="flex-1 overflow-y-auto p-3 sm:p-5 lg:p-6 bg-background custom-scrollbar flex flex-col">
           <MediaGrid
             assets={filteredAssets}
             totalCount={filteredAssets.length}
@@ -439,7 +465,7 @@ export const MediaLibraryPage: React.FC = () => {
               <h3 className="text-base font-bold">
                 {getAssetSites(assetToDelete).length > 0
                   ? 'Active Usage Safety Warning'
-                  : 'Delete Visual Asset'}
+                  : 'Delete Media'}
               </h3>
             </div>
 
