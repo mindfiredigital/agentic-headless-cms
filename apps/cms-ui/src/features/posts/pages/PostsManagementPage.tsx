@@ -6,9 +6,6 @@ import {
   FileText,
   Plus,
   Search,
-  Clock,
-  Trash2,
-  PenTool,
   Filter,
   Loader2,
 } from 'lucide-react';
@@ -18,7 +15,6 @@ import { useCmsToast } from '@/hooks/useCmsToast';
 import { DeletePageModal } from '@/components/modals/DeletePageModal';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { SCREEN_NAMES } from '@/constants/screenNames.constants';
-import { formatDateShort, formatDateTimeTooltip } from '@/utils/dateFormat.util';
 import { CMS_THEME_CLASSES } from '@/tokens/colorTokens';
 import type { PageEntry } from '@/types/content.types';
 import { postsApi, extractArrayPayload } from '../api/posts.api';
@@ -26,19 +22,7 @@ import { useBlogPages } from '@/features/blog/hooks/useBlogPages';
 import { blogApi, type BlogPost } from '@/features/blog/api/blog.api';
 import type { PostStatusFilter as StatusFilter } from '../types/posts.types';
 import { POSTS_PAGE_SIZE as PAGE_SIZE } from '../constants/posts.constants';
-
-const StatusBadge: React.FC<{ live: boolean }> = ({ live }) =>
-  live ? (
-    <span className={CMS_THEME_CLASSES.badges.live}>
-      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-      Published
-    </span>
-  ) : (
-    <span className={CMS_THEME_CLASSES.badges.draft}>
-      <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-      Draft
-    </span>
-  );
+import { PostsTableSection } from '../components/PostsTableSection';
 
 const Pager: React.FC<{
   total: number;
@@ -415,188 +399,34 @@ export const PostsManagementPage: React.FC = () => {
             )}
           </div>
         ) : (
-          <div className="rounded-2xl border border-border bg-card shadow-xs overflow-x-auto custom-scrollbar">
-            <table className="w-full text-left text-xs min-w-[720px]">
-              <thead className="bg-muted/50 border-b border-border text-muted-foreground font-semibold">
-                <tr>
-                  <th className="py-3.5 px-6">
-                    {activeBlog ? 'POST' : 'PAGE'}
-                  </th>
-                  <th className="py-3.5 px-4">
-                    {activeBlog ? 'AUTHOR' : 'TYPE'}
-                  </th>
-                  <th className="py-3.5 px-4">URL</th>
-                  <th className="py-3.5 px-4">LAST UPDATED</th>
-                  <th className="py-3.5 px-4">STATUS</th>
-                  <th className="py-3.5 px-6 text-right">ACTION</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {activeBlog
-                  ? visiblePosts.map((post) => {
-                      const open = () =>
-                        navigate(
-                          `/sites/${currentSlug}/posts/blog/${activeBlog.pageId}/${post.id}`,
-                        );
-                      return (
-                        <tr
-                          key={post.id}
-                          onClick={open}
-                          className="hover:bg-muted/30 transition-colors group cursor-pointer"
-                        >
-                          <td className="py-4 px-6">
-                            <div className="flex items-center gap-3">
-                              <div className="p-2 rounded-xl border shrink-0 bg-indigo-500/10 text-indigo-500 border-indigo-500/20">
-                                <PenTool size={18} />
-                              </div>
-                              <p className="text-sm font-bold text-foreground group-hover:text-primary transition-colors">
-                                {post.title}
-                              </p>
-                            </div>
-                          </td>
-                          <td className="py-4 px-4 text-muted-foreground">
-                            {String(post.author ?? '—')}
-                          </td>
-                          <td className="py-4 px-4 font-mono text-xs text-foreground">
-                            {activeBlog.pageSlug}#{post.slug}
-                          </td>
-                          <td
-                            className="py-4 px-4 text-muted-foreground text-xs whitespace-nowrap"
-                            title={formatDateTimeTooltip(post.updatedAt)}
-                          >
-                            <span className="inline-flex items-center gap-1.5">
-                              <Clock
-                                size={12}
-                                className="text-muted-foreground/60"
-                              />
-                              {formatDateShort(post.updatedAt, 'Recent')}
-                            </span>
-                          </td>
-                          <td className="py-4 px-4">
-                            <StatusBadge live={post.status === 'published'} />
-                          </td>
-                          <td className="py-4 px-6 text-right">
-                            <div
-                              role="presentation"
-                              className="inline-flex items-center gap-2"
-                              onClick={(e) => e.stopPropagation()}
-                            >
-                              <button
-                                type="button"
-                                onClick={open}
-                                className={`${CMS_THEME_CLASSES.buttons.primary} text-xs py-1.5 px-3`}
-                              >
-                                Edit post
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => handleDeletePost(post)}
-                                className="p-1.5 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg transition-colors"
-                                title="Delete post"
-                                aria-label={`Delete ${post.title}`}
-                              >
-                                <Trash2 size={14} />
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })
-                  : pageItems.map((p) => {
-                      const title =
-                        p.title || (p.data?.title as string) || 'Untitled Page';
-                      const slug = p.slug
-                        ? p.slug.startsWith('/')
-                          ? p.slug
-                          : `/${p.slug}`
-                        : '/';
-                      const open = () =>
-                        navigate(`/sites/${currentSlug}/posts/editor/${p.id}`, {
-                          state: { from: 'posts' },
-                        });
-                      return (
-                        <tr
-                          key={p.id}
-                          onClick={open}
-                          className="hover:bg-muted/30 transition-colors group cursor-pointer"
-                        >
-                          <td className="py-4 px-6">
-                            <div className="flex items-center gap-3">
-                              <div className="p-2 rounded-xl border shrink-0 bg-emerald-500/10 text-emerald-500 border-emerald-500/20">
-                                <FileText size={18} />
-                              </div>
-                              <div>
-                                <p className="text-sm font-bold text-foreground group-hover:text-primary transition-colors">
-                                  {slug === '/'
-                                    ? 'Homepage'
-                                    : title}
-                                </p>
-                              </div>
-                            </div>
-                          </td>
-                          <td className="py-4 px-4">
-                            <span className="inline-flex px-2.5 py-1 rounded-md text-xs font-medium bg-muted text-foreground border border-border">
-                              Page sections
-                            </span>
-                          </td>
-                          <td className="py-4 px-4 font-mono text-xs text-foreground">
-                            {slug === '/' ? '/ (Home)' : slug}
-                          </td>
-                          <td
-                            className="py-4 px-4 text-muted-foreground text-xs whitespace-nowrap"
-                            title={formatDateTimeTooltip(p.updatedAt || p.createdAt)}
-                          >
-                            <span className="inline-flex items-center gap-1.5">
-                              <Clock
-                                size={12}
-                                className="text-muted-foreground/60"
-                              />
-                              {formatDateShort(p.updatedAt || p.createdAt, 'Recent')}
-                            </span>
-                          </td>
-                          <td className="py-4 px-4">
-                            <StatusBadge live={p.status === 'published'} />
-                          </td>
-                          <td className="py-4 px-6 text-right">
-                            <div
-                              role="presentation"
-                              className="inline-flex items-center gap-2"
-                              onClick={(e) => e.stopPropagation()}
-                            >
-                              <button
-                                type="button"
-                                onClick={open}
-                                className={`${CMS_THEME_CLASSES.buttons.primary} text-xs py-1.5 px-3 whitespace-nowrap`}
-                              >
-                                Edit
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setPageToDelete({ id: p.id, title })
-                                }
-                                className="p-1.5 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg transition-colors"
-                                title="Delete page"
-                                aria-label={`Delete ${title}`}
-                              >
-                                <Trash2 size={14} />
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })}
-              </tbody>
-            </table>
-            <Pager
-              noun={noun}
-              page={pageNumber}
-              total={activeBlog ? filteredPosts.length : pagesTotal}
-              totalPages={activeBlog ? postsTotalPages : pagesTotalPages}
-              onPrev={() => setPageNumber((n) => Math.max(1, n - 1))}
-              onNext={() => setPageNumber((n) => n + 1)}
-            />
-          </div>
+          <PostsTableSection
+            activeBlog={activeBlog}
+            visiblePosts={visiblePosts}
+            pageItems={pageItems}
+            onOpenPost={(postId) => {
+              if (!activeBlog) return;
+              navigate(
+                `/sites/${currentSlug}/posts/blog/${activeBlog.pageId}/${postId}`,
+              );
+            }}
+            onDeletePost={handleDeletePost}
+            onOpenPage={(pageId) =>
+              navigate(`/sites/${currentSlug}/posts/editor/${pageId}`, {
+                state: { from: 'posts' },
+              })
+            }
+            onDeletePage={setPageToDelete}
+            footer={
+              <Pager
+                noun={noun}
+                page={pageNumber}
+                total={activeBlog ? filteredPosts.length : pagesTotal}
+                totalPages={activeBlog ? postsTotalPages : pagesTotalPages}
+                onPrev={() => setPageNumber((n) => Math.max(1, n - 1))}
+                onNext={() => setPageNumber((n) => n + 1)}
+              />
+            }
+          />
         )}
       </div>
 
