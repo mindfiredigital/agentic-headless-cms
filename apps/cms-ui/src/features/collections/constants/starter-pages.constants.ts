@@ -2264,10 +2264,10 @@ export const EDITORIAL_STARTER_PAGES: StarterPageDefinition[] = [
             <h1 data-cms-slot="headline" data-cms-schema="newsletter-signup-section" style="font-size: 36px; font-weight: 800; margin: 12px 0 16px;">{{headline}}</h1>
             <p data-cms-slot="digest_tagline" data-cms-schema="newsletter-signup-section" style="font-size: 16px; color: #57534e; margin-bottom: 24px;">{{digest_tagline}}</p>
             <p data-cms-slot="subscriber_count" data-cms-schema="newsletter-signup-section" style="font-size: 13px; font-weight: 600; color: #78716c; margin-bottom: 28px;">{{subscriber_count}}</p>
-            <div style="display: flex; gap: 8px; max-width: 440px; margin: 0 auto;">
-              <input placeholder="Enter your email address" style="flex: 1; padding: 10px 14px; border: 1px solid #a8a29e; border-radius: 4px;" />
-              <button style="background: #1c1917; color: #fff; border: none; padding: 10px 20px; font-weight: 600; border-radius: 4px; cursor: pointer;">Subscribe</button>
-            </div>
+            <form data-cms-form="newsletter" style="display: flex; gap: 8px; max-width: 440px; margin: 0 auto;">
+              <input name="email" type="email" required placeholder="Enter your email address" style="flex: 1; padding: 10px 14px; border: 1px solid #a8a29e; border-radius: 4px;" />
+              <button type="submit" style="background: #1c1917; color: #fff; border: none; padding: 10px 20px; font-weight: 600; border-radius: 4px; cursor: pointer;">Subscribe</button>
+            </form>
           </section>
         </div>
       `,

@@ -162,6 +162,72 @@ export const PagesHierarchyPage: React.FC = () => {
   const allCount = useStatusCount('all');
   const publishedCount = useStatusCount('published');
   const draftCount = useStatusCount('draft');
+  const isSitePublic = activeSite?.metadata?.publicWebsite === true;
+
+  const togglePublishMutation = useMutation({
+    mutationFn: async (page: PageEntry) => {
+      if (!currentSlug) return;
+      if (page.status === 'published') {
+        await collectionsApi.unpublishPage(currentSlug, page.id);
+      } else {
+        await collectionsApi.publishPage(currentSlug, page.id);
+      }
+      return page.status !== 'published';
+    },
+    onSuccess: (nowPublished) => {
+      queryClient.invalidateQueries({
+        queryKey: ['collection-pages', currentSlug],
+      });
+      toast.show({
+        title: nowPublished ? 'Page published' : 'Moved to draft',
+        message: nowPublished
+          ? 'This page is now live for visitors.'
+          : 'This page is now hidden from the live site.',
+        type: 'success',
+      });
+    },
+    onError: (err: Error) => {
+      toast.show({
+        title: 'Status update failed',
+        message: err?.message || 'Could not update page publish status.',
+        type: 'error',
+      });
+    },
+  });
+
+  const publishAllDraftsMutation = useMutation({
+    mutationFn: async () => {
+      if (!currentSlug) return 0;
+      const drafts = await postsApi.listPagesPaged(currentSlug, {
+        page: 1,
+        pageSize: 100,
+        status: 'draft',
+        excludeKind: NON_PAGE_KIND_PARAM,
+      });
+      const items = drafts.items.filter(isPageEntry);
+      for (const item of items) {
+        await collectionsApi.publishPage(currentSlug, item.id);
+      }
+      return items.length;
+    },
+    onSuccess: (count) => {
+      queryClient.invalidateQueries({
+        queryKey: ['collection-pages', currentSlug],
+      });
+      toast.show({
+        title: 'Pages published',
+        message: `Published ${count ?? 0} draft page${count === 1 ? '' : 's'} to live.`,
+        type: 'success',
+      });
+    },
+    onError: (err: Error) => {
+      toast.show({
+        title: 'Bulk publish failed',
+        message: err?.message || 'Could not publish all draft pages.',
+        type: 'error',
+      });
+    },
+  });
 
   // Articles live in the same collection; they are managed from Posts, not here
   const livePages = useMemo(
@@ -433,18 +499,46 @@ export const PagesHierarchyPage: React.FC = () => {
             { label: SCREEN_NAMES.PAGES },
           ]}
           actions={
-            <button
-              type="button"
-              onClick={() => {
-                setNewPageTitle('');
-                setNewPageSlug('');
-                setIsCreateModalOpen(true);
-              }}
-              className={`${CMS_THEME_CLASSES.buttons.primary} shrink-0 whitespace-nowrap`}
-            >
-              <Plus size={14} />
-              <span>Add New Page</span>
-            </button>
+            <div className="flex items-center gap-2 shrink-0">
+              {isSitePublic && currentSlug && (
+                <a
+                  href={`/live/${currentSlug}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`${CMS_THEME_CLASSES.buttons.secondary} shrink-0 whitespace-nowrap`}
+                >
+                  <Globe size={14} className="text-emerald-500" />
+                  <span>View Live Site</span>
+                </a>
+              )}
+              {canPublish && (draftCount ?? 0) > 0 && (
+                <button
+                  type="button"
+                  disabled={publishAllDraftsMutation.isPending}
+                  onClick={() => publishAllDraftsMutation.mutate()}
+                  className={`${CMS_THEME_CLASSES.buttons.secondary} shrink-0 whitespace-nowrap disabled:opacity-50`}
+                >
+                  {publishAllDraftsMutation.isPending ? (
+                    <Loader2 size={14} className="animate-spin" />
+                  ) : (
+                    <Check size={14} className="text-emerald-500" />
+                  )}
+                  <span>Publish All Drafts</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setNewPageTitle('');
+                  setNewPageSlug('');
+                  setIsCreateModalOpen(true);
+                }}
+                className={`${CMS_THEME_CLASSES.buttons.primary} shrink-0 whitespace-nowrap`}
+              >
+                <Plus size={14} />
+                <span>Add New Page</span>
+              </button>
+            </div>
           }
         />
       </div>
@@ -631,6 +725,9 @@ export const PagesHierarchyPage: React.FC = () => {
                       onRequestDelete={() =>
                         setPageToDelete({ id: page.id, title: page.title })
                       }
+                      isSitePublic={isSitePublic}
+                      canPublish={canPublish}
+                      onTogglePublish={(p) => togglePublishMutation.mutate(p)}
                     />
                   </div>
                 </div>
@@ -754,6 +851,11 @@ export const PagesHierarchyPage: React.FC = () => {
                           onOpenSettings={handleOpenConfig}
                           onRequestDelete={() =>
                             setPageToDelete({ id: page.id, title: page.title })
+                          }
+                          isSitePublic={isSitePublic}
+                          canPublish={canPublish}
+                          onTogglePublish={(p) =>
+                            togglePublishMutation.mutate(p)
                           }
                         />
                       </td>
