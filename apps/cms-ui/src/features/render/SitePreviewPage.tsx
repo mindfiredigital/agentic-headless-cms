@@ -2,7 +2,6 @@ import React, {
   Suspense,
   lazy,
   useCallback,
-  useEffect,
   useMemo,
   useRef,
   useState,
@@ -31,6 +30,7 @@ import { renderView } from './renderView';
 import { useSiteInfo } from './useSiteInfo';
 import { buildStaticSite, zipFiles } from './exportSite';
 import { buildPreviewDocument } from './previewDocument';
+import { useIframeNavigation } from './useIframeNavigation';
 import {
   buildSiteModel,
   fetchAllSiteEntries,
@@ -168,48 +168,23 @@ export const SitePreviewPage: React.FC = () => {
   );
 
   // Messages from the preview frame (link clicks, dropdown switches)
-  useEffect(() => {
-    const onMessage = (event: MessageEvent) => {
-      const data = event.data as {
-        type?: string;
-        href?: string;
-        action?: string;
-        slug?: string;
-      };
-      if (!data || !page) return;
-      // Only the preview frame may drive navigation
-      if (event.source !== frameRef.current?.contentWindow) return;
-      if (data.type === 'CMS_PREVIEW_SELECT' && data.slug) {
-        go(`${pageBase(page)}/${data.slug}`);
-        return;
-      }
-      if (data.type === 'CMS_FORM_SUBMIT') {
-        // Forms only send from the public website, never from the preview
-        (event.source as Window | null)?.postMessage(
-          {
-            type: 'CMS_FORM_RESULT',
-            ok: false,
-            message:
-              'Forms only send on the public website, not in the preview.',
-          },
-          '*',
-        );
-        return;
-      }
-      if (data.type !== 'CMS_PREVIEW_NAVIGATE') return;
-      if (data.action === 'back-to-list') return go(page.slug);
-      const href = data.href ?? '';
-      if (/^(https?:)?\/\//.test(href)) {
-        window.open(href, '_blank', 'noopener,noreferrer');
-      } else if (href.startsWith('/')) {
-        go(href.startsWith(base) ? href.slice(base.length) || '/' : href);
-      } else if (data.action === 'view-post' && data.slug) {
-        go(`${pageBase(page)}/${data.slug}`);
-      }
-    };
-    window.addEventListener('message', onMessage);
-    return () => window.removeEventListener('message', onMessage);
-  }, [page, go, base]);
+  useIframeNavigation({
+    frameRef,
+    page,
+    base,
+    onNavigate: go,
+    onFormSubmit: (_msg, event) => {
+      // Forms only send from the public website, never from the preview
+      (event.source as Window | null)?.postMessage(
+        {
+          type: 'CMS_FORM_RESULT',
+          ok: false,
+          message: 'Forms only send on the public website, not in the preview.',
+        },
+        '*',
+      );
+    },
+  });
 
   const setMode = (next: RenderMode) =>
     setSearch((prev) => {

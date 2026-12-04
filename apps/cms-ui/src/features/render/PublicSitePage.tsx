@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { env } from '@/config/env';
 import type { PageEntry } from '@/types/content.types';
 import { buildPreviewDocument } from './previewDocument';
+import { useIframeNavigation } from './useIframeNavigation';
 import { renderView } from './renderView';
 import { buildSiteModel, findRedirect, resolvePath } from './siteModel';
 import { getMediaFileUrl } from '@/features/media/utils/media.util';
@@ -103,69 +104,59 @@ export function PublicSitePage() {
     else navigate(`${base}${redirect}`, { replace: true });
   }, [redirect, navigate, base]);
 
-  useEffect(() => {
-    const onMessage = (e: MessageEvent) => {
-      // Only the page frame may drive navigation or send forms
-      if (e.source !== frame.current?.contentWindow) return;
-      const d = e.data as {
-        type?: string;
-        href?: string;
-        slug?: string;
-        action?: string;
-      } | null;
-      const msg = e.data as {
-        type?: string;
-        form?: string;
-        fields?: Record<string, string>;
-      } | null;
-      if (msg?.type === 'CMS_FORM_SUBMIT') {
-        const reply = (ok: boolean, message: string) =>
-          frame.current?.contentWindow?.postMessage(
-            { type: 'CMS_FORM_RESULT', ok, message },
-            '*',
-          );
-        const isComment = msg.form === 'comment';
-        fetch(
-          `${env.VITE_API_URL}/delivery/${encodeURIComponent(env.VITE_APP_ID)}/${encodeURIComponent(siteSlug)}/submissions`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              type: isComment ? 'comment' : 'form',
-              form: msg.form,
-              postSlug: postSlug.current,
-              fields: msg.fields ?? {},
-            }),
-          },
-        )
-          .then(async (res) => {
-            if (res.ok)
-              return reply(
-                true,
-                isComment
-                  ? 'Thank you! Your comment will appear once it is approved.'
-                  : 'Thank you! Your message was sent.',
-              );
-            const body = await res.json().catch(() => null);
-            reply(
-              false,
-              body?.error?.message ??
-                'Sorry, this could not be sent. Please try again.',
+  const go = useCallback(
+    (target: string) => navigate(`${base}${target === '/' ? '' : target}`),
+    [navigate, base],
+  );
+
+  useIframeNavigation({
+    frameRef: frame,
+    page: resolved?.page,
+    base,
+    onNavigate: go,
+    onExternalNavigate: (href) => {
+      window.location.href = href;
+    },
+    onFormSubmit: (msg) => {
+      const reply = (ok: boolean, message: string) =>
+        frame.current?.contentWindow?.postMessage(
+          { type: 'CMS_FORM_RESULT', ok, message },
+          '*',
+        );
+      const isComment = msg.form === 'comment';
+      fetch(
+        `${env.VITE_API_URL}/delivery/${encodeURIComponent(env.VITE_APP_ID)}/${encodeURIComponent(siteSlug)}/submissions`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            type: isComment ? 'comment' : 'form',
+            form: msg.form,
+            postSlug: postSlug.current,
+            fields: msg.fields ?? {},
+          }),
+        },
+      )
+        .then(async (res) => {
+          if (res.ok)
+            return reply(
+              true,
+              isComment
+                ? 'Thank you! Your comment will appear once it is approved.'
+                : 'Thank you! Your message was sent.',
             );
-          })
-          .catch(() =>
-            reply(false, 'Sorry, this could not be sent. Please try again.'),
+          const body = await res.json().catch(() => null);
+          reply(
+            false,
+            body?.error?.message ??
+              'Sorry, this could not be sent. Please try again.',
           );
-        return;
-      }
-      if (!d || d.type !== 'CMS_PREVIEW_NAVIGATE') return;
-      const href = d.href ?? '';
-      if (/^(https?:)?\/\//.test(href)) window.location.href = href;
-      else if (href.startsWith('/')) navigate(href);
-    };
-    window.addEventListener('message', onMessage);
-    return () => window.removeEventListener('message', onMessage);
-  }, [navigate, siteSlug]);
+        })
+        .catch(() =>
+          reply(false, 'Sorry, this could not be sent. Please try again.'),
+        );
+    },
+  });
 
   if (query.isLoading) return <Message title="Loading…" text="" />;
   if (query.isError)
