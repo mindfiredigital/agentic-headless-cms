@@ -13,7 +13,11 @@ import {
   type CmsSchemaField,
   type CmsPageSchema,
 } from '../../components/grapesjs-plugins/CustomBlocksPlugin';
-import { type GrapesJSEditorProps, type GrapesJSEditorHandle } from './types';
+import {
+  type GrapesJSData,
+  type GrapesJSEditorProps,
+  type GrapesJSEditorHandle,
+} from './types';
 import './GrapesJSTheme.css';
 import {
   Undo,
@@ -34,6 +38,44 @@ import { setupLayerIcons } from './components/LayerIconPlugin';
 import { setupBlockA11y } from './components/BlockA11yPlugin';
 import { MediaAssetPickerModal } from '@/features/media/components/MediaAssetPickerModal';
 import { getMediaFileUrl } from '@/features/media/utils/media.util';
+
+/**
+ * Applies saved/template GrapesJS data to an editor without wiping inline
+ * styles parsed from HTML when external CSS rules are also present.
+ */
+export function applyGrapesData(
+  editor: Editor,
+  data: Partial<Omit<GrapesJSData, 'projectData'>> & {
+    projectData?: Record<string, unknown> | null;
+  },
+): void {
+  if (
+    data.projectData &&
+    typeof data.projectData === 'object' &&
+    Object.keys(data.projectData).length > 0
+  ) {
+    editor.loadProjectData(data.projectData);
+    return;
+  }
+
+  // Clear previous rules before parsing components so inline style="..."
+  // attributes extracted by setComponents() are kept alongside external CSS.
+  editor.setStyle('');
+
+  if (Array.isArray(data.components) && data.components.length > 0) {
+    editor.setComponents(data.components);
+  } else if (typeof data.html === 'string' && data.html.trim().length > 0) {
+    editor.setComponents(data.html);
+  } else {
+    editor.setComponents('');
+  }
+
+  if (Array.isArray(data.styles) && data.styles.length > 0) {
+    editor.addStyle(data.styles as never);
+  } else if (typeof data.css === 'string' && data.css.trim().length > 0) {
+    editor.addStyle(data.css);
+  }
+}
 
 export const GrapesJSEditor = forwardRef<
   GrapesJSEditorHandle,
@@ -326,45 +368,7 @@ export const GrapesJSEditor = forwardRef<
         const initialConfig = initialDataRef.current;
         if (initialConfig && initialConfig.builder === 'grapesjs') {
           try {
-            if (
-              initialConfig.projectData &&
-              typeof initialConfig.projectData === 'object' &&
-              Object.keys(initialConfig.projectData).length > 0
-            ) {
-              editor.loadProjectData(initialConfig.projectData);
-            } else {
-              // Fallback for old data format or custom layouts
-              if (
-                initialConfig.components &&
-                Array.isArray(initialConfig.components) &&
-                initialConfig.components.length > 0
-              ) {
-                editor.setComponents(initialConfig.components);
-              } else if (
-                typeof initialConfig.html === 'string' &&
-                initialConfig.html.trim().length > 0
-              ) {
-                // Pages saved with HTML and CSS
-                editor.setComponents(initialConfig.html);
-              } else {
-                // Explicitly clear canvas for blank pages
-                editor.setComponents('');
-              }
-              if (
-                initialConfig.styles &&
-                Array.isArray(initialConfig.styles) &&
-                initialConfig.styles.length > 0
-              ) {
-                editor.setStyle(initialConfig.styles);
-              } else if (
-                typeof initialConfig.css === 'string' &&
-                initialConfig.css.trim().length > 0
-              ) {
-                editor.setStyle(initialConfig.css);
-              }
-              // Do not wipe out styles with setStyle('') if css was not passed,
-              // as HTML components may have had embedded <style> tags parsed by GrapesJS.
-            }
+            applyGrapesData(editor, initialConfig);
           } catch (e) {
             browserLogger.error('Error loading GrapesJS data:', e);
           }
@@ -389,15 +393,6 @@ export const GrapesJSEditor = forwardRef<
           isReadyRef.current = true;
           setActiveDevice(editor.getDevice());
           setIsEngineLoading(false);
-
-          // Synchronize CSS directly to the canvas document head once the iframe is loaded
-          if (
-            initialConfig &&
-            typeof initialConfig.css === 'string' &&
-            initialConfig.css.trim().length > 0
-          ) {
-            editor.addStyle(initialConfig.css);
-          }
         });
 
         editor.on('change:device', () => {
@@ -438,15 +433,11 @@ export const GrapesJSEditor = forwardRef<
         const editor = editorRef.current;
 
         if (action === 'replace') {
-          if (result.projectData) {
-            editor.loadProjectData(result.projectData);
-          } else if (result.html) {
-            editor.setComponents(result.html);
-            if (result.css) {
-              editor.setStyle(result.css);
-              editor.addStyle(result.css);
-            }
-          }
+          applyGrapesData(editor, {
+            projectData: result.projectData,
+            html: result.html,
+            css: result.css,
+          });
         } else {
           // append
           if (result.projectData) {
@@ -470,32 +461,7 @@ export const GrapesJSEditor = forwardRef<
 
       loadRawData: (data) => {
         if (!editorRef.current) return;
-        const editor = editorRef.current;
-        if (data.projectData) {
-          editor.loadProjectData(data.projectData);
-        } else if (
-          data.components &&
-          Array.isArray(data.components) &&
-          data.components.length > 0
-        ) {
-          editor.setComponents(data.components);
-          if (data.styles) {
-            editor.setStyle(data.styles);
-          }
-        } else if (
-          typeof data.html === 'string' &&
-          data.html.trim().length > 0
-        ) {
-          editor.setComponents(data.html);
-          if (data.css) {
-            editor.setStyle(data.css);
-            editor.addStyle(data.css);
-          }
-        } else {
-          // Explicitly clear canvas
-          editor.setComponents('');
-          editor.setStyle('');
-        }
+        applyGrapesData(editorRef.current, data);
       },
 
       isCanvasEmpty: () => {
