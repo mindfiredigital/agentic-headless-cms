@@ -14,12 +14,13 @@ import type {
 } from '../types/media.types';
 import { MediaGrid } from './MediaGrid';
 import { MediaUploadZone } from './MediaUploadZone';
+import { useEscapeKey } from '@/hooks/useEscapeKey';
 
 export const MediaAssetPickerModal: React.FC<MediaAssetPickerModalProps> = ({
   isOpen,
   onClose,
   onSelect,
-  title = 'Select Visual Asset',
+  title = 'Select Media',
 }) => {
   const [activeTab, setActiveTab] = useState<'library' | 'upload'>('library');
   const [selectedFolderId, setSelectedFolderId] = useState<string | undefined>(
@@ -27,6 +28,8 @@ export const MediaAssetPickerModal: React.FC<MediaAssetPickerModalProps> = ({
   );
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedAsset, setSelectedAsset] = useState<MediaAsset | null>(null);
+
+  useEscapeKey(isOpen, onClose);
 
   // Queries
   const { data: foldersData } = useMediaFolders();
@@ -92,7 +95,7 @@ export const MediaAssetPickerModal: React.FC<MediaAssetPickerModalProps> = ({
             <div>
               <h3 className="text-base font-bold text-foreground">{title}</h3>
               <p className="text-xs text-muted-foreground">
-                Choose an asset from your central library or upload a new one
+                Choose an asset from the media library or upload a new one
               </p>
             </div>
           </div>
@@ -100,6 +103,8 @@ export const MediaAssetPickerModal: React.FC<MediaAssetPickerModalProps> = ({
           <button
             type="button"
             onClick={onClose}
+            aria-label="Close media picker"
+            title="Close"
             className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
           >
             <X className="size-5" />
@@ -119,7 +124,7 @@ export const MediaAssetPickerModal: React.FC<MediaAssetPickerModalProps> = ({
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
-                Media Library
+                Media library
               </button>
               <button
                 type="button"
@@ -131,7 +136,7 @@ export const MediaAssetPickerModal: React.FC<MediaAssetPickerModalProps> = ({
                 }`}
               >
                 <Upload className="size-3.5" />
-                Upload New
+                Upload media
               </button>
             </div>
           </div>

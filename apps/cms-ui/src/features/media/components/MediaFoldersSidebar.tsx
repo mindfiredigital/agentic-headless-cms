@@ -16,6 +16,7 @@ import type {
 } from '../types/media.types';
 import { useCreateFolder, useDeleteFolder } from '../hooks/useMediaQueries';
 import { useToast } from '@repo/shared-ui';
+import { useEscapeKey } from '@/hooks/useEscapeKey';
 
 export const MediaFoldersSidebar: React.FC<MediaFoldersSidebarProps> = ({
   folders,
@@ -23,6 +24,8 @@ export const MediaFoldersSidebar: React.FC<MediaFoldersSidebarProps> = ({
   selectedFolderId,
   onSelectFolder,
   className = '',
+  isMobileOpen = false,
+  onCloseMobile,
 }) => {
   const toast = useToast();
   const [isCreating, setIsCreating] = useState(false);
@@ -30,6 +33,8 @@ export const MediaFoldersSidebar: React.FC<MediaFoldersSidebarProps> = ({
   const [folderToDelete, setFolderToDelete] = useState<MediaFolder | null>(
     null,
   );
+
+  useEscapeKey(Boolean(folderToDelete), () => setFolderToDelete(null));
 
   const createFolderMutation = useCreateFolder();
   const deleteFolderMutation = useDeleteFolder();
@@ -62,10 +67,15 @@ export const MediaFoldersSidebar: React.FC<MediaFoldersSidebarProps> = ({
     }
   };
 
-  return (
-    <aside
-      className={`w-64 flex-shrink-0 flex flex-col bg-card/50 backdrop-blur-sm border-r border-border p-4 select-none h-full ${className}`}
-    >
+  const handleFolderClick = (id: string | undefined, isMobile?: boolean) => {
+    onSelectFolder(id);
+    if (isMobile && onCloseMobile) {
+      onCloseMobile();
+    }
+  };
+
+  const renderSidebarBody = (isMobile = false) => (
+    <>
       {/* Header */}
       <div className="flex items-center justify-between pb-3 mb-2 border-b border-border">
         <div className="flex items-center gap-2">
@@ -74,14 +84,26 @@ export const MediaFoldersSidebar: React.FC<MediaFoldersSidebarProps> = ({
             Folders
           </span>
         </div>
-        <button
-          type="button"
-          onClick={() => setIsCreating(true)}
-          className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-          title="Create New Folder"
-        >
-          <FolderPlus className="w-4 h-4" />
-        </button>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => setIsCreating(true)}
+            className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+            title="Create New Folder"
+          >
+            <FolderPlus className="w-4 h-4" />
+          </button>
+          {isMobile && onCloseMobile && (
+            <button
+              type="button"
+              onClick={onCloseMobile}
+              className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+              title="Close Folders"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Inline Create Folder Form */}
@@ -90,7 +112,7 @@ export const MediaFoldersSidebar: React.FC<MediaFoldersSidebarProps> = ({
           onSubmit={handleCreateSubmit}
           className="mb-3 p-3 bg-muted/40 border border-primary/30 rounded-xl shadow-xs"
         >
-          <div className="text-[11px] font-semibold text-primary mb-1.5 flex items-center justify-between">
+          <div className="text-xs font-semibold text-primary mb-1.5 flex items-center justify-between">
             <span>New Folder</span>
             <button
               type="button"
@@ -98,6 +120,8 @@ export const MediaFoldersSidebar: React.FC<MediaFoldersSidebarProps> = ({
                 setIsCreating(false);
                 setNewFolderName('');
               }}
+              aria-label="Cancel new folder"
+              title="Cancel"
               className="text-muted-foreground hover:text-foreground p-0.5"
             >
               <X className="w-3.5 h-3.5" />
@@ -143,7 +167,7 @@ export const MediaFoldersSidebar: React.FC<MediaFoldersSidebarProps> = ({
         {/* All Assets */}
         <button
           type="button"
-          onClick={() => onSelectFolder(undefined)}
+          onClick={() => handleFolderClick(undefined, isMobile)}
           className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium transition-all ${
             selectedFolderId === undefined
               ? 'bg-primary/10 text-primary border border-primary/20 font-semibold shadow-xs'
@@ -162,7 +186,7 @@ export const MediaFoldersSidebar: React.FC<MediaFoldersSidebarProps> = ({
         {/* Uncategorized (Root) */}
         <button
           type="button"
-          onClick={() => onSelectFolder('root')}
+          onClick={() => handleFolderClick('root', isMobile)}
           className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium transition-all ${
             selectedFolderId === 'root'
               ? 'bg-primary/10 text-primary border border-primary/20 font-semibold shadow-xs'
@@ -180,8 +204,8 @@ export const MediaFoldersSidebar: React.FC<MediaFoldersSidebarProps> = ({
 
         {/* Custom Folders Section */}
         <div className="pt-4 pb-1">
-          <div className="px-3 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-            Groupify Folders
+          <div className="px-3 text-xs font-bold text-muted-foreground uppercase tracking-wider">
+            Folders
           </div>
         </div>
 
@@ -194,7 +218,7 @@ export const MediaFoldersSidebar: React.FC<MediaFoldersSidebarProps> = ({
           <div className="px-3 py-4 text-center text-xs text-muted-foreground">
             No folders created yet. Click{' '}
             <span className="font-semibold text-foreground">+</span> above to
-            groupify your visual assets.
+            organize visual assets.
           </div>
         ) : (
           folders.map((folder) => {
@@ -210,7 +234,7 @@ export const MediaFoldersSidebar: React.FC<MediaFoldersSidebarProps> = ({
               >
                 <button
                   type="button"
-                  onClick={() => onSelectFolder(folder.id)}
+                  onClick={() => handleFolderClick(folder.id, isMobile)}
                   className="flex-1 flex items-center gap-2.5 text-left truncate"
                 >
                   <Folder
@@ -241,6 +265,31 @@ export const MediaFoldersSidebar: React.FC<MediaFoldersSidebarProps> = ({
           })
         )}
       </nav>
+    </>
+  );
+
+  return (
+    <>
+      {/* Desktop Inline Sidebar */}
+      <aside
+        className={`hidden lg:flex w-64 flex-shrink-0 flex-col bg-card/50 backdrop-blur-sm border-r border-border p-4 select-none h-full ${className}`}
+      >
+        {renderSidebarBody(false)}
+      </aside>
+
+      {/* Mobile / Tablet Overlay Drawer */}
+      {isMobileOpen && (
+        <div className="lg:hidden fixed inset-0 z-50 flex animate-in fade-in duration-200">
+          <div
+            className="fixed inset-0 bg-black/60 backdrop-blur-xs"
+            onClick={onCloseMobile}
+            aria-hidden="true"
+          />
+          <aside className="relative z-10 w-72 max-w-[85vw] h-full flex flex-col bg-card border-r border-border p-4 shadow-2xl animate-in slide-in-from-left duration-200">
+            {renderSidebarBody(true)}
+          </aside>
+        </div>
+      )}
 
       {/* Delete Folder Modal Confirmation */}
       {folderToDelete && (
@@ -279,6 +328,6 @@ export const MediaFoldersSidebar: React.FC<MediaFoldersSidebarProps> = ({
           </div>
         </div>
       )}
-    </aside>
+    </>
   );
 };

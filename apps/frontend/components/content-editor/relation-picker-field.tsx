@@ -244,7 +244,7 @@ export function RelationPickerField({
                     </Badge>
                   )}
                 </div>
-                <span className="font-mono text-[11px] text-muted-foreground truncate">
+                <span className="font-mono text-xs text-muted-foreground truncate">
                   ID: {stringValue}
                 </span>
               </div>
@@ -305,7 +305,7 @@ export function RelationPickerField({
               type="button"
               variant="ghost"
               size="sm"
-              className="text-xs text-muted-foreground whitespace-nowrap h-10"
+              className="text-xs text-muted-foreground whitespace-nowrap h-10 shrink-0"
               onClick={() => setManualMode(true)}
             >
               Enter UUID
@@ -389,7 +389,7 @@ export function RelationPickerField({
                       <span className="font-medium text-sm truncate">
                         {title}
                       </span>
-                      <span className="font-mono text-[11px] text-muted-foreground truncate">
+                      <span className="font-mono text-xs text-muted-foreground truncate">
                         {entry.id}
                       </span>
                     </div>

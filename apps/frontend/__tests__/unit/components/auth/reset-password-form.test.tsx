@@ -75,7 +75,7 @@ describe('ResetPasswordForm', () => {
       'validPassword123',
     );
     expect(
-      await screen.findByText('Your password has been successfully reset.'),
+      await screen.findByText('Password has been successfully reset.'),
     ).toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: /Sign In Now/i }),

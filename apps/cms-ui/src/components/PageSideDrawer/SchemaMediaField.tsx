@@ -12,7 +12,7 @@ import {
   Loader2,
 } from 'lucide-react';
 import { getMediaFileUrl } from '@/features/media/utils/media.util';
-import { SchemaMediaFieldProps } from '@/types/pageSchemaMedia.types';
+import type { SchemaMediaFieldProps } from '@/types/pageSchemaMedia.types';
 
 export const SchemaMediaField: React.FC<SchemaMediaFieldProps> = ({
   value,
@@ -20,6 +20,7 @@ export const SchemaMediaField: React.FC<SchemaMediaFieldProps> = ({
   fieldDisplayName = 'Media Asset',
   onChange,
   onOpenMediaPicker,
+  tone = 'dark',
 }) => {
   const [naturalSize, setNaturalSize] = useState<{
     width: number;
@@ -77,12 +78,34 @@ export const SchemaMediaField: React.FC<SchemaMediaFieldProps> = ({
     return `${w}×${h}`;
   };
 
+  const isLight = tone === 'light';
+  const surfaceCard = isLight
+    ? 'border-[#e0dacc] bg-[#f5f2ea]'
+    : 'border-zinc-800 bg-zinc-950/80';
+  const frameBg = isLight
+    ? 'bg-[#faf8f3] border-[#e0dacc]'
+    : 'bg-zinc-900 border-zinc-800/80';
+  const mutedText = isLight ? 'text-[#5f594f]' : 'text-zinc-400';
+  const titleText = isLight ? 'text-[#2f2b25]' : 'text-zinc-200';
+  const indigoLink = isLight
+    ? 'text-indigo-600 hover:text-indigo-700'
+    : 'text-indigo-400 hover:text-indigo-300';
+  const dropzoneClass = isLight
+    ? 'border-[#e0dacc] hover:border-indigo-500/50 bg-[#f5f2ea] hover:bg-[#efebe0]'
+    : 'border-zinc-800 hover:border-indigo-500/50 bg-zinc-950/60 hover:bg-zinc-900/40';
+  const secondaryBtn = isLight
+    ? 'bg-[#faf8f3] hover:bg-[#efebe0] border-[#d8d2c3] text-[#2f2b25]'
+    : 'bg-zinc-900 hover:bg-zinc-800 border-zinc-800 text-zinc-300';
+  const inputClass = isLight
+    ? 'bg-[#faf8f3] border-[#d8d2c3] text-[#2f2b25] placeholder:text-[#8a8478]'
+    : 'bg-zinc-900 border-zinc-800 text-zinc-200 placeholder:text-zinc-600';
+
   return (
     <div className="space-y-2.5">
       {value && !imageError ? (
-        <div className="rounded-2xl border border-zinc-800 bg-zinc-950/80 p-3 shadow-lg space-y-3">
+        <div className={`rounded-2xl border p-3 shadow-lg space-y-3 ${surfaceCard}`}>
           {/* Main Visual Image Card - Spacious, Manageable Height (260px–320px) */}
-          <div className="relative w-full h-64 sm:h-72 rounded-xl overflow-hidden bg-zinc-900 border border-zinc-800/80 group flex items-center justify-center">
+          <div className={`relative w-full h-64 sm:h-72 rounded-xl overflow-hidden border group flex items-center justify-center ${frameBg}`}>
             {/* Dark background pattern for transparent PNGs or contain mode */}
             <div
               className="absolute inset-0 opacity-15"
@@ -123,7 +146,7 @@ export const SchemaMediaField: React.FC<SchemaMediaFieldProps> = ({
             {/* Top Left: Live Resolution & Aspect Ratio Badge */}
             <div className="absolute top-2.5 left-2.5 z-20 flex items-center gap-1.5 flex-wrap">
               {naturalSize && (
-                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-950/85 backdrop-blur-md border border-zinc-700/60 text-zinc-200 text-[11px] font-mono shadow-md">
+                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-950/85 backdrop-blur-md border border-zinc-700/60 text-zinc-200 text-xs font-mono shadow-md">
                   <Maximize2 className="size-3 text-indigo-400" />
                   <span className="font-semibold">
                     {naturalSize.width} × {naturalSize.height} px
@@ -135,7 +158,7 @@ export const SchemaMediaField: React.FC<SchemaMediaFieldProps> = ({
                 </div>
               )}
               {naturalSize && naturalSize.width >= 1200 && (
-                <span className="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold tracking-wider uppercase backdrop-blur-md">
+                <span className="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold tracking-wider uppercase backdrop-blur-md">
                   HD
                 </span>
               )}
@@ -148,7 +171,7 @@ export const SchemaMediaField: React.FC<SchemaMediaFieldProps> = ({
                 onClick={() =>
                   setFitMode((prev) => (prev === 'cover' ? 'contain' : 'cover'))
                 }
-                className="px-2.5 py-1 rounded-lg bg-zinc-950/85 hover:bg-zinc-900 border border-zinc-700/60 text-zinc-300 hover:text-white text-[11px] font-medium backdrop-blur-md transition-colors shadow-md flex items-center gap-1 cursor-pointer"
+                className="px-2.5 py-1 rounded-lg bg-zinc-950/85 hover:bg-zinc-900 border border-zinc-700/60 text-zinc-300 hover:text-white text-xs font-medium backdrop-blur-md transition-colors shadow-md flex items-center gap-1 cursor-pointer"
                 title={
                   fitMode === 'cover'
                     ? 'Switch to Contain (View Entire Uncropped Image)'
@@ -215,9 +238,9 @@ export const SchemaMediaField: React.FC<SchemaMediaFieldProps> = ({
           {/* Bottom Info Bar: Clean File Path & Quick Action Buttons */}
           <div className="flex items-center justify-between gap-3 px-1 text-xs">
             <div className="flex items-center gap-2 min-w-0 flex-1">
-              <FileImage className="size-3.5 text-zinc-500 shrink-0" />
+              <FileImage className={`size-3.5 shrink-0 ${isLight ? 'text-[#8a8478]' : 'text-zinc-500'}`} />
               <span
-                className="truncate font-mono text-[11px] text-zinc-400 hover:text-zinc-200 transition-colors select-all"
+                className={`truncate font-mono text-xs transition-colors select-all ${mutedText} ${isLight ? 'hover:text-[#2f2b25]' : 'hover:text-zinc-200'}`}
                 title={value}
               >
                 {value}
@@ -228,7 +251,7 @@ export const SchemaMediaField: React.FC<SchemaMediaFieldProps> = ({
               <button
                 type="button"
                 onClick={handleCopyUrl}
-                className="text-[11px] font-medium text-zinc-400 hover:text-indigo-300 flex items-center gap-1 transition-colors cursor-pointer"
+                className={`text-xs font-medium flex items-center gap-1 transition-colors cursor-pointer ${mutedText} ${isLight ? 'hover:text-indigo-700' : 'hover:text-indigo-300'}`}
               >
                 {isCopied ? (
                   <Check className="size-3 text-emerald-400" />
@@ -243,7 +266,7 @@ export const SchemaMediaField: React.FC<SchemaMediaFieldProps> = ({
               <button
                 type="button"
                 onClick={onOpenMediaPicker}
-                className="text-[11px] font-medium text-indigo-400 hover:text-indigo-300 transition-colors cursor-pointer"
+                className={`text-xs font-medium transition-colors cursor-pointer ${indigoLink}`}
               >
                 Replace
               </button>
@@ -253,7 +276,7 @@ export const SchemaMediaField: React.FC<SchemaMediaFieldProps> = ({
               <button
                 type="button"
                 onClick={() => onChange('')}
-                className="text-[11px] font-medium text-rose-400 hover:text-rose-300 transition-colors cursor-pointer"
+                className="text-xs font-medium text-rose-400 hover:text-rose-300 transition-colors cursor-pointer"
               >
                 Clear
               </button>
@@ -262,16 +285,16 @@ export const SchemaMediaField: React.FC<SchemaMediaFieldProps> = ({
         </div>
       ) : (
         /* Empty State / Image Upload Dropzone */
-        <div className="rounded-2xl border-2 border-dashed border-zinc-800 hover:border-indigo-500/50 bg-zinc-950/60 hover:bg-zinc-900/40 transition-all p-6 text-center space-y-3 group">
-          <div className="size-12 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 mx-auto flex items-center justify-center group-hover:scale-110 transition-transform shadow-inner">
+        <div className={`rounded-2xl border-2 border-dashed transition-all p-6 text-center space-y-3 group ${dropzoneClass}`}>
+          <div className={`size-12 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 mx-auto flex items-center justify-center group-hover:scale-110 transition-transform shadow-inner ${isLight ? 'text-indigo-600' : 'text-indigo-400'}`}>
             <ImageIcon className="size-6" />
           </div>
 
           <div className="space-y-1">
-            <h5 className="text-xs font-bold text-zinc-200">
+            <h5 className={`text-xs font-bold ${titleText}`}>
               Select or Upload {fieldDisplayName}
             </h5>
-            <p className="text-[11px] text-zinc-400 max-w-sm mx-auto">
+            <p className={`text-xs max-w-sm mx-auto ${mutedText}`}>
               Choose from your centralized visual media library or enter a
               custom web URL.
             </p>
@@ -290,7 +313,7 @@ export const SchemaMediaField: React.FC<SchemaMediaFieldProps> = ({
             <button
               type="button"
               onClick={() => setShowDirectInput(!showDirectInput)}
-              className="px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-xs font-medium transition-colors cursor-pointer"
+              className={`px-3 py-2 rounded-xl border text-xs font-medium transition-colors cursor-pointer ${secondaryBtn}`}
             >
               {showDirectInput ? 'Hide URL Input' : 'Paste Direct URL'}
             </button>
@@ -304,7 +327,7 @@ export const SchemaMediaField: React.FC<SchemaMediaFieldProps> = ({
                 value={directInputUrl}
                 onChange={(e) => setDirectInputUrl(e.target.value)}
                 placeholder="https://images.unsplash.com/photo-..."
-                className="flex-1 px-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-200 placeholder:text-zinc-600 text-xs focus:outline-none focus:border-indigo-500 font-mono"
+                className={`flex-1 px-3 py-1.5 rounded-lg border text-xs focus:outline-none focus:border-indigo-500 font-mono ${inputClass}`}
               />
               <button
                 type="button"

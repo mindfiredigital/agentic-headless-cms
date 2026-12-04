@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SchemaBuilderForm } from '@/components/schema-builder/schema-builder-form';
+import { useAuthStore } from '@/stores/auth-store';
 
 const { mockPush, mockCreateSchema, mockUpdateSchema, mockToastError } =
   vi.hoisted(() => ({
@@ -45,23 +46,65 @@ function renderForm(schema?: SchemaRecord) {
 describe('SchemaBuilderForm', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    useAuthStore.setState({ user: null, status: 'idle' });
   });
 
-  it('renders with a single default field row, selected in the settings panel', () => {
+  it('renders empty fields state initially and opens drawer when Add Field is clicked', async () => {
+    const user = userEvent.setup();
     renderForm();
-    // Master-detail layout: only the selected field's full config is
-    // rendered at a time, so "Display Name" appears once (in the settings
-    // panel for the auto-selected first field), not once per field row.
+
+    expect(screen.getByText(/no fields added yet/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /^add field$/i }));
+
     expect(screen.getAllByLabelText(/display name/i)).toHaveLength(1);
     expect(screen.getByLabelText('Remove field 1')).toBeInTheDocument();
+  });
+
+  it('removes untouched unnamed field row when drawer is dismissed', async () => {
+    const user = userEvent.setup();
+    renderForm();
+
+    await user.type(screen.getByLabelText(/^name$/i), 'Blog Post');
+    await user.type(screen.getByLabelText(/^slug$/i), 'blog-post');
+
+    await user.click(screen.getByRole('button', { name: /^add field$/i }));
+    expect(screen.getByLabelText('Remove field 1')).toBeInTheDocument();
+
+    // Dismiss via the header Close drawer (×) button without typing anything in the drawer
+    await user.click(screen.getByRole('button', { name: /close drawer/i }));
+
+    await waitFor(() => {
+      expect(screen.queryByLabelText('Remove field 1')).not.toBeInTheDocument();
+      expect(screen.getByText(/no fields added yet/i)).toBeInTheDocument();
+    });
+    expect(mockCreateSchema).not.toHaveBeenCalled();
+  });
+
+  it('removes untouched unnamed field row when Escape is pressed in the drawer', async () => {
+    const user = userEvent.setup();
+    renderForm();
+
+    await user.click(screen.getByRole('button', { name: /^add field$/i }));
+    expect(screen.getByLabelText('Remove field 1')).toBeInTheDocument();
+
+    await user.keyboard('{Escape}');
+
+    await waitFor(() => {
+      expect(screen.queryByLabelText('Remove field 1')).not.toBeInTheDocument();
+      expect(screen.getByText(/no fields added yet/i)).toBeInTheDocument();
+    });
   });
 
   it('does not add a new field and displays validation errors when current field is incomplete', async () => {
     const user = userEvent.setup();
     renderForm();
 
-    // Click "Add field" while field 1 is empty
-    await user.click(screen.getByRole('button', { name: /add field/i }));
+    // Click "Add field" to add field 1 (opens drawer)
+    await user.click(screen.getByRole('button', { name: /^add field$/i }));
+    expect(screen.getByLabelText('Remove field 1')).toBeInTheDocument();
+
+    // Click "Add field" again while field 1 is empty
+    await user.click(screen.getByRole('button', { name: /^add field$/i }));
 
     // Field 2 must NOT be added
     expect(screen.queryByLabelText('Remove field 2')).not.toBeInTheDocument();
@@ -87,8 +130,11 @@ describe('SchemaBuilderForm', () => {
     const user = userEvent.setup();
     renderForm();
 
+    // Click "Add field" to add field 1
+    await user.click(screen.getByRole('button', { name: /^add field$/i }));
+
     // Click "Add field" while field 1 is empty to trigger validation
-    await user.click(screen.getByRole('button', { name: /add field/i }));
+    await user.click(screen.getByRole('button', { name: /^add field$/i }));
 
     await waitFor(() => {
       expect(screen.getByText('Display Name is required')).toBeInTheDocument();
@@ -134,11 +180,14 @@ describe('SchemaBuilderForm', () => {
     const user = userEvent.setup();
     renderForm();
 
+    // Click "Add field" to add field 1
+    await user.click(screen.getByRole('button', { name: /^add field$/i }));
+
     // Fill current field with valid inputs
     await user.type(screen.getByLabelText(/display name/i), 'Title');
     await user.type(screen.getByLabelText('API ID'), 'title');
 
-    await user.click(screen.getByRole('button', { name: /add field/i }));
+    await user.click(screen.getByRole('button', { name: /^add field$/i }));
 
     expect(screen.getByLabelText('Remove field 1')).toBeInTheDocument();
     expect(screen.getByLabelText('Remove field 2')).toBeInTheDocument();
@@ -151,10 +200,11 @@ describe('SchemaBuilderForm', () => {
     const user = userEvent.setup();
     renderForm();
 
+    await user.click(screen.getByRole('button', { name: /^add field$/i }));
     await user.type(screen.getByLabelText(/display name/i), 'Title');
     await user.type(screen.getByLabelText('API ID'), 'title');
 
-    await user.click(screen.getByRole('button', { name: /add field/i }));
+    await user.click(screen.getByRole('button', { name: /^add field$/i }));
     expect(screen.getByLabelText('Remove field 2')).toBeInTheDocument();
 
     await user.click(screen.getByLabelText('Remove field 2'));
@@ -166,10 +216,11 @@ describe('SchemaBuilderForm', () => {
     const user = userEvent.setup();
     renderForm();
 
+    await user.click(screen.getByRole('button', { name: /^add field$/i }));
     await user.type(screen.getByLabelText(/display name/i), 'Title');
     await user.type(screen.getByLabelText('API ID'), 'title');
 
-    await user.click(screen.getByRole('button', { name: /add field/i }));
+    await user.click(screen.getByRole('button', { name: /^add field$/i }));
     await user.type(screen.getByLabelText(/display name/i), 'Views');
 
     // Selecting field 1 again should show ITS displayName input with "Title",
@@ -182,9 +233,7 @@ describe('SchemaBuilderForm', () => {
     const user = userEvent.setup();
     renderForm();
 
-    await user.click(
-      screen.getByRole('button', { name: /create (content type|schema)/i }),
-    );
+    await user.click(screen.getByRole('button', { name: /^create$/i }));
 
     await waitFor(() => {
       expect(screen.getByText('name is required')).toBeInTheDocument();
@@ -196,9 +245,7 @@ describe('SchemaBuilderForm', () => {
     const user = userEvent.setup();
     renderForm();
 
-    await user.click(
-      screen.getByRole('button', { name: /create (content type|schema)/i }),
-    );
+    await user.click(screen.getByRole('button', { name: /^create$/i }));
 
     await waitFor(() => {
       expect(screen.getByText('name is required')).toBeInTheDocument();
@@ -228,12 +275,11 @@ describe('SchemaBuilderForm', () => {
 
     await user.type(screen.getByLabelText('Name'), 'Blog Post');
     await user.type(screen.getByLabelText('Slug'), 'blog-post');
+    await user.click(screen.getByRole('button', { name: /^add field$/i }));
     await user.type(screen.getByLabelText(/display name/i), 'Title');
     await user.type(screen.getByLabelText('API ID'), 'title');
 
-    await user.click(
-      screen.getByRole('button', { name: /create (content type|schema)/i }),
-    );
+    await user.click(screen.getByRole('button', { name: /^create$/i }));
 
     await waitFor(() => {
       expect(mockCreateSchema).toHaveBeenCalledTimes(1);
@@ -263,12 +309,11 @@ describe('SchemaBuilderForm', () => {
 
     await user.type(screen.getByLabelText('Name'), 'Blog Post');
     await user.type(screen.getByLabelText('Slug'), 'blog-post');
+    await user.click(screen.getByRole('button', { name: /^add field$/i }));
     await user.type(screen.getByLabelText(/display name/i), 'Title');
     await user.type(screen.getByLabelText('API ID'), 'title');
 
-    await user.click(
-      screen.getByRole('button', { name: /create (content type|schema)/i }),
-    );
+    await user.click(screen.getByRole('button', { name: /^create$/i }));
 
     await waitFor(() => {
       expect(
@@ -284,20 +329,19 @@ describe('SchemaBuilderForm', () => {
 
     await user.type(screen.getByLabelText('Name'), 'Blog Post');
     await user.type(screen.getByLabelText('Slug'), 'blog-post');
+    await user.click(screen.getByRole('button', { name: /^add field$/i }));
     await user.type(screen.getByLabelText(/display name/i), 'Title');
     await user.type(screen.getByLabelText('API ID'), 'title');
 
     // Add field 2
-    await user.click(screen.getByRole('button', { name: /add field/i }));
+    await user.click(screen.getByRole('button', { name: /^add field$/i }));
     expect(screen.getByLabelText('Remove field 2')).toBeInTheDocument();
 
     // Switch back to Field 1, leaving Field 2 incomplete and unselected
     await user.click(screen.getByText('Title'));
 
     // Attempt to submit the form
-    await user.click(
-      screen.getByRole('button', { name: /create (content type|schema)/i }),
-    );
+    await user.click(screen.getByRole('button', { name: /^create$/i }));
 
     // It should automatically switch focus to Field 2 and show the error inline in the settings panel
     await waitFor(() => {
@@ -377,5 +421,51 @@ describe('SchemaBuilderForm', () => {
         );
       });
     });
+
+    it('renders Permission Denied when an authenticated non-admin attempts to edit a schema', () => {
+      useAuthStore.setState({
+        user: {
+          id: 'editor-1',
+          email: 'editor@example.com',
+          firstName: 'Editor',
+          lastName: 'User',
+          mfaEnabled: false,
+          roles: ['editor'],
+          permissions: [{ action: 'update', schemaId: null, effect: 'allow' }],
+        },
+        status: 'authenticated',
+      });
+
+      renderForm(existingSchema);
+
+      expect(screen.getByText('Permission Denied')).toBeInTheDocument();
+      expect(
+        screen.getByText(/you do not have permission to edit content types/i),
+      ).toBeInTheDocument();
+    });
+  });
+
+  it('renders Permission Denied when an authenticated non-admin attempts to create a schema', () => {
+    useAuthStore.setState({
+      user: {
+        id: 'editor-1',
+        email: 'editor@example.com',
+        firstName: 'Editor',
+        lastName: 'User',
+        mfaEnabled: false,
+        roles: ['editor'],
+        permissions: [{ action: 'create', schemaId: null, effect: 'allow' }],
+      },
+      status: 'authenticated',
+    });
+
+    renderForm();
+
+    expect(screen.getByText('Permission Denied')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /you do not have permission to define or create content types/i,
+      ),
+    ).toBeInTheDocument();
   });
 });

@@ -31,3 +31,50 @@ export function formatRelativeTime(isoDate: string): string {
   }
   return 'just now';
 }
+
+const DATE_FORMATTER = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+});
+
+const DATE_TIME_FORMATTER = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hour12: false,
+});
+
+function parseValidDate(dateInput?: string | Date | null): Date | null {
+  if (!dateInput) return null;
+  const d = dateInput instanceof Date ? dateInput : new Date(dateInput);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+/** Formats a timestamp consistently as "27 Nov 2026". */
+export function formatDisplayDate(dateInput?: string | Date | null): string {
+  const d = parseValidDate(dateInput);
+  return d ? DATE_FORMATTER.format(d) : '—';
+}
+
+/** Formats a timestamp as "27 Nov 2026, 15:53:54" for detail views and hover tooltips. */
+export function formatDisplayDateTime(
+  dateInput?: string | Date | null,
+): string {
+  const d = parseValidDate(dateInput);
+  return d ? DATE_TIME_FORMATTER.format(d) : '—';
+}
+
+/** Formats recent timestamps (< 24h) as relative time and older dates as "27 Nov 2026". */
+export function formatRecentOrDate(dateInput?: string | Date | null): string {
+  const d = parseValidDate(dateInput);
+  if (!d) return '—';
+  const diffSeconds = (Date.now() - d.getTime()) / 1000;
+  if (diffSeconds >= 0 && diffSeconds < 86400) {
+    return formatRelativeTime(d.toISOString());
+  }
+  return DATE_FORMATTER.format(d);
+}

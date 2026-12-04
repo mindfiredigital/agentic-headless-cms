@@ -5,7 +5,7 @@ import {
   AnimatePresence,
   type TargetAndTransition,
 } from 'framer-motion';
-import { createContext, type CSSProperties, useState } from 'react';
+import { createContext, type CSSProperties, useEffect, useState } from 'react';
 import { X, Check, AlertTriangle, Info, XCircle } from 'lucide-react';
 
 // types/dialog.ts
@@ -416,52 +416,34 @@ interface DialogProps {
 
 const typeConfig = {
   success: {
-    gradient: 'from-success-light via-success to-success-dark',
     icon: Check,
-    iconBg: 'bg-success/20',
-    iconColor: 'text-success-dark',
-    borderColor: 'border-success/30',
-    shadowColor: 'shadow-success/25',
+    iconBg: 'bg-emerald-500/10 border-emerald-500/20',
+    iconColor: 'text-emerald-600 dark:text-emerald-400',
   },
   confirm: {
-    gradient: 'from-primary-light via-primary to-primary-dark',
-    icon: Info,
-    iconBg: 'bg-primary/20',
-    iconColor: 'text-primary-dark',
-    borderColor: 'border-primary/30',
-    shadowColor: 'shadow-primary/25',
+    icon: AlertTriangle,
+    iconBg: 'bg-destructive/10 border-destructive/20',
+    iconColor: 'text-destructive',
   },
   error: {
-    gradient: 'from-destructive-light via-destructive to-destructive-dark',
     icon: XCircle,
-    iconBg: 'bg-destructive/20',
-    iconColor: 'text-destructive-dark',
-    borderColor: 'border-destructive/30',
-    shadowColor: 'shadow-destructive/25',
+    iconBg: 'bg-destructive/10 border-destructive/20',
+    iconColor: 'text-destructive',
   },
   alert: {
-    gradient: 'from-warning-light via-warning to-warning-dark',
     icon: AlertTriangle,
-    iconBg: 'bg-warning/20',
-    iconColor: 'text-warning-dark',
-    borderColor: 'border-warning/30',
-    shadowColor: 'shadow-warning/25',
+    iconBg: 'bg-amber-500/10 border-amber-500/20',
+    iconColor: 'text-amber-600 dark:text-amber-400',
   },
   info: {
-    gradient: 'from-info-light via-info to-info-dark',
     icon: Info,
-    iconBg: 'bg-info/20',
-    iconColor: 'text-info-dark',
-    borderColor: 'border-info/30',
-    shadowColor: 'shadow-info/25',
+    iconBg: 'bg-primary/10 border-primary/20',
+    iconColor: 'text-primary',
   },
   warning: {
-    gradient: 'from-warning-light via-warning to-warning-dark',
     icon: AlertTriangle,
-    iconBg: 'bg-warning/20',
-    iconColor: 'text-warning-dark',
-    borderColor: 'border-warning/30',
-    shadowColor: 'shadow-warning/25',
+    iconBg: 'bg-amber-500/10 border-amber-500/20',
+    iconColor: 'text-amber-600 dark:text-amber-400',
   },
 };
 
@@ -514,6 +496,17 @@ export const DialogProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   };
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        handleClose(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  });
+
   const anim = animations[options?.animationKey || 'popIn'];
   const config = typeConfig[options?.dialogType || 'alert'];
   const IconComponent = config.icon;
@@ -547,175 +540,95 @@ export const DialogProvider: React.FC<{ children: React.ReactNode }> = ({
 
             <motion.div
               className={`
-                relative bg-background/95 backdrop-blur-xl rounded-2xl shadow-2xl 
+                relative bg-card text-card-foreground rounded-2xl shadow-2xl 
                 ${sizeConfig[options?.size || 'md']} w-full max-h-[85vh] 
-                flex flex-col border border-border/40 overflow-hidden
-                ${config.shadowColor}
-                before:absolute before:inset-0 before:bg-gradient-to-br before:from-white/10 before:via-white/5 before:to-transparent before:pointer-events-none
-                after:absolute after:inset-0 after:bg-gradient-to-t after:from-background/20 after:via-transparent after:to-white/10 after:pointer-events-none
+                flex flex-col border border-border overflow-hidden
               `}
               style={{ transformStyle: 'preserve-3d' }}
               {...anim}
             >
-              {/* Premium Header with enhanced gradients and effects */}
+              {/* Clean Modal Header */}
               <div
-                className={`
-                  relative flex items-center justify-between rounded-t-2xl p-6
-                  bg-gradient-to-br ${config.gradient} text-white overflow-hidden
-                  border-b ${config.borderColor}
-                `}
+                className="flex items-center justify-between gap-3 px-6 py-4 border-b border-border bg-card text-card-foreground shrink-0"
                 style={options?.headerStyles}
               >
-                {/* Animated background pattern */}
-                <motion.div
-                  className="absolute inset-0 bg-gradient-to-r from-white/10 via-transparent to-white/10"
-                  animate={{
-                    x: ['-100%', '100%'],
-                  }}
-                  transition={{
-                    duration: 3,
-                    repeat: Infinity,
-                    ease: 'linear',
-                  }}
-                />
-
-                {/* Icon with enhanced styling */}
-                <motion.div
-                  className={`
-                    flex items-center justify-center w-12 h-12 rounded-xl mr-4
-                    ${config.iconBg} backdrop-blur-sm border border-white/20
-                    shadow-lg
-                  `}
-                  initial={{ scale: 0, rotate: -180 }}
-                  animate={{ scale: 1, rotate: 0 }}
-                  transition={{
-                    delay: 0.2,
-                    type: 'spring',
-                    stiffness: 300,
-                    damping: 15,
-                  }}
-                  whileHover={{
-                    scale: 1.1,
-                    rotate: 5,
-                    transition: { duration: 0.2 },
-                  }}
-                >
-                  <IconComponent className="h-6 w-6 text-white" />
-                </motion.div>
-
-                {/* Enhanced Title */}
-                <motion.h2
-                  className="text-xl sm:text-2xl font-bold flex-1 relative z-10"
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.3, duration: 0.5 }}
-                >
-                  {options?.title}
-                </motion.h2>
-
-                {/* Premium Close Button */}
-                {options?.showCloseButton && (
-                  <motion.button
-                    onClick={() => handleClose(false)}
-                    className="
-                      relative w-10 h-10 rounded-xl bg-white/20 backdrop-blur-sm
-                      flex items-center justify-center transition-all duration-300
-                      hover:bg-white/30 hover:scale-110 active:scale-95
-                      border border-white/30 group z-10
-                    "
-                    initial={{ opacity: 0, scale: 0, rotate: 90 }}
-                    animate={{ opacity: 1, scale: 1, rotate: 0 }}
-                    transition={{ delay: 0.4, type: 'spring', stiffness: 300 }}
-                    whileHover={{ rotate: 90 }}
-                    whileTap={{ scale: 0.9 }}
+                <div className="flex items-center gap-3 min-w-0">
+                  <div
+                    className={`flex items-center justify-center w-9 h-9 rounded-xl border shrink-0 ${config.iconBg}`}
                   >
-                    <X className="h-5 w-5 text-white group-hover:text-white/90" />
-                  </motion.button>
+                    <IconComponent className={`h-4 w-4 ${config.iconColor}`} />
+                  </div>
+                  <h2 className="text-base font-bold text-foreground truncate">
+                    {options?.title}
+                  </h2>
+                </div>
+
+                {options?.showCloseButton && (
+                  <button
+                    type="button"
+                    onClick={() => handleClose(false)}
+                    aria-label="Close dialog"
+                    className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors shrink-0"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
                 )}
               </div>
 
-              {/* Enhanced Content Area */}
-              <motion.div
-                className="p-6 flex-1 overflow-y-auto relative"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3, duration: 0.5 }}
-              >
+              {/* Content Area */}
+              <div className="px-6 py-5 flex-1 overflow-y-auto">
                 <div className="prose prose-sm max-w-none dark:prose-invert">
                   {options?.children ?? (
-                    <p className="text-muted-foreground leading-relaxed">
+                    <p className="text-sm text-muted-foreground leading-relaxed m-0">
                       {options?.content}
                     </p>
                   )}
                 </div>
-              </motion.div>
+              </div>
 
-              {/* Premium Button Area */}
+              {/* Action Footer */}
               {!options?.defaultButtons && (
-                <motion.div
-                  className="flex items-center justify-center gap-3 p-6 pt-0"
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.4, duration: 0.5 }}
-                >
+                <div className="flex items-center justify-end gap-2.5 px-6 pb-5 pt-1">
                   {(options?.dialogType === 'confirm' ||
                     !!options?.confirmationCallBack) && (
                     <motion.button
+                      type="button"
                       onClick={() => handleClose(true)}
-                      className="
-                        relative px-6 py-3 font-semibold text-white rounded-xl overflow-hidden
-                        bg-gradient-to-br from-primary via-primary-dark to-primary-darker
-                        hover:from-primary-dark hover:via-primary-darker hover:to-primary-darkest
-                        shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/40
-                        border border-primary/20 backdrop-blur-sm
-                        transition-all duration-300 group transform-gpu
-                        hover:scale-105 active:scale-95
-                        before:absolute before:inset-0 before:bg-gradient-to-t 
-                        before:from-white/0 before:to-white/20 before:opacity-0 
-                        before:group-hover:opacity-100 before:transition-opacity
-                      "
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
-                      transition={{
-                        type: 'spring',
-                        stiffness: 400,
-                        damping: 25,
-                      }}
+                      className={`
+                        relative px-5 py-2.5 text-sm font-semibold rounded-xl
+                        shadow-sm transition-colors flex items-center gap-2
+                        focus:outline-none focus:ring-2 focus:ring-ring
+                        ${
+                          options?.dialogType === 'confirm'
+                            ? 'bg-destructive text-destructive-foreground hover:bg-destructive/90'
+                            : 'bg-primary text-primary-foreground hover:bg-primary/90'
+                        }
+                      `}
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
                     >
-                      <span className="relative z-10 flex items-center gap-2">
-                        <Check className="h-4 w-4" />
-                        {options?.confirmButtonText || 'Confirm'}
-                      </span>
+                      <Check className="h-4 w-4" />
+                      <span>{options?.confirmButtonText || 'Confirm'}</span>
                     </motion.button>
                   )}
 
                   <motion.button
+                    type="button"
                     onClick={() => handleClose(false)}
                     className="
-                      relative px-6 py-3 font-semibold rounded-xl overflow-hidden
-                      bg-gradient-to-br from-muted via-muted-dark to-muted-darker text-muted-foreground
-                      hover:from-muted-dark hover:via-muted-darker hover:to-muted-darkest
-                      shadow-lg shadow-muted/20 hover:shadow-xl hover:shadow-muted/30
-                      border border-muted/30 backdrop-blur-sm
-                      transition-all duration-300 group transform-gpu
-                      hover:scale-105 active:scale-95
+                      relative px-5 py-2.5 text-sm font-medium rounded-xl
+                      border border-border bg-background text-foreground hover:bg-muted
+                      transition-colors flex items-center gap-2
+                      focus:outline-none focus:ring-2 focus:ring-ring
                     "
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
                   >
-                    <span className="relative z-10 flex items-center gap-2">
-                      <X className="h-4 w-4" />
-                      {options?.cancelButtonText || 'Cancel'}
-                    </span>
+                    <X className="h-4 w-4" />
+                    <span>{options?.cancelButtonText || 'Cancel'}</span>
                   </motion.button>
-                </motion.div>
+                </div>
               )}
-
-              {/* Subtle border glow effect */}
-              <div
-                className={`absolute inset-0 rounded-2xl border ${config.borderColor} opacity-50 pointer-events-none`}
-              />
             </motion.div>
           </motion.div>
         )}

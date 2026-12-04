@@ -75,14 +75,14 @@ export function CollectionsStatsCards({ stats }: CollectionsStatsCardsProps) {
               {stats.collaborators.slice(0, 3).map((c) => (
                 <div
                   key={c.id}
-                  className="w-6 h-6 rounded-full bg-primary/20 border-2 border-card flex items-center justify-center text-[10px] font-bold text-primary shadow-xs"
+                  className="w-6 h-6 rounded-full bg-primary/20 border-2 border-card flex items-center justify-center text-xs font-bold text-primary shadow-xs"
                   title={c.name}
                 >
                   {c.initials}
                 </div>
               ))}
               {stats.collaborators.length > 3 && (
-                <div className="w-6 h-6 rounded-full bg-muted border-2 border-card flex items-center justify-center text-[9px] font-bold text-muted-foreground">
+                <div className="w-6 h-6 rounded-full bg-muted border-2 border-card flex items-center justify-center text-xs font-bold text-muted-foreground">
                   +{stats.collaborators.length - 3}
                 </div>
               )}

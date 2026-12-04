@@ -29,14 +29,14 @@ export function RoleGuard({ children }: { children: ReactNode }) {
             </div>
             <CardTitle>Pending Access</CardTitle>
             <CardDescription>
-              Your account has been created successfully, but you do not have
-              any roles assigned yet.
+              The account has been created successfully, but does not have any
+              roles assigned yet.
             </CardDescription>
           </CardHeader>
           <CardContent>
             <p className="text-sm text-muted-foreground">
-              Please contact your administrator to assign you a role. Once
-              assigned, simply refresh this page.
+              Contact an administrator to assign a role. Once assigned, simply
+              refresh this page.
             </p>
           </CardContent>
         </Card>

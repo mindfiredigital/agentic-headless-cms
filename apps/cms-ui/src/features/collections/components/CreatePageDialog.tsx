@@ -3,8 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { X, FileText } from 'lucide-react';
 import { collectionsApi } from '../api/collections.api';
-import { CreatePageDialogProps } from '../types/collections.types';
+import { type CreatePageDialogProps } from '../types/collections.types';
 import { slugify } from '../utils/slugify.util';
+import { useEscapeKey } from '@/hooks/useEscapeKey';
 
 export function CreatePageDialog({
   isOpen,
@@ -33,6 +34,8 @@ export function CreatePageDialog({
       onClose();
     }, 200); // Wait for transition
   };
+
+  useEscapeKey(isOpen, handleClose);
 
   const createMutation = useMutation({
     mutationFn: async () => {
@@ -70,6 +73,7 @@ export function CreatePageDialog({
     >
       <div
         onClick={handleClose}
+        aria-hidden="true"
         className="absolute inset-0 bg-background/80 backdrop-blur-sm"
       />
       <div
@@ -90,7 +94,10 @@ export function CreatePageDialog({
             </div>
           </div>
           <button
+            type="button"
             onClick={handleClose}
+            aria-label="Close create page dialog"
+            title="Close"
             className="p-2 rounded-full hover:bg-muted text-muted-foreground transition-colors focus:outline-none focus:ring-2 focus:ring-primary/50"
           >
             <X className="w-5 h-5" />
