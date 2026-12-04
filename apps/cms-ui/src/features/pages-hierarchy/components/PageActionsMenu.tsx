@@ -1,7 +1,10 @@
 import React from 'react';
 import {
+  CheckCircle2,
   Edit,
   ExternalLink,
+  EyeOff,
+  Globe,
   Layout,
   MoreHorizontal,
   Settings,
@@ -23,6 +26,9 @@ export interface PageActionsMenuProps {
   onOpenBuilder: () => void;
   onOpenSettings: (page: PageEntry) => void;
   onRequestDelete: () => void;
+  isSitePublic?: boolean;
+  canPublish?: boolean;
+  onTogglePublish?: (page: PageEntry) => void;
 }
 
 /**
@@ -40,7 +46,11 @@ export const PageActionsMenu: React.FC<PageActionsMenuProps> = ({
   onOpenBuilder,
   onOpenSettings,
   onRequestDelete,
+  isSitePublic = false,
+  canPublish = false,
+  onTogglePublish,
 }) => {
+  const isPublished = rawPage.status === 'published';
   return (
     <div
       role="presentation"
@@ -96,6 +106,42 @@ export const PageActionsMenu: React.FC<PageActionsMenuProps> = ({
             <ExternalLink size={13} className="text-muted-foreground" />
             <span>Preview</span>
           </a>
+          {isPublished && isSitePublic && (
+            <a
+              role="menuitem"
+              href={`/live/${siteId}${pageSlug === '/' ? '' : pageSlug}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={onClose}
+              className="w-full px-3 py-2 text-xs text-emerald-500 hover:bg-muted flex items-center gap-2"
+            >
+              <Globe size={13} />
+              <span>View live</span>
+            </a>
+          )}
+          {canPublish && onTogglePublish && (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                onClose();
+                onTogglePublish(rawPage);
+              }}
+              className="w-full px-3 py-2 text-xs text-foreground hover:bg-muted flex items-center gap-2"
+            >
+              {isPublished ? (
+                <>
+                  <EyeOff size={13} className="text-amber-500" />
+                  <span>Unpublish (Draft)</span>
+                </>
+              ) : (
+                <>
+                  <CheckCircle2 size={13} className="text-emerald-500" />
+                  <span>Publish (Go Live)</span>
+                </>
+              )}
+            </button>
+          )}
           <button
             type="button"
             role="menuitem"

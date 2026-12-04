@@ -7,6 +7,7 @@ import {
   Settings,
   Save,
   Globe,
+  ExternalLink,
   Upload,
   ShieldAlert,
   FileText,
@@ -346,6 +347,46 @@ export const SiteSettingsPage: React.FC = () => {
                 )}
               </div>
 
+              <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-card p-4">
+                <div>
+                  <h3 className="text-xs font-semibold text-foreground">
+                    Public website (/live/{activeSite?.slug ?? 'site-slug'})
+                  </h3>
+                  <p className="text-xs text-muted-foreground">
+                    {publicWebsite
+                      ? 'Visitors can view published pages without logging in. Save to apply.'
+                      : 'Enable to make published pages and posts accessible at /live/.'}
+                  </p>
+                  {publicWebsite && activeSite?.slug && (
+                    <a
+                      href={`/live/${activeSite.slug}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline"
+                    >
+                      <ExternalLink size={12} />
+                      <span>Open live site</span>
+                    </a>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={publicWebsite}
+                  aria-label="Toggle public website"
+                  onClick={() => setPublicWebsite(!publicWebsite)}
+                  className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-ring ${
+                    publicWebsite ? 'bg-emerald-600' : 'bg-muted'
+                  }`}
+                >
+                  <span
+                    className={`inline-block h-4 w-4 transform rounded-full bg-background transition-transform ${
+                      publicWebsite ? 'translate-x-6' : 'translate-x-1'
+                    }`}
+                  />
+                </button>
+              </div>
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label
@@ -468,6 +509,17 @@ export const SiteSettingsPage: React.FC = () => {
                   without logging in. Only published pages and posts are shown;
                   drafts and author details are never exposed. Save to apply.
                 </p>
+                {publicWebsite && activeSite?.slug && (
+                  <a
+                    href={`/live/${activeSite.slug}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline"
+                  >
+                    <ExternalLink size={12} />
+                    <span>Open live site (/live/{activeSite.slug})</span>
+                  </a>
+                )}
               </div>
               <button
                 type="button"
