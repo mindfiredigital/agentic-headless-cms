@@ -91,7 +91,7 @@ ${bodyHtml}
       var action = a.getAttribute('data-cms-action');
       if (action === 'back-to-list') {
         e.preventDefault();
-        window.parent.postMessage({ type: 'CMS_PREVIEW_NAVIGATE', href: '', action: 'back-to-list' }, '*');
+        window.parent.postMessage({ type: 'CMS_PREVIEW_NAVIGATE', href: a.getAttribute('href') || '', action: 'back-to-list' }, '*');
         return;
       }
       var href = a.getAttribute('href') || '';

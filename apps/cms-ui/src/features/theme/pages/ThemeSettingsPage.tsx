@@ -57,12 +57,12 @@ import {
   fetchAllSiteEntries,
   resolvePath,
   normalizeSlug,
-  type SitePage,
 } from '@/features/render/siteModel';
 import { useSiteInfo } from '@/features/render/useSiteInfo';
 import { SCREEN_NAMES } from '@/constants/screenNames.constants';
 import { renderView } from '@/features/render/renderView';
 import { buildPreviewDocument } from '@/features/render/previewDocument';
+import { useIframeNavigation } from '@/features/render/useIframeNavigation';
 import { PREVIEW_DEVICE_WIDTH } from '@/features/render/constants';
 import type { DeviceType } from '@/features/render/types';
 import type {
@@ -72,9 +72,6 @@ import type {
   CustomThemeTemplate,
   BuiltinPresetId,
 } from '../types/theme.types';
-
-const pageBase = (page: SitePage | null | undefined) =>
-  !page || page.slug === '/' ? '' : page.slug;
 
 export const ThemeSettingsPage: React.FC = () => {
   const { siteId = '' } = useParams<{ siteId: string }>();
@@ -209,48 +206,11 @@ export const ThemeSettingsPage: React.FC = () => {
   }, [reactiveModel, previewPath]);
 
   // 7. Listen for navigation and click events from inside the preview iframe
-  useEffect(() => {
-    const onMessage = (event: MessageEvent) => {
-      const data = event.data as {
-        type?: string;
-        action?: string;
-        href?: string;
-        slug?: string;
-      };
-      if (!data) return;
-
-      // Only listen to events originating from the preview frame
-      if (frameRef.current && event.source !== frameRef.current.contentWindow) {
-        return;
-      }
-
-      if (data.type === 'CMS_PREVIEW_SELECT' && data.slug) {
-        const baseSlug = resolved?.page ? pageBase(resolved.page) : '';
-        go(`${baseSlug}/${data.slug}`);
-        return;
-      }
-
-      if (data.type === 'CMS_PREVIEW_NAVIGATE') {
-        if (data.action === 'back-to-list' && resolved?.page) {
-          go(resolved.page.slug);
-          return;
-        }
-
-        const href = data.href ?? '';
-        if (/^(https?:)?\/\//.test(href)) {
-          window.open(href, '_blank', 'noopener,noreferrer');
-        } else if (href && !href.startsWith('#')) {
-          go(href);
-        } else if (data.action === 'view-post' && data.slug) {
-          const baseSlug = resolved?.page ? pageBase(resolved.page) : '';
-          go(`${baseSlug}/${data.slug}`);
-        }
-      }
-    };
-
-    window.addEventListener('message', onMessage);
-    return () => window.removeEventListener('message', onMessage);
-  }, [resolved, go]);
+  useIframeNavigation({
+    frameRef,
+    page: resolved?.page,
+    onNavigate: go,
+  });
 
   // 8. Render real page view with live theme tokens applied
   const view = useMemo(() => {
