@@ -213,7 +213,7 @@ describe('SecurityTab Component', () => {
 
     render(<SecurityTab />);
 
-    expect(screen.getByText('MFA is Not Setup')).toBeInTheDocument();
+    expect(screen.getByText('MFA is not set up')).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: /set up authenticator/i }),
     ).toBeInTheDocument();
@@ -312,7 +312,7 @@ describe('SecurityTab Component', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /cancel/i }));
 
-    expect(screen.getByText('MFA is Not Setup')).toBeInTheDocument();
+    expect(screen.getByText('MFA is not set up')).toBeInTheDocument();
     expect(screen.queryByAltText('MFA QR Code')).not.toBeInTheDocument();
   });
 
@@ -329,7 +329,7 @@ describe('SecurityTab Component', () => {
 
     expect(screen.getByText('MFA is Enabled')).toBeInTheDocument();
     const disableBtn = screen.getByRole('button', {
-      name: /disable two-factor authentication/i,
+      name: /disable (mfa|two-factor authentication)/i,
     });
     fireEvent.click(disableBtn);
 
@@ -353,7 +353,7 @@ describe('SecurityTab Component', () => {
     render(<SecurityTab />);
 
     const disableBtn = screen.getByRole('button', {
-      name: /disable two-factor authentication/i,
+      name: /disable (mfa|two-factor authentication)/i,
     });
     fireEvent.click(disableBtn);
 

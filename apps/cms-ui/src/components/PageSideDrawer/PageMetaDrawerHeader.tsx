@@ -19,7 +19,7 @@ export const PageMetaDrawerHeader: React.FC<PageMetaDrawerHeaderProps> = ({
         <div className="flex items-center gap-2 text-xs text-zinc-400 mb-1">
           <span className="font-semibold text-zinc-300">{collectionName}</span>
           <span className="text-zinc-600">/</span>
-          <span className="text-indigo-400 font-mono text-[11px]">
+          <span className="text-indigo-400 font-mono text-xs">
             /{cleanSlug}
           </span>
         </div>
@@ -40,7 +40,7 @@ export const PageMetaDrawerHeader: React.FC<PageMetaDrawerHeaderProps> = ({
             </h2>
           )}
           <span
-            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold border ${
+            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold border ${
               isPublished
                 ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
                 : 'bg-zinc-800 text-zinc-400 border-zinc-700/60'

@@ -9,8 +9,8 @@ import {
   CardHeader,
   CardTitle,
 } from '@repo/shared-ui';
-import { Tabs } from '@repo/shared-ui';
 import { toast } from 'sonner';
+import { cn } from '@/lib/utils';
 import { apiFetch } from '@/lib/api-client';
 import { API_PATHS } from '@/lib/constants/api-paths';
 
@@ -91,13 +91,34 @@ export function MfaRequestsTab() {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <Tabs
-          options={['Pending', 'History']}
-          selected={activeTab === 'pending' ? 0 : 1}
-          value={(idx: number) =>
-            setActiveTab(idx === 0 ? 'pending' : 'history')
-          }
-        />
+        <div className="flex items-center gap-1.5 p-1 rounded-lg bg-muted/60 border border-border/60 w-fit">
+          <button
+            type="button"
+            onClick={() => setActiveTab('pending')}
+            className={cn(
+              'px-3.5 py-1.5 rounded-md text-xs transition-all cursor-pointer font-medium',
+              activeTab === 'pending'
+                ? 'bg-background text-foreground shadow-2xs font-semibold'
+                : 'text-muted-foreground hover:text-foreground',
+            )}
+            aria-pressed={activeTab === 'pending'}
+          >
+            Pending Requests
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('history')}
+            className={cn(
+              'px-3.5 py-1.5 rounded-md text-xs transition-all cursor-pointer font-medium',
+              activeTab === 'history'
+                ? 'bg-background text-foreground shadow-2xs font-semibold'
+                : 'text-muted-foreground hover:text-foreground',
+            )}
+            aria-pressed={activeTab === 'history'}
+          >
+            History
+          </button>
+        </div>
 
         <div className="mt-4">
           {activeTab === 'pending' &&

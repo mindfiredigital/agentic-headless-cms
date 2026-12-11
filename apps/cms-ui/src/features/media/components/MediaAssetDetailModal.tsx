@@ -1,3 +1,4 @@
+/* eslint-disable jsx-a11y/media-has-caption -- uploaded assets carry no caption track */
 import React, { useState } from 'react';
 import {
   X,
@@ -19,6 +20,7 @@ import {
   getMimeCategory,
 } from '../utils/media.util';
 import { useToast } from '@repo/shared-ui';
+import { useEscapeKey } from '@/hooks/useEscapeKey';
 
 export const MediaAssetDetailModal: React.FC<MediaAssetDetailModalProps> = ({
   asset,
@@ -28,6 +30,8 @@ export const MediaAssetDetailModal: React.FC<MediaAssetDetailModalProps> = ({
 }) => {
   const toast = useToast();
   const [copied, setCopied] = useState(false);
+
+  useEscapeKey(Boolean(asset), onClose);
 
   if (!asset) return null;
 
@@ -59,6 +63,8 @@ export const MediaAssetDetailModal: React.FC<MediaAssetDetailModalProps> = ({
           <button
             type="button"
             onClick={onClose}
+            aria-label="Close asset details"
+            title="Close"
             className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
           >
             <X className="size-5" />
@@ -95,7 +101,7 @@ export const MediaAssetDetailModal: React.FC<MediaAssetDetailModalProps> = ({
           <div className="flex flex-col justify-between space-y-4">
             <div className="space-y-4">
               <div>
-                <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+                <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
                   File Details
                 </span>
                 <div className="mt-2 space-y-2.5">
@@ -148,7 +154,7 @@ export const MediaAssetDetailModal: React.FC<MediaAssetDetailModalProps> = ({
 
               {/* Public URL Box */}
               <div>
-                <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+                <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
                   Public Resource Link
                 </span>
                 <div className="mt-1.5 flex items-center gap-2">

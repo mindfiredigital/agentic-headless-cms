@@ -84,6 +84,7 @@ export interface CustomBlocksPluginOptions {
   schemaFields?: CmsSchemaField[];
   availableSchemas?: CmsPageSchema[];
   schemaValues?: Record<string, unknown>;
+  menus?: Array<{ id: string; name: string }>;
 }
 
 export interface GrapesJSData {
@@ -117,6 +118,7 @@ export interface GrapesJSEditorProps {
     fields?: unknown[];
   }>;
   schemaValues?: Record<string, unknown>;
+  menus?: Array<{ id: string; name: string }>;
 }
 
 import type {

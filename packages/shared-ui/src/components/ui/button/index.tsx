@@ -16,7 +16,7 @@ export interface ButtonProps
 }
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0',
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 cursor-pointer disabled:cursor-not-allowed',
   {
     variants: {
       variant: {
@@ -40,15 +40,15 @@ const buttonVariants = cva(
         none: '',
       },
       size: {
-        xs: 'h-8 px-2 text-xs rounded-sm',
-        sm: 'h-9 px-3 text-sm rounded-md',
-        md: 'h-10 px-4 text-base rounded-md',
+        xs: 'min-h-[44px] sm:min-h-0 sm:h-8 px-2 text-xs rounded-sm',
+        sm: 'min-h-[44px] sm:min-h-0 sm:h-9 px-3 text-sm rounded-md',
+        md: 'min-h-[44px] sm:min-h-0 sm:h-10 px-4 text-base rounded-md',
         lg: 'h-12 px-6 text-lg rounded-lg',
         xl: 'h-14 px-8 text-xl rounded-lg',
-        icon: 'h-10 w-10 p-2 overflow-hidden',
-        pill: 'h-10 px-6 text-base rounded-full',
+        icon: 'min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 sm:h-10 sm:w-10 p-2 overflow-hidden',
+        pill: 'min-h-[44px] sm:min-h-0 sm:h-10 px-6 text-base rounded-full',
         block: 'w-full py-3 text-lg',
-        compact: 'h-8 px-2 text-xs',
+        compact: 'min-h-[44px] sm:min-h-0 sm:h-8 px-2 text-xs',
         wide: 'px-12 py-3 text-lg',
       },
     },

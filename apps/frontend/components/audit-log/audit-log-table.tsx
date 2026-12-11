@@ -9,7 +9,8 @@ import {
   Button,
 } from '@repo/shared-ui';
 import type { AuditLogRecord, GetAuditLogsQuery } from '@repo/types';
-import { useAuditLogs } from '@/lib/api/audit';
+import { listAuditLogs, useAuditLogs } from '@/lib/api/audit';
+import { FormattedDate } from '@/components/common/formatted-date';
 import { AuditDetailDrawer } from './audit-detail-drawer';
 import {
   Filter,
@@ -20,7 +21,14 @@ import {
   Layers,
   ChevronDown,
   RotateCcw,
+  Download,
+  FileText,
+  FileIcon,
+  Table,
+  Code,
 } from 'lucide-react';
+import { toast } from 'sonner';
+import { exportAuditLogs, type ExportFormat } from './audit-export-utils';
 
 import { AUDIT_ACTION_LIST as ACTIONS, RESOURCE_TYPES } from '@repo/constants';
 
@@ -29,9 +37,11 @@ type BadgeVariant = React.ComponentProps<typeof Badge>['variant'];
 const ACTION_BADGE_VARIANTS: Record<string, BadgeVariant> = {
   create: 'success',
   update: 'info',
-  publish: 'purple',
+  publish: 'success',
   rollback: 'warning',
+  unpublish: 'warning',
   delete: 'destructive',
+  login: 'default',
 };
 
 const COLUMNS = [
@@ -51,8 +61,6 @@ interface FormattedAuditLog {
   actorType: string;
   actorName: string;
   actorEmail?: string;
-  formattedDate: string;
-  formattedTime: string;
   rawLog: AuditLogRecord;
 }
 
@@ -65,17 +73,6 @@ function formatAuditLogRecord(log: AuditLogRecord): FormattedAuditLog {
       ? `${log.actorFirstName} ${log.actorLastName}`
       : log.actorEmail || 'System';
 
-  const logTime = new Date(log.timestamp);
-  const formattedDate = logTime.toLocaleDateString(undefined, {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  });
-  const formattedTime = logTime.toLocaleTimeString(undefined, {
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-
   return {
     id: log.id,
     action: log.action.toUpperCase(),
@@ -86,8 +83,6 @@ function formatAuditLogRecord(log: AuditLogRecord): FormattedAuditLog {
     actorName,
     actorEmail:
       log.actorEmail && log.actorFirstName ? log.actorEmail : undefined,
-    formattedDate,
-    formattedTime,
     rawLog: log,
   };
 }
@@ -106,6 +101,7 @@ export function AuditLogTable() {
     null,
   );
   const [drawerOpen, setDrawerOpen] = React.useState(false);
+  const [isExporting, setIsExporting] = React.useState(false);
 
   const queryParams: GetAuditLogsQuery = React.useMemo(() => {
     const params: GetAuditLogsQuery = {
@@ -175,10 +171,12 @@ export function AuditLogTable() {
             {item.resourceType}
           </span>
           <span
-            className="text-[11px] font-mono text-muted-foreground truncate max-w-[180px]"
-            title={item.resourceId}
+            className="text-xs font-mono text-muted-foreground truncate max-w-[120px] sm:max-w-[180px]"
+            title={`Resource ID: ${item.resourceId}`}
           >
-            {item.resourceId}
+            {item.resourceId.length > 20
+              ? `${item.resourceId.slice(0, 8)}…${item.resourceId.slice(-6)}`
+              : item.resourceId}
           </span>
         </div>
       ),
@@ -193,12 +191,12 @@ export function AuditLogTable() {
               <User className="size-3.5" />
             </div>
           )}
-          <div className="flex flex-col truncate max-w-[200px]">
+          <div className="flex flex-col truncate max-w-[110px] sm:max-w-[180px]">
             <span className="text-sm font-medium truncate">
               {item.actorName}
             </span>
             {item.actorEmail && (
-              <span className="text-[11px] text-muted-foreground truncate">
+              <span className="text-xs text-muted-foreground truncate">
                 {item.actorEmail}
               </span>
             )}
@@ -206,12 +204,13 @@ export function AuditLogTable() {
         </div>
       ),
       timestamp: (
-        <div className="flex flex-col text-xs text-muted-foreground">
-          <div className="flex items-center gap-1 text-foreground font-medium">
-            <Clock className="size-3 text-muted-foreground" />
-            <span>{item.formattedTime}</span>
-          </div>
-          <span>{item.formattedDate}</span>
+        <div className="flex items-center gap-1.5 text-xs text-muted-foreground whitespace-nowrap">
+          <Clock className="size-3.5 text-muted-foreground shrink-0" />
+          <FormattedDate
+            date={item.rawLog.timestamp}
+            relative
+            className="text-foreground font-medium"
+          />
         </div>
       ),
       details: (
@@ -223,7 +222,7 @@ export function AuditLogTable() {
               e.stopPropagation();
               handleRowClick(item.rawLog);
             }}
-            className="h-8 w-8 p-0"
+            className="h-8 w-8 p-0 cursor-pointer"
             title="View details"
             aria-label="View audit log details"
           >
@@ -234,9 +233,63 @@ export function AuditLogTable() {
     }));
   }, [formattedLogs, handleRowClick]);
 
+  const handleExport = React.useCallback(
+    async (format: ExportFormat) => {
+      if (displayLogs.length === 0) return;
+      setIsExporting(true);
+      const toastId = toast.loading(
+        `Preparing ${format.toUpperCase()} export…`,
+      );
+
+      try {
+        let exportData = displayLogs;
+
+        // If total matching records exceed current page, fetch all matching filtered records
+        if (data?.total && data.total > displayLogs.length) {
+          try {
+            const fetchParams: GetAuditLogsQuery = {
+              ...queryParams,
+              page: 1,
+              limit: 100,
+            };
+            const firstPage = await listAuditLogs(fetchParams);
+            let all = [...(firstPage.data || [])];
+            const totalPages = firstPage.totalPages || 1;
+
+            if (totalPages > 1) {
+              for (let p = 2; p <= Math.min(totalPages, 10); p++) {
+                const nextPage = await listAuditLogs({
+                  ...fetchParams,
+                  page: p,
+                });
+                all = all.concat(nextPage.data || []);
+              }
+            }
+            if (all.length > 0) {
+              exportData = all;
+            }
+          } catch {
+            exportData = displayLogs;
+          }
+        }
+
+        exportAuditLogs(format, exportData);
+        toast.success(
+          `Exported ${exportData.length} ${exportData.length === 1 ? 'record' : 'records'} as ${format.toUpperCase()}`,
+          { id: toastId },
+        );
+      } catch {
+        toast.error('Failed to export audit logs', { id: toastId });
+      } finally {
+        setIsExporting(false);
+      }
+    },
+    [displayLogs, data?.total, queryParams],
+  );
+
   return (
     <div className="flex flex-col gap-4">
-      {/* Category Dropdown Filters */}
+      {/* Category Dropdown Filters & Export */}
       <div className="flex flex-wrap items-center justify-between gap-3 bg-card/60 p-3 rounded-xl border border-border/70 backdrop-blur-sm shadow-sm">
         <div className="flex flex-wrap items-center gap-2">
           {/* Action Filter Dropdown (ignix-ui) */}
@@ -328,10 +381,57 @@ export function AuditLogTable() {
             </Button>
           )}
         </div>
+
+        {/* Export Dropdown (ignix-ui) */}
+        <div className="flex items-center gap-2">
+          <Dropdown
+            trigger={
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-9 gap-1.5 text-xs font-medium cursor-pointer"
+                disabled={displayLogs.length === 0 || isExporting}
+              >
+                <Download className="size-3.5 text-muted-foreground" />
+                <span>{isExporting ? 'Exporting…' : 'Export Logs'}</span>
+                <ChevronDown className="size-3 text-muted-foreground" />
+              </Button>
+            }
+          >
+            <DropdownItem
+              onClick={() => void handleExport('csv')}
+              className="flex items-center gap-2 cursor-pointer text-xs"
+            >
+              <FileText className="size-3.5 text-muted-foreground" />
+              <span>Export as CSV (.csv)</span>
+            </DropdownItem>
+            <DropdownItem
+              onClick={() => void handleExport('excel')}
+              className="flex items-center gap-2 cursor-pointer text-xs"
+            >
+              <Table className="size-3.5 text-muted-foreground" />
+              <span>Export as Excel (.xls)</span>
+            </DropdownItem>
+            <DropdownItem
+              onClick={() => void handleExport('pdf')}
+              className="flex items-center gap-2 cursor-pointer text-xs"
+            >
+              <FileIcon className="size-3.5 text-muted-foreground" />
+              <span>Export as PDF (.pdf)</span>
+            </DropdownItem>
+            <DropdownItem
+              onClick={() => void handleExport('json')}
+              className="flex items-center gap-2 cursor-pointer text-xs"
+            >
+              <Code className="size-3.5 text-muted-foreground" />
+              <span>Export as JSON (.json)</span>
+            </DropdownItem>
+          </Dropdown>
+        </div>
       </div>
 
       {/* Main ignix-ui DataTable with Built-in Search Bar */}
-      <div className="rounded-xl border border-border/80 bg-card/60 backdrop-blur-sm shadow-sm overflow-hidden">
+      <div className="rounded-xl border border-border/80 bg-card/60 backdrop-blur-sm shadow-sm overflow-hidden w-full max-w-full min-w-0">
         {isLoading && !data ? (
           <div className="p-6 space-y-4 animate-pulse">
             <div className="h-8 bg-muted/60 rounded-md w-full" />
@@ -362,6 +462,11 @@ export function AuditLogTable() {
           <DataTable
             columns={COLUMNS}
             rows={rows}
+            onRowClick={(_row: unknown, index: number) => {
+              if (displayLogs[index]) {
+                handleRowClick(displayLogs[index]);
+              }
+            }}
             enableFiltering={true}
             manualFiltering={true}
             searchValue={searchQuery}
@@ -391,7 +496,11 @@ export function AuditLogTable() {
               setPageSize(newSize);
               setPage(1);
             }}
-            emptyMessage="No audit logs match your search or filter criteria."
+            emptyMessage={
+              hasActiveFilters
+                ? 'No audit logs match the active search or filter criteria.'
+                : 'No audit logs recorded yet.'
+            }
           />
         )}
       </div>

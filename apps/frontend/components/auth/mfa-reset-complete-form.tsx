@@ -26,7 +26,7 @@ export function MfaResetCompleteForm() {
           Invalid Request
         </h3>
         <p className="text-sm text-muted-foreground">
-          Missing reset token. Please check the link in your email.
+          Missing reset token. Please check the email link.
         </p>
         <Button variant="outline" asChild className="mt-4">
           <Link href="/login">Return to Login</Link>
@@ -45,7 +45,7 @@ export function MfaResetCompleteForm() {
       });
 
       setSuccess(true);
-      toast.success('MFA has been successfully disabled on your account.');
+      toast.success('MFA has been successfully disabled.');
     } catch (err) {
       const msg =
         err instanceof Error ? err.message : 'Failed to complete reset';
@@ -62,9 +62,8 @@ export function MfaResetCompleteForm() {
         <CheckCircle2 className="h-12 w-12 text-green-500" />
         <h3 className="text-lg font-medium text-foreground">Reset Complete</h3>
         <p className="text-sm text-muted-foreground">
-          Your two-factor authentication has been disabled. You can now log in
-          with just your password and re-enroll in MFA from your account
-          settings.
+          Two-factor authentication has been disabled. Sign in with password and
+          re-enroll in MFA from account settings.
         </p>
         <Button className="w-full mt-4" onClick={() => router.push('/login')}>
           Go to Login
@@ -78,7 +77,7 @@ export function MfaResetCompleteForm() {
       <div className="text-center">
         <p className="text-sm text-muted-foreground">
           Click the button below to complete the MFA reset process and disable
-          two-factor authentication on your account.
+          two-factor authentication on the account.
         </p>
       </div>
 

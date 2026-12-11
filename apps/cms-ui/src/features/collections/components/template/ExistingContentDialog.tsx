@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   AlertTriangle,
   Replace,
@@ -6,7 +6,8 @@ import {
   X,
   CheckCircle2,
 } from 'lucide-react';
-import { ExistingContentDialogProps } from '../../types/template.types';
+import { type ExistingContentDialogProps } from '../../types/template.types';
+import { useEscapeKey } from '@/hooks/useEscapeKey';
 
 export const ExistingContentDialog: React.FC<ExistingContentDialogProps> = ({
   isOpen,
@@ -23,15 +24,17 @@ export const ExistingContentDialog: React.FC<ExistingContentDialogProps> = ({
     }
   }, [isOpen]);
 
-  if (!isOpen) return null;
-
-  const isOverwriteMatch = confirmKeyword.trim().toUpperCase() === 'OVERWRITE';
-
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     setShowReplaceConfirm(false);
     setConfirmKeyword('');
     onClose();
-  };
+  }, [onClose]);
+
+  useEscapeKey(isOpen, handleClose);
+
+  if (!isOpen) return null;
+
+  const isOverwriteMatch = confirmKeyword.trim().toUpperCase() === 'OVERWRITE';
 
   const handleReplaceConfirmed = () => {
     if (isOverwriteMatch) {
@@ -61,7 +64,10 @@ export const ExistingContentDialog: React.FC<ExistingContentDialogProps> = ({
             </div>
           </div>
           <button
+            type="button"
             onClick={handleClose}
+            aria-label="Close existing content dialog"
+            title="Close"
             className="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200 transition-colors"
           >
             <X className="size-4" />
@@ -82,7 +88,7 @@ export const ExistingContentDialog: React.FC<ExistingContentDialogProps> = ({
               <div>
                 <div className="text-sm font-semibold text-zinc-100 flex items-center gap-2">
                   Replace Current Canvas
-                  <span className="text-[10px] font-medium uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">
+                  <span className="text-xs font-medium uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">
                     Destructive
                   </span>
                 </div>
@@ -107,7 +113,7 @@ export const ExistingContentDialog: React.FC<ExistingContentDialogProps> = ({
               <div>
                 <div className="text-sm font-semibold text-zinc-100 flex items-center gap-2">
                   Append Below Existing Content
-                  <span className="text-[10px] font-medium uppercase tracking-wider px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300">
+                  <span className="text-xs font-medium uppercase tracking-wider px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300">
                     Safe
                   </span>
                 </div>

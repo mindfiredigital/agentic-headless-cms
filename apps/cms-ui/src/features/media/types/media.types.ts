@@ -42,6 +42,7 @@ export interface MediaAssetCardProps {
   onDelete?: (asset: MediaAsset) => void;
   onSelect?: (asset: MediaAsset) => void;
   isPickerMode?: boolean;
+  usedInSites?: string[];
 }
 
 export interface MediaAssetDetailModalProps {
@@ -65,6 +66,8 @@ export interface MediaFoldersSidebarProps {
   selectedFolderId?: string; // undefined = all, 'root' = uncategorized, or uuid
   onSelectFolder: (folderId: string | undefined) => void;
   className?: string;
+  isMobileOpen?: boolean;
+  onCloseMobile?: () => void;
 }
 
 export interface MediaGridProps {
@@ -83,6 +86,7 @@ export interface MediaGridProps {
   onOpenUpload?: () => void;
   isPickerMode?: boolean;
   className?: string;
+  getAssetSites?: (asset: MediaAsset) => string[];
 }
 
 export interface MediaUploadZoneProps {

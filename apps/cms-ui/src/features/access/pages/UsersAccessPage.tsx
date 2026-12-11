@@ -6,22 +6,30 @@ import {
   keepPreviousData,
 } from '@tanstack/react-query';
 import { accessApi } from '../api/access.api';
-import { User, Role } from '../types/access.types';
+import type { User, Role } from '../types/access.types';
 import { Button, Typography, DataTable } from '@repo/shared-ui';
 import { Plus, Trash2, Loader2, AlertCircle, X } from 'lucide-react';
 import { InviteUserDialog } from '../components/InviteUserDialog';
 import { useAuthStore } from '../../auth/store/auth.store';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { useConfirm } from '@/hooks/useConfirm';
+import { formatDateShort, formatDateTimeTooltip } from '@/utils/dateFormat.util';
+import { SCREEN_NAMES } from '@/constants/screenNames.constants';
 import {
   USER_SORTABLE_COLUMNS,
   USER_SEARCHABLE_LABEL,
   isUserAdmin,
 } from '../constants/access.constants';
 
-export const UsersAccessPage = () => {
+export const UsersAccessPage = ({
+  hideHeader = false,
+}: {
+  hideHeader?: boolean;
+} = {}) => {
   const currentUser = useAuthStore((state) => state.user);
   const isSuperAdmin = isUserAdmin(currentUser?.roles);
   const queryClient = useQueryClient();
+  const confirmAction = useConfirm();
   const [isInviteDialogOpen, setIsInviteDialogOpen] = useState(false);
 
   const [page, setPage] = useState(1);
@@ -95,12 +103,17 @@ export const UsersAccessPage = () => {
       return 'Cannot delete the last active administrator';
     return null;
   };
-  const handleDelete = (id: string, blockReason: string | null) => {
+  const handleDelete = async (id: string, blockReason: string | null) => {
     if (blockReason) {
       setDeleteError(blockReason);
       return;
     }
-    if (confirm('Are you sure you want to remove this user?')) {
+    const confirmed = await confirmAction({
+      title: 'Remove user?',
+      message: 'This user will lose access to the CMS immediately.',
+      confirmText: 'Remove user',
+    });
+    if (confirmed) {
       deleteMutation.mutate(id);
     }
   };
@@ -109,21 +122,23 @@ export const UsersAccessPage = () => {
   };
   return (
     <div className="flex flex-col h-full bg-background animate-in fade-in duration-300">
-      <div className="flex items-center justify-between p-6 border-b border-border/40">
-        <div>
-          <Typography variant="h3" className="font-semibold text-foreground">
-            All Users
-          </Typography>
-          <Typography variant="body" className="text-muted-foreground mt-1">
-            Manage your team members and their roles.
-          </Typography>
+      {!hideHeader && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:p-6 border-b border-border/40 shrink-0">
+          <div>
+            <Typography variant="h3" className="font-semibold text-foreground text-xl sm:text-2xl">
+              {SCREEN_NAMES.USERS}
+            </Typography>
+            <Typography variant="body" className="text-muted-foreground mt-0.5 sm:mt-1 text-xs sm:text-sm">
+              Manage team members and roles.
+            </Typography>
+          </div>
+          <Button onClick={() => setIsInviteDialogOpen(true)} className="gap-2 shrink-0">
+            <Plus size={16} />
+            Invite User
+          </Button>
         </div>
-        <Button onClick={() => setIsInviteDialogOpen(true)} className="gap-2">
-          <Plus size={16} />
-          Invite User
-        </Button>
-      </div>
-      <div className="flex-1 overflow-auto p-6">
+      )}
+      <div className="flex-1 overflow-auto p-4 sm:p-6 lg:p-8 2xl:max-w-[2200px] 2xl:mx-auto w-full">
         {usersLoading ? (
           <div className="p-8 text-center text-muted-foreground">
             Loading users...
@@ -228,8 +243,11 @@ export const UsersAccessPage = () => {
                     </span>
                   ),
                   createdAt: (
-                    <span className="text-sm text-muted-foreground">
-                      {new Date(user.createdAt).toLocaleDateString()}
+                    <span
+                      className="text-sm text-muted-foreground whitespace-nowrap"
+                      title={formatDateTimeTooltip(user.createdAt)}
+                    >
+                      {formatDateShort(user.createdAt)}
                     </span>
                   ),
                   actions: (() => {
@@ -238,16 +256,19 @@ export const UsersAccessPage = () => {
                     return (
                       <div className="flex justify-end">
                         <button
+                          type="button"
                           onClick={() => handleDelete(user.id, blockReason)}
                           disabled={!deletable}
-                          className={`transition-colors p-2 rounded-md ${
+                          aria-label={blockReason ? blockReason : `Remove ${user.email}`}
+                          className={`inline-flex items-center gap-1.5 text-xs font-medium transition-colors px-2.5 py-1.5 rounded-md ${
                             deletable
-                              ? 'text-muted-foreground hover:text-destructive hover:bg-muted cursor-pointer'
+                              ? 'text-muted-foreground hover:text-destructive hover:bg-destructive/10 cursor-pointer'
                               : 'text-muted-foreground/40 cursor-not-allowed'
                           }`}
                           title={blockReason ? blockReason : 'Remove user'}
                         >
-                          <Trash2 size={16} />
+                          <Trash2 size={14} />
+                          <span>Remove</span>
                         </button>
                       </div>
                     );

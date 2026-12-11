@@ -1,7 +1,5 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
-  Copy,
-  Check,
   Eye,
   Bot,
   User,
@@ -11,7 +9,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import type { AuditTableViewProps } from '../types/audit.types';
-import { CLIPBOARD_COPY_TIMEOUT_MS } from '../constants/audit.constants';
+import { formatDateShort, formatDateTimeTooltip } from '@/utils/dateFormat.util';
 import {
   generateHumanReadableSummary,
   computeStateDiff,
@@ -21,14 +19,6 @@ export const AuditTableView: React.FC<AuditTableViewProps> = ({
   logs,
   onSelectLog,
 }) => {
-  const [copiedId, setCopiedId] = useState<string | null>(null);
-
-  const copyToClipboard = (text: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    navigator.clipboard.writeText(text);
-    setCopiedId(text);
-    setTimeout(() => setCopiedId(null), CLIPBOARD_COPY_TIMEOUT_MS);
-  };
 
   if (logs.length === 0) {
     return (
@@ -47,15 +37,15 @@ export const AuditTableView: React.FC<AuditTableViewProps> = ({
 
   return (
     <div className="rounded-xl border border-border/60 bg-card shadow-xs overflow-hidden">
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm border-collapse">
+      <div className="overflow-x-auto custom-scrollbar">
+        <table className="w-full text-left text-sm border-collapse min-w-[700px]">
           <thead>
             <tr className="border-b border-border/60 bg-muted/40 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               <th className="py-3 px-4">Action</th>
-              <th className="py-3 px-4">Resource & Target</th>
+              <th className="py-3 px-4">Resource</th>
               <th className="py-3 px-4">Actor</th>
               <th className="py-3 px-4">Timestamp</th>
-              <th className="py-3 px-4">Payload Delta</th>
+              <th className="py-3 px-4">Changes</th>
               <th className="py-3 px-4 text-right">Inspect</th>
             </tr>
           </thead>
@@ -63,7 +53,6 @@ export const AuditTableView: React.FC<AuditTableViewProps> = ({
             {logs.map((log) => {
               const summary = generateHumanReadableSummary(log);
               const diffs = computeStateDiff(log.beforeState, log.afterState);
-              const isCopied = copiedId === log.resourceId;
 
               return (
                 <tr
@@ -83,38 +72,16 @@ export const AuditTableView: React.FC<AuditTableViewProps> = ({
 
                   {/* Resource Column */}
                   <td className="py-3 px-4">
-                    <div className="flex flex-col">
+                    <div className="flex flex-col" title={`ID: ${log.resourceId}`}>
                       <div className="flex items-center gap-1.5 font-medium text-foreground">
                         <FileText className="size-3.5 text-primary shrink-0" />
-                        <span
-                          className="truncate max-w-[200px]"
-                          title={summary.resourceDisplayName}
-                        >
+                        <span className="truncate max-w-[200px]">
                           {summary.resourceDisplayName}
                         </span>
                       </div>
-                      <div className="flex items-center gap-1.5 text-xs text-muted-foreground font-mono mt-0.5">
-                        <span className="capitalize">{log.resourceType}</span>
-                        <span>•</span>
-                        <span
-                          className="truncate max-w-[120px]"
-                          title={log.resourceId}
-                        >
-                          {log.resourceId.slice(0, 12)}...
-                        </span>
-                        <button
-                          type="button"
-                          onClick={(e) => copyToClipboard(log.resourceId, e)}
-                          className="opacity-0 group-hover:opacity-100 hover:text-foreground transition-opacity p-0.5 rounded"
-                          title="Copy Resource ID"
-                        >
-                          {isCopied ? (
-                            <Check className="size-3 text-emerald-500" />
-                          ) : (
-                            <Copy className="size-3" />
-                          )}
-                        </button>
-                      </div>
+                      <span className="text-xs text-muted-foreground capitalize mt-0.5">
+                        {log.resourceType}
+                      </span>
                     </div>
                   </td>
 
@@ -134,7 +101,7 @@ export const AuditTableView: React.FC<AuditTableViewProps> = ({
                         <span className="font-medium text-foreground text-xs truncate max-w-[160px]">
                           {summary.actorDisplayName}
                         </span>
-                        <span className="text-[11px] text-muted-foreground capitalize">
+                        <span className="text-xs text-muted-foreground capitalize">
                           {log.actorType}
                         </span>
                       </div>
@@ -142,27 +109,33 @@ export const AuditTableView: React.FC<AuditTableViewProps> = ({
                   </td>
 
                   {/* Timestamp Column */}
-                  <td className="py-3 px-4 whitespace-nowrap">
+                  <td
+                    className="py-3 px-4 whitespace-nowrap"
+                    title={formatDateTimeTooltip(log.timestamp)}
+                  >
                     <div className="flex flex-col">
                       <span className="text-xs font-medium text-foreground">
                         {summary.timeAgo}
                       </span>
-                      <span className="text-[11px] text-muted-foreground flex items-center gap-1">
+                      <span className="text-xs text-muted-foreground flex items-center gap-1">
                         <Clock className="size-3 text-muted-foreground/60" />
-                        {summary.formattedDate}
+                        {formatDateShort(log.timestamp)}
                       </span>
                     </div>
                   </td>
 
-                  {/* Payload Delta */}
+                  {/* Changes */}
                   <td className="py-3 px-4 whitespace-nowrap">
                     {diffs.length > 0 ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-mono font-medium bg-muted text-muted-foreground border border-border/40">
-                        <span>{diffs.length} fields modified</span>
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-muted text-muted-foreground border border-border/40">
+                        <span>
+                          {diffs.length}{' '}
+                          {diffs.length === 1 ? 'field' : 'fields'} modified
+                        </span>
                       </span>
                     ) : (
                       <span className="text-xs text-muted-foreground/60 italic">
-                        No state diff
+                        No changes
                       </span>
                     )}
                   </td>

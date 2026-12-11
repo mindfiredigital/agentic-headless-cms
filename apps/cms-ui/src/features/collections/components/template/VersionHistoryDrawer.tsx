@@ -1,3 +1,6 @@
+import { activateOnKey } from '@/utils/a11y.util';
+import { formatDateTimeTooltip } from '@/utils/dateFormat.util';
+import { useEscapeKey } from '@/hooks/useEscapeKey';
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
@@ -14,8 +17,8 @@ import {
 } from 'lucide-react';
 import { collectionsApi } from '../../api/collections.api';
 import {
-  VersionHistoryDrawerProps,
-  ContentVersionRecord,
+  type VersionHistoryDrawerProps,
+  type ContentVersionRecord,
 } from '../../types/template.types';
 import { useToast } from '@repo/shared-ui';
 import { browserLogger } from '@repo/logger/browser';
@@ -72,18 +75,12 @@ export const VersionHistoryDrawer: React.FC<VersionHistoryDrawerProps> = ({
     },
   });
 
+  useEscapeKey(isOpen, onClose);
+
   if (!isOpen) return null;
 
-  const formatDate = (dateStr: string) => {
-    try {
-      return new Intl.DateTimeFormat('en-US', {
-        dateStyle: 'medium',
-        timeStyle: 'short',
-      }).format(new Date(dateStr));
-    } catch {
-      return dateStr;
-    }
-  };
+  const formatDate = (dateStr: string) =>
+    formatDateTimeTooltip(dateStr) ?? dateStr;
 
   const getPreviousSnapshot = (currentSnap: ContentVersionRecord | null) => {
     if (!currentSnap) return null;
@@ -111,7 +108,10 @@ export const VersionHistoryDrawer: React.FC<VersionHistoryDrawerProps> = ({
                 </div>
               </div>
               <button
+                type="button"
                 onClick={onClose}
+                aria-label="Close version history"
+                title="Close"
                 className="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200 transition-colors"
               >
                 <X className="size-4" />
@@ -159,7 +159,13 @@ export const VersionHistoryDrawer: React.FC<VersionHistoryDrawerProps> = ({
                   return (
                     <div
                       key={version.id}
+                      role="button"
+                      tabIndex={0}
+                      aria-pressed={isSelected}
                       onClick={() => setSelectedVersion(version)}
+                      onKeyDown={activateOnKey(() =>
+                        setSelectedVersion(version),
+                      )}
                       className={`relative p-4 rounded-xl border transition-all cursor-pointer ${
                         isSelected
                           ? 'border-indigo-500 bg-indigo-500/10'
@@ -172,7 +178,7 @@ export const VersionHistoryDrawer: React.FC<VersionHistoryDrawerProps> = ({
                             v{version.versionNo}
                           </span>
                           {isCurrent && (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
+                            <span className="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
                               <CheckCircle2 className="size-2.5" />
                               Current
                             </span>
@@ -189,7 +195,7 @@ export const VersionHistoryDrawer: React.FC<VersionHistoryDrawerProps> = ({
                       </p>
 
                       <div className="flex items-center justify-between pt-1 border-t border-zinc-800/60 mt-2">
-                        <div className="flex items-center gap-1.5 text-[11px] text-zinc-400">
+                        <div className="flex items-center gap-1.5 text-xs text-zinc-400">
                           <User className="size-3 text-zinc-500" />
                           <span>
                             {version.createdByUserName ||
@@ -205,7 +211,7 @@ export const VersionHistoryDrawer: React.FC<VersionHistoryDrawerProps> = ({
                             setSelectedVersion(version);
                             setInspectSnapshot(version);
                           }}
-                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-400 hover:text-indigo-300 transition-colors"
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-400 hover:text-indigo-300 transition-colors"
                         >
                           <FileDiff className="size-3" />
                           <span>Inspect Diff</span>

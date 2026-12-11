@@ -61,11 +61,11 @@ export const PageSchemaForm: React.FC<PageSchemaFormProps> = ({
           <span className="text-xs font-bold text-zinc-200">
             {schema.name || schema.slug || 'Schema'}
           </span>
-          <span className="px-2 py-0.5 rounded bg-zinc-800 text-[10px] font-mono text-zinc-400">
+          <span className="px-2 py-0.5 rounded bg-zinc-800 text-xs font-mono text-zinc-400">
             /{schema.slug || 'schema'}
           </span>
           {isMulti && (
-            <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+            <span className="px-2 py-0.5 rounded text-xs font-semibold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
               Multi-Entry ({items.length})
             </span>
           )}
@@ -137,7 +137,7 @@ export const PageSchemaForm: React.FC<PageSchemaFormProps> = ({
               );
             })}
           </div>
-          <p className="text-[11px] text-zinc-400">
+          <p className="text-xs text-zinc-400">
             Editing{' '}
             <strong className="text-zinc-200">Item {safeItemIndex + 1}</strong>{' '}
             of {items.length}. In repeating feeds (
@@ -149,7 +149,7 @@ export const PageSchemaForm: React.FC<PageSchemaFormProps> = ({
 
       {/* Dynamic Slot Tokens Bar */}
       <div className="p-3.5 rounded-xl bg-zinc-900/50 border border-zinc-800 space-y-1.5">
-        <span className="text-[10px] uppercase font-bold tracking-wider text-zinc-500">
+        <span className="text-xs uppercase font-bold tracking-wider text-zinc-500">
           Dynamic Token Shortcuts (Click to copy):
         </span>
         <div className="flex items-center gap-1.5 flex-wrap">
@@ -158,7 +158,7 @@ export const PageSchemaForm: React.FC<PageSchemaFormProps> = ({
               key={f.apiId}
               type="button"
               onClick={() => onCopyToken(f.apiId)}
-              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded border text-[11px] font-mono transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded border text-xs font-mono transition-all cursor-pointer ${
                 copiedToken === f.apiId
                   ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
                   : 'bg-zinc-950 border-zinc-800 hover:border-zinc-600 text-zinc-300'
@@ -208,10 +208,10 @@ export const PageSchemaForm: React.FC<PageSchemaFormProps> = ({
                     )}
                   </label>
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400">
+                    <span className="text-xs uppercase font-mono px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400">
                       {field.dataType}
                     </span>
-                    <span className="text-[11px] font-mono text-zinc-500">
+                    <span className="text-xs font-mono text-zinc-500">
                       {field.apiId}
                     </span>
                   </div>

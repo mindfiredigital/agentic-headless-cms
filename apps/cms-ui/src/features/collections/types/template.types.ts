@@ -1,3 +1,5 @@
+import type { CrossSiteSharedTemplate } from '@/features/posts/types/posts.types';
+
 export interface DynamicComponentNode {
   tagName?: string;
   type?: string;
@@ -44,6 +46,7 @@ export interface TemplateValidationError {
 
 export interface TemplateValidationResult {
   success: boolean;
+  data?: Record<string, unknown>;
   isGrapesJsProjectData?: boolean;
   projectData?: Record<string, unknown>;
   html?: string;
@@ -76,6 +79,12 @@ export interface TemplateImportModalProps {
   isOpen: boolean;
   onClose: () => void;
   onImport: (result: TemplateValidationResult) => void;
+  availablePages?: Array<{
+    id: string;
+    title?: string;
+    slug?: string;
+    data?: Record<string, unknown>;
+  }>;
 }
 
 export interface TemplateErrorModalProps {
@@ -127,4 +136,15 @@ export interface SnapshotDetailDeckProps {
   isCurrentVersion: boolean;
   onRevert: (versionNo: number) => void;
   isReverting: boolean;
+}
+
+export type TemplatePreviewScreenType = 'home' | 'listing' | 'detail' | 'contact';
+export type TemplatePreviewDeviceType = 'desktop' | 'tablet' | 'mobile';
+
+export interface TemplatePreviewModalProps {
+  template: CrossSiteSharedTemplate | null;
+  categoryLabel?: string;
+  isOpen: boolean;
+  onClose: () => void;
+  onSelectTemplate: (templateId: string) => void;
 }

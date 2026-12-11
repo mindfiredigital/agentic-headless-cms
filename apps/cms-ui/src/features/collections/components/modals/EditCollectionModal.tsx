@@ -1,4 +1,5 @@
 import type { EditCollectionModalProps } from '../../types/collections.types';
+import { useEscapeKey } from '@/hooks/useEscapeKey';
 
 export type { EditCollectionModalProps };
 
@@ -10,12 +11,14 @@ export function EditCollectionModal({
   isPending,
   isError,
 }: EditCollectionModalProps) {
+  useEscapeKey(Boolean(collection), onClose);
   if (!collection) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-0">
       <div
         className="fixed inset-0 bg-black/40 backdrop-blur-sm transition-opacity animate-in fade-in duration-200"
+        role="presentation"
         onClick={onClose}
       />
       <div className="relative bg-card rounded-xl shadow-lg border border-border w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-200">
@@ -48,10 +51,14 @@ export function EditCollectionModal({
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-foreground mb-1 opacity-70">
+                <label
+                  htmlFor="edit-slug"
+                  className="block text-sm font-medium text-foreground mb-1 opacity-70"
+                >
                   API Slug
                 </label>
                 <input
+                  id="edit-slug"
                   type="text"
                   value={collection.slug}
                   disabled

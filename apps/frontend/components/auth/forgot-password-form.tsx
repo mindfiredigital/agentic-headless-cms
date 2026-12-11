@@ -43,8 +43,7 @@ export function ForgotPasswordForm() {
     <div className="grid gap-4">
       <div className="space-y-1 text-center mb-4">
         <p className="text-sm text-muted-foreground">
-          Enter your email address and we will send you a link to reset your
-          password.
+          Enter an email address to receive a password reset link.
         </p>
       </div>
 

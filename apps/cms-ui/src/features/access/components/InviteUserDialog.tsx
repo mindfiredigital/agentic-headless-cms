@@ -2,15 +2,19 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { browserLogger } from '@repo/logger/browser';
 import { accessApi } from '../api/access.api';
-import {
+import type {
   InviteUserPayload,
   Role,
   InviteUserDialogProps,
 } from '../types/access.types';
 import { Button, FormField, Typography } from '@repo/shared-ui';
 import { X, Copy, Check } from 'lucide-react';
+import { useCmsToast } from '@/hooks/useCmsToast';
+import { useEscapeKey } from '@/hooks/useEscapeKey';
 
 export const InviteUserDialog = ({ onClose }: InviteUserDialogProps) => {
+  useEscapeKey(true, onClose);
+  const toast = useCmsToast();
   const queryClient = useQueryClient();
   const [formData, setFormData] = useState<InviteUserPayload>({
     email: '',
@@ -37,7 +41,7 @@ export const InviteUserDialog = ({ onClose }: InviteUserDialogProps) => {
     },
     onError: (error) => {
       browserLogger.error('Failed to invite user', error);
-      alert('Failed to invite user');
+      toast.error('Failed to invite user. Please try again.');
     },
   });
   const handleCopy = async () => {
@@ -55,7 +59,10 @@ export const InviteUserDialog = ({ onClose }: InviteUserDialogProps) => {
             {inviteUrl ? 'Invitation Sent' : 'Invite New User'}
           </Typography>
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Close invite dialog"
+            title="Close"
             className="text-muted-foreground hover:text-foreground transition-colors"
           >
             <X size={20} />
@@ -82,6 +89,8 @@ export const InviteUserDialog = ({ onClose }: InviteUserDialogProps) => {
                     variant="outline"
                     type="button"
                     onClick={handleCopy}
+                    aria-label="Copy invite link"
+                    title="Copy invite link"
                     className="shrink-0"
                   >
                     {copied ? (

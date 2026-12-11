@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { formatDateShort } from '@/utils/dateFormat.util';
 import {
   useQuery,
   useMutation,
@@ -19,10 +20,9 @@ import {
   CardContent,
   Typography,
   DataTable,
-  Tabs,
 } from '@repo/shared-ui';
 import { accessApi } from '../api/access.api';
-import {
+import type {
   MfaRequestRecord,
   MfaTabId,
   SortDirection,
@@ -32,7 +32,11 @@ import {
 import { MFA_SORTABLE_COLUMNS } from '../constants/access.constants';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 
-export const MfaRequestsPage = () => {
+export const MfaRequestsPage = ({
+  hideHeader = false,
+}: {
+  hideHeader?: boolean;
+} = {}) => {
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<MfaTabId>('pending');
 
@@ -140,19 +144,21 @@ export const MfaRequestsPage = () => {
 
   return (
     <div className="flex flex-col h-full bg-background animate-in fade-in duration-300">
-      <div className="px-6 py-6 border-b border-border/40">
-        <div className="flex items-center justify-between">
-          <div>
-            <Typography variant="h2" className="tracking-tight mb-1">
-              MFA Reset Requests
-            </Typography>
-            <Typography variant="body" className="text-muted-foreground">
-              Review and approve or reject user requests to reset their
-              Multi-Factor Authentication.
-            </Typography>
+      {!hideHeader && (
+        <div className="px-6 py-6 border-b border-border/40">
+          <div className="flex items-center justify-between">
+            <div>
+              <Typography variant="h2" className="tracking-tight mb-1">
+                MFA Reset Requests
+              </Typography>
+              <Typography variant="body" className="text-muted-foreground">
+                Review and approve or reject user requests to reset their
+                Multi-Factor Authentication.
+              </Typography>
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       <div className="flex-1 overflow-y-auto p-6 space-y-6">
         {/* Summary */}
@@ -179,13 +185,36 @@ export const MfaRequestsPage = () => {
 
         <Card>
           <CardContent className="pt-6 space-y-4">
-            <Tabs
-              options={['Pending', 'History']}
-              selected={activeTab === 'pending' ? 0 : 1}
-              value={(idx: number) =>
-                setActiveTab(idx === 0 ? 'pending' : 'history')
-              }
-            />
+            <div
+              role="group"
+              aria-label="Request status filter"
+              className="inline-flex items-center gap-1 p-1 rounded-lg bg-muted/60 border border-border/50"
+            >
+              <button
+                type="button"
+                aria-pressed={activeTab === 'pending'}
+                onClick={() => setActiveTab('pending')}
+                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                  activeTab === 'pending'
+                    ? 'bg-background text-foreground shadow-xs font-semibold'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                Pending
+              </button>
+              <button
+                type="button"
+                aria-pressed={activeTab === 'history'}
+                onClick={() => setActiveTab('history')}
+                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                  activeTab === 'history'
+                    ? 'bg-background text-foreground shadow-xs font-semibold'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                History
+              </button>
+            </div>
 
             <div className="rounded-lg border border-border/60">
               {isLoading ? (
@@ -422,8 +451,5 @@ function StatusBadge({ status }: MfaStatusBadgeProps) {
 }
 
 function formatDate(value: string) {
-  return new Intl.DateTimeFormat('en-US', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(new Date(value));
+  return formatDateShort(value);
 }

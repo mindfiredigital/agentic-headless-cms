@@ -119,16 +119,16 @@ export const PageSchemaList: React.FC<PageSchemaListProps> = ({
                               {schemaDisplayName}
                             </span>
                             {isMulti ? (
-                              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-purple-500/15 text-purple-300 border border-purple-500/30">
+                              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-purple-500/15 text-purple-300 border border-purple-500/30">
                                 Multi-Entry
                               </span>
                             ) : (
-                              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-blue-500/15 text-blue-300 border border-blue-500/30">
+                              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-blue-500/15 text-blue-300 border border-blue-500/30">
                                 Single
                               </span>
                             )}
                           </div>
-                          <p className="text-[11px] font-mono text-zinc-500">
+                          <p className="text-xs font-mono text-zinc-500">
                             /{schemaSlug}
                           </p>
                         </div>
@@ -149,7 +149,7 @@ export const PageSchemaList: React.FC<PageSchemaListProps> = ({
                     {/* Status */}
                     <td className="py-3 px-4">
                       {isMulti ? (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium border bg-purple-500/10 text-purple-300 border-purple-500/30">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium border bg-purple-500/10 text-purple-300 border-purple-500/30">
                           <Check className="size-2.5" />
                           <span>
                             {itemCount} {itemCount === 1 ? 'item' : 'items'}
@@ -157,7 +157,7 @@ export const PageSchemaList: React.FC<PageSchemaListProps> = ({
                         </span>
                       ) : (
                         <span
-                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${
+                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium border ${
                             filledCount > 0
                               ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
                               : 'bg-zinc-800 text-zinc-400 border-zinc-700/50'
@@ -270,7 +270,7 @@ export const PageSchemaList: React.FC<PageSchemaListProps> = ({
                           <span className="font-semibold text-zinc-200">
                             {schemaDisplayName}
                           </span>
-                          <p className="text-[11px] font-mono text-zinc-500">
+                          <p className="text-xs font-mono text-zinc-500">
                             /{schemaSlug}
                           </p>
                         </div>
@@ -278,13 +278,13 @@ export const PageSchemaList: React.FC<PageSchemaListProps> = ({
                     </td>
 
                     <td className="py-3 px-4">
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-zinc-800 text-zinc-300 border border-zinc-700/60">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-zinc-800 text-zinc-300 border border-zinc-700/60">
                         {pageTitle}
                       </span>
                     </td>
 
                     <td className="py-3 px-4">
-                      <span className="text-zinc-400 font-mono text-[11px]">
+                      <span className="text-zinc-400 font-mono text-xs">
                         {fields.length}{' '}
                         {fields.length === 1 ? 'field' : 'fields'}
                       </span>
@@ -292,7 +292,7 @@ export const PageSchemaList: React.FC<PageSchemaListProps> = ({
 
                     <td className="py-3 px-4 text-right">
                       {isAlreadyAdded ? (
-                        <span className="inline-flex items-center gap-1 text-[11px] text-emerald-400 font-medium">
+                        <span className="inline-flex items-center gap-1 text-xs text-emerald-400 font-medium">
                           <Check className="size-3" />
                           <span>On This Page</span>
                         </span>

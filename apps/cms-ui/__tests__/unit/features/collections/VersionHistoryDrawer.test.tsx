@@ -342,7 +342,7 @@ describe('VersionHistoryDrawer Component', () => {
       expect(screen.getByText('Version History')).toBeInTheDocument();
     });
 
-    const closeBtn = screen.getByRole('button', { name: '' });
+    const closeBtn = screen.getByRole('button', { name: 'Close version history' });
     fireEvent.click(closeBtn);
 
     expect(onCloseMock).toHaveBeenCalled();

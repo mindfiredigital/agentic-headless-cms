@@ -31,7 +31,7 @@ interface AnimatedInputProps {
 }
 
 interface InputVariant {
-  label: Variants;
+  label?: Variants;
   input: Variants;
   extra?: Variants;
   container?: Variants;
@@ -187,7 +187,8 @@ export const AnimatedInput: React.FC<AnimatedInputProps> = ({
     <motion.div
       ref={containerRef}
       className={cn(
-        'relative mb-6 group',
+        'relative group w-full min-w-0 max-w-full',
+        !className.includes('mb-') && 'mb-6',
         disabled && 'opacity-60 cursor-not-allowed',
         className,
       )}
@@ -224,7 +225,7 @@ export const AnimatedInput: React.FC<AnimatedInputProps> = ({
       )}
 
       {/* Input Container */}
-      <div className="relative">
+      <div className="relative w-full min-w-0 max-w-full">
         {/* Leading Icon */}
         {Icon && (
           <motion.div
@@ -253,12 +254,16 @@ export const AnimatedInput: React.FC<AnimatedInputProps> = ({
           placeholder={placeholder}
           className={cn(
             // Base enhanced styles
-            'w-full bg-background/90 backdrop-blur-sm border border-border/60 rounded-xl',
-            'text-foreground placeholder:text-transparent transition-all duration-300',
+            'w-full min-w-0 max-w-full bg-background/90 backdrop-blur-sm border border-border/60 rounded-xl',
+            'text-foreground transition-all duration-300',
+            variants?.label
+              ? 'placeholder:text-transparent'
+              : 'placeholder:text-muted-foreground',
             'focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/60',
             'disabled:cursor-not-allowed disabled:opacity-50',
             'shadow-sm hover:shadow-md focus:shadow-lg',
             'shadow-black/5 dark:shadow-white/5',
+            '[&::-ms-reveal]:hidden [&::-ms-clear]:hidden',
 
             // Size variants
             sizeConfig[size].input,
@@ -383,14 +388,15 @@ export const AnimatedInput: React.FC<AnimatedInputProps> = ({
             <motion.button
               type="button"
               onClick={togglePasswordVisibility}
+              aria-label={showPassword ? 'Hide text' : 'Show text'}
               className="text-muted-foreground hover:text-foreground transition-colors duration-200"
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
             >
               {showPassword ? (
-                <EyeOff className="h-4 w-4" />
-              ) : (
                 <Eye className="h-4 w-4" />
+              ) : (
+                <EyeOff className="h-4 w-4" />
               )}
             </motion.button>
           )}
@@ -437,6 +443,35 @@ export const AnimatedInput: React.FC<AnimatedInputProps> = ({
 
 // Enhanced input variants (ALL original variants with premium improvements)
 const inputVariants: Record<string, InputVariant> = {
+  search: {
+    container: {
+      initial: { scale: 1 },
+      animate: { scale: 1 },
+    },
+    input: {
+      initial: {
+        borderColor: 'rgb(226, 232, 240)',
+      },
+      animate: {
+        borderColor: 'var(--primary)',
+      },
+    },
+  },
+
+  default: {
+    container: {
+      initial: { scale: 1 },
+      animate: { scale: 1 },
+    },
+    input: {
+      initial: {
+        borderColor: 'rgb(226, 232, 240)',
+      },
+      animate: {
+        borderColor: 'var(--primary)',
+      },
+    },
+  },
   clean: {
     container: {
       initial: { scale: 1 },

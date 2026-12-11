@@ -57,7 +57,7 @@ export function ResetPasswordForm() {
     return (
       <div className="text-center space-y-4">
         <p className="text-sm font-medium text-green-600">
-          Your password has been successfully reset.
+          Password has been successfully reset.
         </p>
         <Button asChild className="w-full">
           <Link href="/login">Sign In Now</Link>
@@ -70,7 +70,7 @@ export function ResetPasswordForm() {
     <div className="grid gap-4">
       <div className="space-y-1 text-center mb-4">
         <p className="text-sm text-muted-foreground">
-          Enter your new password below.
+          Enter a new password below.
         </p>
       </div>
 

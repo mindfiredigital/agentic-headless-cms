@@ -1,3 +1,4 @@
+import { activateOnKey } from '@/utils/a11y.util';
 import React, { useState, useRef } from 'react';
 import {
   UploadCloud,
@@ -118,7 +119,11 @@ export const MediaUploadZone: React.FC<MediaUploadZoneProps> = ({
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
+        role="button"
+        tabIndex={0}
+        aria-label="Upload files"
         onClick={() => fileInputRef.current?.click()}
+        onKeyDown={activateOnKey(() => fileInputRef.current?.click())}
         className={`relative flex flex-col items-center justify-center p-8 border-2 border-dashed rounded-2xl cursor-pointer transition-all duration-200 ${
           isDragOver
             ? 'border-primary bg-primary/10 scale-[0.99]'
@@ -139,7 +144,7 @@ export const MediaUploadZone: React.FC<MediaUploadZoneProps> = ({
         </div>
 
         <p className="text-sm font-semibold text-foreground mb-1">
-          Click to upload or drag & drop visual assets
+          Click to upload or drag &amp; drop media
         </p>
         <p className="text-xs text-muted-foreground">
           SVG, PNG, JPG, WEBP, GIF, or Video up to 10MB
@@ -195,7 +200,7 @@ export const MediaUploadZone: React.FC<MediaUploadZoneProps> = ({
                     <p className="text-xs font-semibold text-foreground truncate">
                       {item.file.name}
                     </p>
-                    <span className="text-[11px] text-muted-foreground font-mono">
+                    <span className="text-xs text-muted-foreground font-mono">
                       {formatBytes(item.file.size)}
                     </span>
                   </div>
@@ -252,7 +257,7 @@ export const MediaUploadZone: React.FC<MediaUploadZoneProps> = ({
 
                   {/* Error Message */}
                   {item.status === 'error' && (
-                    <p className="text-[11px] text-destructive mt-1 flex items-center gap-1 font-medium">
+                    <p className="text-xs text-destructive mt-1 flex items-center gap-1 font-medium">
                       <AlertCircle className="size-3" />
                       {item.error || 'Upload error'}
                     </p>

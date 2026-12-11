@@ -165,6 +165,10 @@ interface TableCellProps {
    * Column alignment.
    */
   align?: 'left' | 'right' | 'center';
+  /**
+   * Whether this is the first column (pinned on mobile horizontal scroll).
+   */
+  isFirstColumn?: boolean;
 }
 
 /**
@@ -174,13 +178,14 @@ interface TableCellProps {
  * @internal
  */
 const TableCell: React.FC<TableCellProps> = memo(
-  ({ cell, isString, filterQuery, align }) => {
+  ({ cell, isString, filterQuery, align, isFirstColumn }) => {
     return (
       <td
         className={cn(
           'px-3 py-2 whitespace-nowrap',
           align === 'right' && 'text-right',
           align === 'center' && 'text-center',
+          isFirstColumn && 'font-medium',
         )}
       >
         {isString ? (
@@ -217,6 +222,7 @@ interface TableRowProps {
    * Current filter query for highlighting.
    */
   filterQuery: string;
+  onRowClick?: (row: AdvancedTableRow, index: number) => void;
 }
 
 /**
@@ -226,16 +232,18 @@ interface TableRowProps {
  * @internal
  */
 const TableRow: React.FC<TableRowProps> = memo(
-  ({ row, rowIndex, columns, filterQuery }) => {
+  ({ row, rowIndex, columns, filterQuery, onRowClick }) => {
     return (
       <tr
+        onClick={onRowClick ? () => onRowClick(row, rowIndex) : undefined}
         className={cn(
           'border-b border-border transition-colors',
           rowIndex % 2 === 1 ? 'bg-muted/40' : 'bg-background',
           'hover:bg-primary/5',
+          onRowClick && 'cursor-pointer',
         )}
       >
-        {columns.map((column) => {
+        {columns.map((column, colIndex) => {
           const cell = row[column.key];
           const isString = typeof cell === 'string';
           return (
@@ -245,6 +253,7 @@ const TableRow: React.FC<TableRowProps> = memo(
               isString={isString}
               filterQuery={filterQuery}
               align={column.align}
+              isFirstColumn={colIndex === 0}
             />
           );
         })}
@@ -326,7 +335,7 @@ const TableHeaderCell: React.FC<TableHeaderCellProps> = memo(
               ? 'text-center'
               : 'text-left',
           isSortableColumn &&
-            'cursor-pointer hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1',
+            'group cursor-pointer hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1',
         )}
       >
         <div
@@ -344,8 +353,10 @@ const TableHeaderCell: React.FC<TableHeaderCellProps> = memo(
             <span
               aria-hidden="true"
               className={cn(
-                'text-xs transition-transform',
-                isActive ? 'text-primary' : 'text-muted-foreground',
+                'text-xs transition-opacity',
+                isActive
+                  ? 'text-primary opacity-100'
+                  : 'text-muted-foreground opacity-0 group-hover:opacity-60',
               )}
             >
               {direction === 'asc' ? '↑' : '↓'}
@@ -520,9 +531,10 @@ export interface AdvancedTableProps {
   /**
    * Custom message or component to display when there are no rows.
    *
-   * Default: "No rows match your filter."
+   * Default: "No rows match the filter."
    */
   emptyMessage?: React.ReactNode;
+  onRowClick?: (row: AdvancedTableRow, index: number) => void;
 }
 
 /**
@@ -578,8 +590,8 @@ export const AdvancedTable: React.FC<AdvancedTableProps> = ({
   filterPlaceholder = 'Filter rows...',
   enablePagination = true,
   initialPage = 1,
-  initialRowsPerPage = 5,
-  rowsPerPageOptions = [5, 10, 20],
+  initialRowsPerPage = 10,
+  rowsPerPageOptions = [5, 10, 20, 25, 50],
   manualPagination,
   manualSorting,
   manualFiltering,
@@ -592,7 +604,8 @@ export const AdvancedTable: React.FC<AdvancedTableProps> = ({
   onSortChange: manualOnSortChange,
   onSearchChange: manualOnSearchChange,
   searchValue,
-  emptyMessage = 'No rows match your filter.',
+  emptyMessage = 'No rows match the filter.',
+  onRowClick,
 }) => {
   const effectiveRows = rows;
   const effectiveColumns = columns;
@@ -904,18 +917,18 @@ export const AdvancedTable: React.FC<AdvancedTableProps> = ({
           ? Math.min(activePage * rowsPerPage, totalFilteredCount)
           : totalFilteredCount;
 
-  /**
-   * Array of page numbers for pagination controls.
-   * Memoized to avoid recalculating on every render.
-   */
-  const pageNumbers = useMemo(() => {
-    if (!enablePagination) return [];
-    const pages: number[] = [];
-    for (let i = 1; i <= totalPages; i += 1) {
-      pages.push(i);
-    }
-    return pages;
-  }, [enablePagination, totalPages]);
+  const isFilterActive =
+    Boolean(filterQuery && filterQuery.trim()) ||
+    (manualFiltering && totalFilteredCount !== totalCount);
+
+  const paginationSummaryText =
+    totalFilteredCount === 0
+      ? isFilterActive
+        ? `Showing 0 filtered results (${totalCount} total)`
+        : 'Showing 0 entries'
+      : isFilterActive
+        ? `Showing ${startRowIndex}–${endRowIndex} of ${totalFilteredCount} filtered results (${totalCount} total)`
+        : `Showing ${startRowIndex}–${endRowIndex} of ${totalFilteredCount} entries`;
 
   return (
     <div
@@ -934,12 +947,12 @@ export const AdvancedTable: React.FC<AdvancedTableProps> = ({
                 <div className="relative">
                   <AnimatedInput
                     placeholder={filterPlaceholder}
-                    variant="clean"
+                    variant="search"
                     value={filterQuery}
                     onChange={handleFilterChange}
                     size="md"
                     icon={Search}
-                    labelClassName="ms-5"
+                    className="mb-0"
                   />
                 </div>
               </div>
@@ -958,7 +971,7 @@ export const AdvancedTable: React.FC<AdvancedTableProps> = ({
           )}
 
           {/* Pagination Controls */}
-          {enablePagination && (
+          {enablePagination && totalFilteredCount > 0 && (
             <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-border">
               <div className="flex items-center gap-2">
                 <span className="text-sm font-medium text-foreground">
@@ -984,78 +997,90 @@ export const AdvancedTable: React.FC<AdvancedTableProps> = ({
 
       {/* Summary and responsive table container */}
       <div className="flex flex-col">
-        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs text-muted-foreground bg-muted/5 border-b border-border">
-          <span>
-            Showing {startRowIndex}-{endRowIndex} of {totalFilteredCount}{' '}
-            matching rows (total dataset: {totalCount})
-          </span>
-          {enablePagination && (
-            <span>
-              Page {activePage} of {totalPages}
-            </span>
-          )}
-        </div>
+        {totalFilteredCount > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs text-muted-foreground bg-muted/5 border-b border-border">
+            <span>{paginationSummaryText}</span>
+            {enablePagination && (
+              <span>
+                Page {activePage} of {totalPages}
+              </span>
+            )}
+          </div>
+        )}
 
-        <div className="w-full max-w-full overflow-x-auto">
-          <table
-            className="min-w-[640px] w-full border-collapse text-sm [&_td]:border-none [&_th]:border-x-0 [&_th]:border-t-0"
-            style={{ display: 'table', width: '100%' }}
-          >
-            <thead className="bg-muted">
-              <tr>
-                {effectiveColumns.map((column) => {
-                  const isActive = column.key === sortKey;
-                  const isSortableColumn =
-                    enableSorting && column.sortable !== false;
-                  const direction = isActive ? sortDirection : 'asc';
-                  return (
-                    <TableHeaderCell
-                      key={column.key}
-                      column={column}
-                      isActive={isActive}
-                      direction={direction}
-                      isSortableColumn={isSortableColumn}
-                      onHeaderClick={handleHeaderClick}
-                    />
-                  );
-                })}
-              </tr>
-            </thead>
-            <tbody>
-              {sortedRows.length === 0 ? (
+        <div className="relative w-full max-w-full">
+          <div className="w-full max-w-full overflow-x-auto scrollbar-thin">
+            <table
+              className="min-w-[640px] w-full border-collapse text-sm [&_td]:border-none [&_th]:border-x-0 [&_th]:border-t-0"
+              style={{ display: 'table', width: '100%' }}
+            >
+              <thead className="bg-muted">
                 <tr>
-                  <td
-                    colSpan={effectiveColumns.length}
-                    className="px-3 py-6 text-center text-sm text-muted-foreground"
-                  >
-                    {emptyMessage}
-                  </td>
+                  {effectiveColumns.map((column) => {
+                    const isActive = column.key === sortKey;
+                    const isSortableColumn =
+                      enableSorting && column.sortable !== false;
+                    const direction = isActive ? sortDirection : 'asc';
+                    return (
+                      <TableHeaderCell
+                        key={column.key}
+                        column={column}
+                        isActive={isActive}
+                        direction={direction}
+                        isSortableColumn={isSortableColumn}
+                        onHeaderClick={handleHeaderClick}
+                      />
+                    );
+                  })}
                 </tr>
-              ) : (
-                sortedRows.map((row, rowIndex) => (
-                  <TableRow
-                    key={rowIndex}
-                    row={row}
-                    rowIndex={rowIndex}
-                    columns={effectiveColumns}
-                    filterQuery={enableFiltering ? filterQuery : ''}
-                  />
-                ))
-              )}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {sortedRows.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={effectiveColumns.length}
+                      className="px-3 py-6 text-center text-sm text-muted-foreground"
+                    >
+                      {emptyMessage}
+                    </td>
+                  </tr>
+                ) : (
+                  sortedRows.map((row, rowIndex) => (
+                    <TableRow
+                      key={rowIndex}
+                      row={row}
+                      rowIndex={rowIndex}
+                      columns={effectiveColumns}
+                      filterQuery={enableFiltering ? filterQuery : ''}
+                      onRowClick={onRowClick}
+                    />
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+          {/* Subtle horizontal scroll cue on right edge for narrow viewports */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-0 bottom-0 right-0 w-6 bg-gradient-to-l from-background/80 to-transparent sm:hidden"
+          />
         </div>
 
         {/* Pagination controls */}
-        {enablePagination && totalPages > 1 && (
+        {enablePagination && totalPages > 1 && totalFilteredCount > 0 && (
           <div className="flex flex-wrap items-center justify-between gap-3 p-4 border-t border-border bg-muted/10">
-            <div className="flex items-center gap-1">
+            <div className="text-xs text-muted-foreground font-medium">
+              {paginationSummaryText}
+            </div>
+
+            <div className="flex items-center gap-1.5">
               <Button
                 variant="outline"
                 size="icon"
                 onClick={() => handlePageChange(1)}
                 disabled={activePage === 1}
                 aria-label="First page"
+                className="h-8 w-8"
               >
                 <ChevronsLeft className="h-4 w-4" />
               </Button>
@@ -1065,25 +1090,21 @@ export const AdvancedTable: React.FC<AdvancedTableProps> = ({
                 onClick={() => handlePageChange(activePage - 1)}
                 disabled={activePage === 1}
                 aria-label="Previous page"
+                className="h-8 w-8"
               >
                 <ChevronLeft className="h-4 w-4" />
               </Button>
 
-              <div className="flex flex-wrap items-center gap-1">
-                {pageNumbers.map((pageNumber) => (
-                  <Button
-                    key={pageNumber}
-                    variant={pageNumber === activePage ? 'default' : 'ghost'}
-                    size="sm"
-                    onClick={() => handlePageChange(pageNumber)}
-                    aria-current={
-                      pageNumber === activePage ? 'page' : undefined
-                    }
-                  >
-                    {pageNumber}
-                  </Button>
-                ))}
-              </div>
+              <span className="px-2.5 text-xs font-medium text-muted-foreground whitespace-nowrap">
+                Page{' '}
+                <span className="font-semibold text-foreground">
+                  {activePage}
+                </span>{' '}
+                of{' '}
+                <span className="font-semibold text-foreground">
+                  {totalPages}
+                </span>
+              </span>
 
               <Button
                 variant="outline"
@@ -1091,6 +1112,7 @@ export const AdvancedTable: React.FC<AdvancedTableProps> = ({
                 onClick={() => handlePageChange(activePage + 1)}
                 disabled={activePage === totalPages}
                 aria-label="Next page"
+                className="h-8 w-8"
               >
                 <ChevronRight className="h-4 w-4" />
               </Button>
@@ -1100,6 +1122,7 @@ export const AdvancedTable: React.FC<AdvancedTableProps> = ({
                 onClick={() => handlePageChange(totalPages)}
                 disabled={activePage === totalPages}
                 aria-label="Last page"
+                className="h-8 w-8"
               >
                 <ChevronsRight className="h-4 w-4" />
               </Button>
