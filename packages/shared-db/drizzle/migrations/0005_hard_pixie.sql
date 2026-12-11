@@ -1,1 +1,0 @@
-ALTER TABLE "roles" ADD COLUMN "mfa_required" boolean DEFAULT false NOT NULL;
