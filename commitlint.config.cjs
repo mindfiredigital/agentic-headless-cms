@@ -53,6 +53,7 @@ module.exports = {
         'sidebar',
         'store',
         'webhooks',
+        'changeset',
 
         // APIs & Integration
         'api',
